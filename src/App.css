@@ -1,0 +1,439 @@
+/* =================================
+   FONT CHU TOAN TRANG
+================================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+/* =================================
+   KHUNG GIAO DIEN CHUNG
+================================= */
+
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #f7f9fc;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px;
+  background-color: #f7f9fc;
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+.main-content h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #172033;
+  margin-bottom: 10px;
+}
+
+.main-content p {
+  font-size: 14px;
+  color: #87909e;
+}
+
+/* =================================
+   TRANG CHU
+================================= */
+
+.home-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: linear-gradient(
+    115deg,
+    #c4e7e2 0%,
+    #eaf5f4 48%,
+    #fafbfd 100%
+  );
+  font-family: 'Inter', Arial, sans-serif;
+  font-synthesis: none;
+}
+
+.home-page > * {
+  min-width: 0;
+}
+
+/* Noi dung trang chu */
+.home-header,
+.home-main {
+  width: 100%;
+  max-width: 1008px;
+}
+
+/* Header */
+.home-header {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 40px;
+}
+
+/* Logo */
+.home-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #165c59;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-30px);
+}
+
+.logo-symbol {
+  font-size: 34px;
+  font-style: italic;
+  font-weight: 900;
+  color: #28aaa5;
+}
+
+.home-logo small {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  font-style: normal;
+  background-color: #199995;
+  color: #000000;
+  padding: 4px 8px;
+  border-radius: 12px;
+  margin-top: 10px;
+  letter-spacing: 0;
+}
+
+/* Hai nut dang nhap */
+.home-buttons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.home-buttons button {
+  padding: 8px 22px;
+  border-radius: 25px;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-register {
+  background-color: transparent;
+  border: 1.5px solid #369f9b;
+  color: #369f9b;
+}
+
+.btn-login {
+  background-color: #39aaa5;
+  border: 1.5px solid #39aaa5;
+  color: white;
+}
+
+/* Noi dung chinh */
+.home-main {
+  margin: 75px auto 0;
+  padding: 0 40px 40px;
+  position: relative;
+  left: -70px;
+}
+
+/* Dong gioi thieu */
+.home-tagline {
+  display: inline-block;
+  padding: 5px 12px;
+  border: 1px solid #35a99f;
+  border-radius: 20px;
+  color: #279b92;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+/* Tieu de */
+.home-main h1 {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 44px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: #111111;
+  margin-bottom: 12px;
+}
+
+.home-main h1 span {
+  background: linear-gradient(
+    90deg,
+    #45aaa9,
+    #38b98d,
+    #126c65
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Mo ta */
+.home-description {
+  max-width: 530px;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  font-style: italic;
+  color: #454f50;
+  margin-bottom: 28px;
+}
+
+/* =================================
+   FLASHCARD MINH HOA
+================================= */
+
+.demo-card {
+  width: 616px;
+  max-width: 100%;
+  background-color: #ffffff;
+  border: 1px solid #e1e8e8;
+  border-radius: 12px;
+  padding: 20px 28px;
+  box-shadow: 0 3px 12px rgba(35, 80, 75, 0.04);
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+/* Phan tren Flashcard */
+.demo-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.word-category {
+  display: inline-block;
+  background-color: #d8f1f1;
+  color: #287d7d;
+  font-size: 10px;
+  font-weight: 700;
+  font-style: italic;
+  padding: 4px 10px;
+  border-radius: 15px;
+  margin-right: 10px;
+}
+
+.word-level {
+  color: #a3a9aa;
+  font-size: 11px;
+  font-style: italic;
+}
+
+.flip-button {
+  border: none;
+  background-color: #d5f4f0;
+  color: #287d79;
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Tu vung */
+.demo-card h2 {
+  display: inline-block;
+  font-size: 23px;
+  font-weight: 800;
+  font-style: italic;
+  color: #111111;
+  margin-bottom: 5px;
+}
+
+.pronunciation {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 12px;
+  color: #777777;
+  font-style: italic;
+}
+
+.example {
+  font-size: 12px;
+  font-style: italic;
+  color: #555555;
+  margin-top: 5px;
+  margin-bottom: 20px;
+}
+
+/* Thanh tien do */
+.demo-card-bottom {
+  border-top: 1px solid #eeeeee;
+  padding-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-style: italic;
+  color: #777777;
+}
+
+.demo-card-bottom strong {
+  color: #38a99c;
+}
+
+.progress-bar {
+  width: 140px;
+  height: 6px;
+  background-color: #e5e9e9;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar div {
+  width: 85%;
+  height: 100%;
+  background: linear-gradient(90deg, #4cc9a5, #36b8ba);
+  border-radius: 10px;
+}
+
+/* =================================
+   BA THE GIOI THIEU
+================================= */
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  width: 616px;
+  max-width: 100%;
+  margin-top: 30px;
+}
+
+.feature-card {
+  background-color: #ffffff;
+  border: 1px solid #e1e8e8;
+  border-radius: 11px;
+  padding: 15px;
+  min-height: 155px;
+}
+
+.feature-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  background-color: #b9eee0;
+  color: #176b61;
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.feature-card:nth-child(2) .feature-icon {
+  background-color: #bce9f1;
+  color: #276b7d;
+}
+
+.feature-card:nth-child(3) .feature-icon {
+  background-color: #b5f0c9;
+  color: #287a4d;
+}
+
+.feature-card h3 {
+  font-size: 15px;
+  font-weight: 800;
+  font-style: italic;
+  color: #151515;
+  margin-bottom: 9px;
+}
+
+.feature-card p {
+  font-size: 12px;
+  line-height: 1.4;
+  font-style: italic;
+  color: #555555;
+}
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 768px) {
+  .home-page {
+    padding: 20px;
+  }
+
+  .home-header {
+    padding: 0 20px;
+  }
+
+  .home-logo {
+    font-size: 22px;
+  }
+
+  .home-logo small {
+    display: none;
+  }
+
+  .home-main {
+    margin-top: 100px;
+    padding: 0 20px 30px;
+    left: 0;
+  }
+
+  .home-main h1 {
+    font-size: 30px;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+  }
+
+  .home-buttons {
+    gap: 7px;
+  }
+
+  .home-buttons button {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-header {
+    padding: 0 10px;
+  }
+
+  .home-logo {
+    font-size: 18px;
+  }
+
+  .logo-symbol {
+    font-size: 22px;
+  }
+
+  .home-main {
+    padding: 0 10px 25px;
+  }
+
+  .home-main h1 {
+    font-size: 27px;
+  }
+
+  .demo-card {
+    padding: 15px;
+  }
+
+  .word-level {
+    display: none;
+  }
+}
