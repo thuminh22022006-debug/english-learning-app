@@ -15,22 +15,55 @@ export default function Sidebar({
   onOpenSettings,
   themeColor = '#2F6F6D',
   onBackHome,
+  isMobileMode = false,
 }) {
   const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'vocabulary', label: 'Vocabulary', icon: BookOpen },
-    { id: 'games', label: 'Games', icon: Gamepad2 },
-    { id: 'streak', label: 'Streak', icon: Flame },
-    { id: 'shop', label: 'Shop', icon: ShoppingCart },
+    { id: 'dashboard', label: 'Home', fullLabel: 'Dashboard', icon: LayoutDashboard },
+    { id: 'vocabulary', label: 'Vocab', fullLabel: 'Vocabulary', icon: BookOpen },
+    { id: 'games', label: 'Games', fullLabel: 'Games', icon: Gamepad2 },
+    { id: 'streak', label: 'Streak', fullLabel: 'Streak', icon: Flame },
+    { id: 'shop', label: 'Shop', fullLabel: 'Shop', icon: ShoppingCart },
   ];
 
+  // GIAO DIỆN THANH ĐIỀU HƯỚNG DƯỚI ĐÁY (GIỐNG ZALO TRÊN ĐIỆN THOẠI)
+  if (isMobileMode) {
+    return (
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.05)] max-w-[480px] mx-auto">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              style={isActive ? { color: themeColor } : {}}
+              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold transition-all cursor-pointer ${
+                isActive ? 'scale-105' : 'text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              <Icon className="w-5 h-5 mb-0.5" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+        <button
+          onClick={onOpenSettings}
+          className="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold text-slate-400 hover:text-slate-600 cursor-pointer"
+        >
+          <Settings className="w-5 h-5 mb-0.5" />
+          <span>Cài đặt</span>
+        </button>
+      </nav>
+    );
+  }
+
+  // GIAO DIỆN SIDEBAR DỌC CHO MÁY TÍNH
   return (
     <aside
       style={{ backgroundColor: themeColor }}
       className="w-64 min-h-screen text-white flex flex-col justify-between p-5 transition-colors duration-300 shrink-0"
     >
       <div>
-        {/* Logo 4sTheCase */}
         <div
           onClick={onBackHome}
           className="flex items-center gap-2.5 px-2 py-3 mb-6 cursor-pointer hover:opacity-90"
@@ -43,7 +76,6 @@ export default function Sidebar({
           <span className="text-xl font-bold tracking-tight">4sTheCase</span>
         </div>
 
-        {/* Menu chính */}
         <p className="text-xs uppercase tracking-wider text-white/60 px-3 mb-2 font-semibold">
           Menu
         </p>
@@ -62,7 +94,7 @@ export default function Sidebar({
                 }`}
               >
                 <Icon className="w-5 h-5" />
-                <span>{item.label}</span>
+                <span>{item.fullLabel}</span>
               </button>
             );
           })}
@@ -70,7 +102,6 @@ export default function Sidebar({
 
         <hr className="my-6 border-white/15" />
 
-        {/* Settings */}
         <p className="text-xs uppercase tracking-wider text-white/60 px-3 mb-2 font-semibold">
           Settings
         </p>
