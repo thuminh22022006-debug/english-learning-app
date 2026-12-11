@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Sidebar from './components/Sidebar';
 import {
   RefreshCw,
@@ -379,6 +379,38 @@ function calculateConsecutiveStreak(loginDatesArray) {
   return Math.max(1, streak);
 }
 
+// Cấu hình 4 giọng AI chuẩn bản xứ (Microsoft Neural TTS) + Fallback hệ thống
+const VOICE_PROFILES = {
+  'en-GB-female': {
+    lang: 'en-GB',
+    gender: 'female',
+    neuralVoice: 'en-GB-SoniaNeural', // Giọng Nữ Anh-Anh chuẩn tự nhiên
+    preferredNames: ['Sonia', 'Libby', 'Google UK English Female', 'Hazel', 'Serena'],
+    pitch: 1.05,
+  },
+  'en-GB-male': {
+    lang: 'en-GB',
+    gender: 'male',
+    neuralVoice: 'en-GB-RyanNeural', // Giọng Nam Anh-Anh chuẩn tự nhiên
+    preferredNames: ['Ryan', 'Thomas', 'Google UK English Male', 'George', 'Daniel'],
+    pitch: 0.9,
+  },
+  'en-US-female': {
+    lang: 'en-US',
+    gender: 'female',
+    neuralVoice: 'en-US-AriaNeural', // Giọng Nữ Anh-Mỹ chuẩn tự nhiên
+    preferredNames: ['Aria', 'Jenny', 'Google US English', 'Zira', 'Samantha'],
+    pitch: 1.05,
+  },
+  'en-US-male': {
+    lang: 'en-US',
+    gender: 'male',
+    neuralVoice: 'en-US-GuyNeural', // Giọng Nam Anh-Mỹ chuẩn tự nhiên
+    preferredNames: ['Guy', 'Christopher', 'Davis', 'Mark', 'David', 'Alex'],
+    pitch: 0.9,
+  },
+};
+
 export default function App() {
   // 1. QUẢN LÝ TÀI KHOẢN ĐĂNG KÝ / ĐĂNG NHẬP
   const [registeredEmails, setRegisteredEmails] = useState(() => {
@@ -428,8 +460,11 @@ export default function App() {
   const [inviteClassTarget, setInviteClassTarget] = useState('');
   const [joinClassCode, setJoinClassCode] = useState('');
 
-  // Settings: Voice Accent, Display Language ('en' | 'vi'), Volume
-  const [voiceAccent, setVoiceAccent] = useState('en-GB');
+  // Settings: Giọng Anh (Nam/Nữ) & Giọng Mỹ (Nam/Nữ)
+  const [voiceOption, setVoiceOption] = useState(() => {
+    return localStorage.getItem('4s_voice_option') || 'en-GB-female';
+  });
+  const [availableVoices, setAvailableVoices] = useState([]);
   const [displayLang, setDisplayLang] = useState('en');
   const isVI = displayLang === 'vi';
 
@@ -442,6 +477,21 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('4s_volume', String(volume));
   }, [volume]);
+
+  useEffect(() => {
+    localStorage.setItem('4s_voice_option', voiceOption);
+  }, [voiceOption]);
+
+  // Nạp danh sách giọng bản xứ dự phòng từ trình duyệt
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const loadVoices = () => {
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) setAvailableVoices(voices);
+    };
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }, []);
 
   // Theme Shop & Custom Theme Studio states
   const [themeColor, setThemeColor] = useState('#2F6F6D');
@@ -474,7 +524,6 @@ export default function App() {
       );
       setClassesList(savedClasses);
 
-      // Ghi nhận ngày đăng nhập thực tế (bắt đầu từ hôm nay)
       const todayStr = getLocalDateStr();
       const savedDates = JSON.parse(
         localStorage.getItem(`4s_login_dates_${currentUserEmail}`) || '[]'
@@ -483,7 +532,6 @@ export default function App() {
       setLoginHistoryDates(updatedDates);
       localStorage.setItem(`4s_login_dates_${currentUserEmail}`, JSON.stringify(updatedDates));
 
-      // Tải số phút truy cập trong tuần (mặc định 0 hết, chỉ đo thời gian thực tế)
       const savedMins = JSON.parse(
         localStorage.getItem(`4s_weekly_mins_${currentUserEmail}`) || '[0,0,0,0,0,0,0]'
       );
@@ -574,14 +622,70 @@ export default function App() {
     return chunks;
   };
 
-  const speakWord = (text, rate = 1.0) => {
+  // Biến giữ luồng audio hiện tại để tránh phát chồng âm khi bấm liên tục
+  const currentAudioRef = useRef(null);
+
+  // Hàm phát âm chuẩn 4 giọng AI bản xứ (Anh Nam/Nữ, Mỹ Nam/Nữ) + Fallback hệ thống
+  const speakWord = async (text, rate = 1.0) => {
+    if (!text) return;
+
+    if (currentAudioRef.current) {
+      currentAudioRef.current.pause();
+      currentAudioRef.current = null;
+    }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+    }
+
+    if (!bgMusicOn || volume === 0) return;
+
+    const profile = VOICE_PROFILES[voiceOption] || VOICE_PROFILES['en-GB-female'];
+    const targetVolume = Math.min(1, Math.max(0, volume / 100));
+
+    const speakFallbackLocal = () => {
+      if (!('speechSynthesis' in window)) return;
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = voiceAccent;
+      utterance.lang = profile.lang;
+      const voices =
+        availableVoices.length > 0 ? availableVoices : window.speechSynthesis.getVoices();
+
+      let chosenVoice = null;
+      for (const prefName of profile.preferredNames) {
+        chosenVoice = voices.find((v) => v.name.toLowerCase().includes(prefName.toLowerCase()));
+        if (chosenVoice) break;
+      }
+      if (!chosenVoice) {
+        const regionVoices = voices.filter(
+          (v) => v.lang.toLowerCase().replace('_', '-') === profile.lang.toLowerCase()
+        );
+        chosenVoice = regionVoices[0];
+      }
+
+      if (chosenVoice) utterance.voice = chosenVoice;
+      utterance.pitch = profile.pitch;
       utterance.rate = rate;
-      utterance.volume = bgMusicOn ? volume / 100 : 0;
+      utterance.volume = targetVolume;
       window.speechSynthesis.speak(utterance);
+    };
+
+    try {
+      const ratePercent = Math.round((rate - 1) * 100);
+      const rateParam = ratePercent >= 0 ? `+${ratePercent}%` : `${ratePercent}%`;
+      const ttsUrl = `https://tts.travisvn.com/api/tts?text=${encodeURIComponent(
+        text
+      )}&voice=${encodeURIComponent(profile.neuralVoice)}&rate=${encodeURIComponent(rateParam)}`;
+
+      const audio = new Audio(ttsUrl);
+      audio.volume = targetVolume;
+      currentAudioRef.current = audio;
+
+      audio.onerror = () => {
+        speakFallbackLocal();
+      };
+
+      await audio.play();
+    } catch (err) {
+      speakFallbackLocal();
     }
   };
 
@@ -684,7 +788,6 @@ export default function App() {
     const baseFileName = file.name.replace(/\.[^/.]+$/, '').trim();
     const courseTitle = importCourseName.trim() || baseFileName || 'Uploaded Topic';
 
-    // Kiểm tra trùng tên chủ đề hoặc trùng tên file đã tải lên trước đó
     const isDuplicateTitle = courses.some(
       (c) =>
         c.title.trim().toLowerCase() === courseTitle.toLowerCase() ||
@@ -709,7 +812,6 @@ export default function App() {
       if (fileNameLower.endsWith('.csv')) {
         text = new TextDecoder('utf-8').decode(buffer);
       } else {
-        // Trích xuất chuỗi từ vựng tiếng Anh từ file Excel (.xlsx / .xls)
         const rawLatin = new TextDecoder('latin1').decode(buffer);
         const matches = rawLatin.match(/[A-Za-z][A-Za-z\s'-]{1,40}/g) || [];
         text = matches
@@ -2249,7 +2351,7 @@ export default function App() {
                             <Headphones className="w-5 h-5" />
                           </div>
                           <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">
-                            UK Accent
+                            {voiceOption.startsWith('en-GB') ? 'UK Accent' : 'US Accent'}
                           </span>
                         </div>
                         <h3 className="text-lg font-extrabold mt-3">
@@ -3433,7 +3535,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Modal Add Vocabulary (Chỉ CSV/Excel + Không trùng tên + Không hiện Drive) */}
+        {/* Modal Add Vocabulary */}
         {addModalStep && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl">
@@ -3631,7 +3733,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Modal System Settings */}
+        {/* Modal System Settings: Giọng Anh (Nam/Nữ) & Giọng Mỹ (Nam/Nữ) */}
         {showSettingsModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-3xl p-6 max-w-md w-full relative space-y-5">
@@ -3650,25 +3752,80 @@ export default function App() {
               </h3>
 
               <div className="space-y-4 text-sm">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-xs sm:text-sm">
-                    {isVI ? 'Giọng đọc phát âm' : 'Voice Accent'}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <select
-                      value={voiceAccent}
-                      onChange={(e) => setVoiceAccent(e.target.value)}
-                      className="border rounded-lg px-2.5 py-1.5 text-xs"
-                    >
-                      <option value="en-GB">🇬🇧 English (UK)</option>
-                      <option value="en-US">🇺🇸 English (US)</option>
-                    </select>
+                {/* Chọn Giọng Anh (Nam / Nữ) & Giọng Mỹ (Nam / Nữ) */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-xs sm:text-sm">
+                      {isVI ? 'Giọng đọc phát âm chuẩn' : 'Voice Accent & Gender'}
+                    </span>
                     <button
-                      onClick={() => speakWord('Welcome to 4sTheCase')}
-                      className="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-xs font-bold cursor-pointer"
+                      onClick={() =>
+                        speakWord('Hello! Welcome to 4sTheCase English learning platform.')
+                      }
+                      className="px-3 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold cursor-pointer"
                     >
-                      ▶ {isVI ? 'Nghe' : 'Listen'}
+                      ▶ {isVI ? 'Nghe thử' : 'Test Voice'}
                     </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {/* Cột Giọng Anh (UK) */}
+                    <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                      <p className="text-[11px] font-extrabold text-slate-600 text-center">
+                        🇬🇧 {isVI ? 'Giọng Anh (UK)' : 'English (UK)'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setVoiceOption('en-GB-female')}
+                        className={`w-full py-1.5 px-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                          voiceOption === 'en-GB-female'
+                            ? 'bg-teal-700 text-white shadow-xs'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        👩 {isVI ? 'Nữ (Female)' : 'Female'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVoiceOption('en-GB-male')}
+                        className={`w-full py-1.5 px-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                          voiceOption === 'en-GB-male'
+                            ? 'bg-teal-700 text-white shadow-xs'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        👨 {isVI ? 'Nam (Male)' : 'Male'}
+                      </button>
+                    </div>
+
+                    {/* Cột Giọng Mỹ (US) */}
+                    <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                      <p className="text-[11px] font-extrabold text-slate-600 text-center">
+                        🇺🇸 {isVI ? 'Giọng Mỹ (US)' : 'English (US)'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setVoiceOption('en-US-female')}
+                        className={`w-full py-1.5 px-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                          voiceOption === 'en-US-female'
+                            ? 'bg-teal-700 text-white shadow-xs'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        👩 {isVI ? 'Nữ (Female)' : 'Female'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVoiceOption('en-US-male')}
+                        className={`w-full py-1.5 px-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                          voiceOption === 'en-US-male'
+                            ? 'bg-teal-700 text-white shadow-xs'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        👨 {isVI ? 'Nam (Male)' : 'Male'}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
