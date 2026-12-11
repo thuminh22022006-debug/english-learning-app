@@ -13,19 +13,48 @@ export default function Sidebar({
   activeTab,
   setActiveTab,
   onOpenSettings,
+  onOpenHelpCenter,
   themeColor = '#2F6F6D',
   onBackHome,
   isMobileMode = false,
+  displayLang = 'en',
 }) {
+  const isVI = displayLang === 'vi';
+
   const menuItems = [
-    { id: 'dashboard', label: 'Home', fullLabel: 'Dashboard', icon: LayoutDashboard },
-    { id: 'vocabulary', label: 'Vocab', fullLabel: 'Vocabulary', icon: BookOpen },
-    { id: 'games', label: 'Games', fullLabel: 'Games', icon: Gamepad2 },
-    { id: 'streak', label: 'Streak', fullLabel: 'Streak', icon: Flame },
-    { id: 'shop', label: 'Shop', fullLabel: 'Shop', icon: ShoppingCart },
+    {
+      id: 'dashboard',
+      label: isVI ? 'Trang chủ' : 'Home',
+      fullLabel: isVI ? 'Bảng điều khiển' : 'Dashboard',
+      icon: LayoutDashboard,
+    },
+    {
+      id: 'vocabulary',
+      label: isVI ? 'Từ vựng' : 'Vocab',
+      fullLabel: isVI ? 'Kho từ vựng' : 'Vocabulary',
+      icon: BookOpen,
+    },
+    {
+      id: 'games',
+      label: isVI ? 'Trò chơi' : 'Games',
+      fullLabel: isVI ? 'Luyện tập Game' : 'Games',
+      icon: Gamepad2,
+    },
+    {
+      id: 'streak',
+      label: 'Streak',
+      fullLabel: isVI ? 'Chuỗi ngày học' : 'Streak',
+      icon: Flame,
+    },
+    {
+      id: 'shop',
+      label: isVI ? 'Cửa hàng' : 'Shop',
+      fullLabel: isVI ? 'Cửa hàng giao diện' : 'Shop',
+      icon: ShoppingCart,
+    },
   ];
 
-  // Thanh điều hướng dưới đáy cho điện thoại (giống Zalo)
+  // Thanh điều hướng dưới đáy cho điện thoại
   if (isMobileMode) {
     return (
       <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.05)] max-w-[480px] mx-auto">
@@ -51,13 +80,13 @@ export default function Sidebar({
           className="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold text-slate-400 hover:text-slate-600 cursor-pointer"
         >
           <Settings className="w-5 h-5 mb-0.5" />
-          <span>Settings</span>
+          <span>{isVI ? 'Cài đặt' : 'Settings'}</span>
         </button>
       </nav>
     );
   }
 
-  // Sidebar dọc cho máy tính (Logo xóa nền trắng + kích thước lớn)
+  // Sidebar dọc cho máy tính
   return (
     <aside
       style={{ backgroundColor: themeColor }}
@@ -77,7 +106,7 @@ export default function Sidebar({
         </div>
 
         <p className="text-xs uppercase tracking-wider text-white/60 px-3 mb-2 font-semibold">
-          Menu
+          {isVI ? 'Danh mục' : 'Menu'}
         </p>
         <nav className="space-y-1.5">
           {menuItems.map((item) => {
@@ -103,7 +132,7 @@ export default function Sidebar({
         <hr className="my-6 border-white/15" />
 
         <p className="text-xs uppercase tracking-wider text-white/60 px-3 mb-2 font-semibold">
-          Settings
+          {isVI ? 'Hệ thống' : 'Settings'}
         </p>
         <nav className="space-y-1.5">
           <button
@@ -111,14 +140,14 @@ export default function Sidebar({
             className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
           >
             <Settings className="w-5 h-5" />
-            <span>Settings</span>
+            <span>{isVI ? 'Cài đặt' : 'Settings'}</span>
           </button>
           <button
-            onClick={() => alert('Help Center: Contact support at 4sTheCase@gmail.com')}
+            onClick={onOpenHelpCenter}
             className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
           >
             <HelpCircle className="w-5 h-5" />
-            <span>Help center</span>
+            <span>{isVI ? 'Trung tâm hỗ trợ' : 'Help center'}</span>
           </button>
         </nav>
       </div>

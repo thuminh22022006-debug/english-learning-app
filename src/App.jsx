@@ -23,9 +23,11 @@ import {
   Pin,
   ChevronLeft,
   ChevronRight,
+  Phone,
+  Plus,
 } from 'lucide-react';
 
-// Dữ liệu từ vựng mẫu trong Community để người dùng chọn và thêm vào kho cá nhân
+// Dữ liệu từ vựng mẫu trong Community (Từ vựng luôn giữ tiếng Anh)
 const COMMUNITY_TOPICS = [
   {
     id: 'comm-1',
@@ -37,7 +39,7 @@ const COMMUNITY_TOPICS = [
         id: 101,
         word: 'bring up',
         pronunciation: '/brɪŋ ʌp/',
-        meaning: 'đề cập đến một chủ đề',
+        meaning: 'mention a topic in conversation',
         pos: 'Phrasal verb',
         example: 'She brought up the travel plan during lunch.',
       },
@@ -45,7 +47,7 @@ const COMMUNITY_TOPICS = [
         id: 102,
         word: 'catch up',
         pronunciation: '/kætʃ ʌp/',
-        meaning: 'trò chuyện cập nhật tình hình',
+        meaning: 'talk with someone to learn their latest news',
         pos: 'Phrasal verb',
         example: "Let's grab coffee and catch up soon!",
       },
@@ -53,7 +55,7 @@ const COMMUNITY_TOPICS = [
         id: 103,
         word: 'hang out',
         pronunciation: '/hæŋ aʊt/',
-        meaning: 'đi chơi, tụ tập bạn bè',
+        meaning: 'spend time relaxing with friends',
         pos: 'Phrasal verb',
         example: 'We usually hang out at the mall on weekends.',
       },
@@ -61,7 +63,7 @@ const COMMUNITY_TOPICS = [
         id: 104,
         word: 'figure out',
         pronunciation: '/ˈfɪɡjər aʊt/',
-        meaning: 'tìm ra cách giải quyết, hiểu ra',
+        meaning: 'understand or solve something',
         pos: 'Phrasal verb',
         example: 'I finally figured out how to solve this bug.',
       },
@@ -77,7 +79,7 @@ const COMMUNITY_TOPICS = [
         id: 201,
         word: 'carry out',
         pronunciation: '/ˈkæri aʊt/',
-        meaning: 'hoàn thành, thực hiện',
+        meaning: 'complete or perform a task',
         pos: 'Phrasal verb',
         example: 'The team will carry out the market survey next week.',
       },
@@ -85,7 +87,7 @@ const COMMUNITY_TOPICS = [
         id: 202,
         word: 'set up',
         pronunciation: '/set ʌp/',
-        meaning: 'sắp xếp cuộc hẹn, thiết lập',
+        meaning: 'arrange a meeting or establish something',
         pos: 'Phrasal verb',
         example: 'Can you set up an appointment with the client?',
       },
@@ -93,7 +95,7 @@ const COMMUNITY_TOPICS = [
         id: 203,
         word: 'deal with',
         pronunciation: '/diːl wɪð/',
-        meaning: 'giải quyết, xử lý',
+        meaning: 'handle or manage a problem',
         pos: 'Phrasal verb',
         example: 'She knows how to deal with difficult customers.',
       },
@@ -101,7 +103,7 @@ const COMMUNITY_TOPICS = [
         id: 204,
         word: 'take over',
         pronunciation: '/teɪk ˈəʊvər/',
-        meaning: 'tiếp quản, đảm nhận',
+        meaning: 'assume control or responsibility',
         pos: 'Phrasal verb',
         example: 'He will take over the project starting Monday.',
       },
@@ -117,7 +119,7 @@ const COMMUNITY_TOPICS = [
         id: 301,
         word: 'check in',
         pronunciation: '/tʃek ɪn/',
-        meaning: 'làm thủ tục (sân bay, khách sạn)',
+        meaning: 'register at an airport or hotel',
         pos: 'Phrasal verb',
         example: 'Passengers should check in two hours before departure.',
       },
@@ -125,7 +127,7 @@ const COMMUNITY_TOPICS = [
         id: 302,
         word: 'take off',
         pronunciation: '/teɪk ɒf/',
-        meaning: 'cất cánh (máy bay)',
+        meaning: 'leave the ground and begin to fly',
         pos: 'Phrasal verb',
         example: 'Our flight will take off at 7:30 AM.',
       },
@@ -133,7 +135,7 @@ const COMMUNITY_TOPICS = [
         id: 303,
         word: 'get away',
         pronunciation: '/ɡet əˈweɪ/',
-        meaning: 'đi nghỉ dưỡng, thoát khỏi bộn bề',
+        meaning: 'go on a short vacation or break',
         pos: 'Phrasal verb',
         example: 'We need a short trip to get away from work.',
       },
@@ -141,7 +143,7 @@ const COMMUNITY_TOPICS = [
         id: 304,
         word: 'look around',
         pronunciation: '/lʊk əˈraʊnd/',
-        meaning: 'đi tham quan xung quanh',
+        meaning: 'visit a place and look at the sights',
         pos: 'Phrasal verb',
         example: 'We spent the afternoon looking around the old town.',
       },
@@ -157,7 +159,7 @@ const COMMUNITY_TOPICS = [
         id: 401,
         word: 'clean up',
         pronunciation: '/kliːn ʌp/',
-        meaning: 'dọn dẹp sạch sẽ',
+        meaning: 'make a place tidy and clean',
         pos: 'Phrasal verb',
         example: 'Please clean up the kitchen after dinner.',
       },
@@ -165,7 +167,7 @@ const COMMUNITY_TOPICS = [
         id: 402,
         word: 'put away',
         pronunciation: '/pʊt əˈweɪ/',
-        meaning: 'cất gọn đồ đạc vào chỗ cũ',
+        meaning: 'return something to its proper place',
         pos: 'Phrasal verb',
         example: 'Put away your books before going to bed.',
       },
@@ -173,7 +175,7 @@ const COMMUNITY_TOPICS = [
         id: 403,
         word: 'turn off',
         pronunciation: '/tɜːn ɒf/',
-        meaning: 'tắt (đèn, thiết bị điện)',
+        meaning: 'stop a machine or light from working',
         pos: 'Phrasal verb',
         example: "Don't forget to turn off the lights.",
       },
@@ -181,7 +183,7 @@ const COMMUNITY_TOPICS = [
         id: 404,
         word: 'wake up',
         pronunciation: '/weɪk ʌp/',
-        meaning: 'thức dậy',
+        meaning: 'stop sleeping',
         pos: 'Phrasal verb',
         example: 'I usually wake up at 6:30 every morning.',
       },
@@ -197,7 +199,7 @@ const COMMUNITY_TOPICS = [
         id: 501,
         word: 'eat out',
         pronunciation: '/iːt aʊt/',
-        meaning: 'ăn ngoài hàng, nhà hàng',
+        meaning: 'have a meal at a restaurant',
         pos: 'Phrasal verb',
         example: "Let's eat out tonight instead of cooking.",
       },
@@ -205,7 +207,7 @@ const COMMUNITY_TOPICS = [
         id: 502,
         word: 'cut down on',
         pronunciation: '/kʌt daʊn ɒn/',
-        meaning: 'cắt giảm (đường, đồ ngọt)',
+        meaning: 'reduce the amount of something consumed',
         pos: 'Phrasal verb',
         example: 'I am trying to cut down on sugary drinks.',
       },
@@ -213,7 +215,7 @@ const COMMUNITY_TOPICS = [
         id: 503,
         word: 'warm up',
         pronunciation: '/wɔːm ʌp/',
-        meaning: 'hâm nóng thức ăn',
+        meaning: 'reheat cooked food',
         pos: 'Phrasal verb',
         example: 'Can you warm up the soup in the microwave?',
       },
@@ -221,7 +223,7 @@ const COMMUNITY_TOPICS = [
         id: 504,
         word: 'run out of',
         pronunciation: '/rʌn aʊt əv/',
-        meaning: 'hết sạch nguyên liệu',
+        meaning: 'use up the entire supply of something',
         pos: 'Phrasal verb',
         example: 'We ran out of milk this morning.',
       },
@@ -237,7 +239,7 @@ const COMMUNITY_TOPICS = [
         id: 601,
         word: 'ship out',
         pronunciation: '/ʃɪp aʊt/',
-        meaning: 'xuất kho, gửi hàng đi',
+        meaning: 'dispatch goods from a warehouse',
         pos: 'Phrasal verb',
         example: 'All online orders are shipped out within 24 hours.',
       },
@@ -245,7 +247,7 @@ const COMMUNITY_TOPICS = [
         id: 602,
         word: 'pick up',
         pronunciation: '/pɪk ʌp/',
-        meaning: 'lấy hàng từ kho/nhà cung cấp',
+        meaning: 'collect goods or parcels',
         pos: 'Phrasal verb',
         example: 'The courier will pick up the parcel at 2 PM.',
       },
@@ -253,7 +255,7 @@ const COMMUNITY_TOPICS = [
         id: 603,
         word: 'sort out',
         pronunciation: '/sɔːt aʊt/',
-        meaning: 'phân loại hàng hóa, xử lý đơn',
+        meaning: 'organize and classify shipments',
         pos: 'Phrasal verb',
         example: 'Staff are sorting out packages by destination.',
       },
@@ -261,7 +263,7 @@ const COMMUNITY_TOPICS = [
         id: 604,
         word: 'drop off',
         pronunciation: '/drɒp ɒf/',
-        meaning: 'giao hàng tới điểm nhận',
+        meaning: 'deliver goods to a destination',
         pos: 'Phrasal verb',
         example: 'The driver dropped off the containers at the port.',
       },
@@ -269,56 +271,55 @@ const COMMUNITY_TOPICS = [
   },
 ];
 
-// Từ điển tra cứu nhanh để tự động bổ sung Part of speech, Meaning, Example khi người dùng chỉ nhập từ tiếng Anh
 const AUTO_DICTIONARY = {
   'bring up': {
     pos: 'Phrasal verb',
-    meaning: 'đề cập đến một chủ đề',
+    meaning: 'mention a topic in conversation',
     example: 'She brought up an interesting point during the meeting.',
   },
   'carry out': {
     pos: 'Phrasal verb',
-    meaning: 'hoàn thành, thực hiện',
+    meaning: 'complete or perform a task',
     example: 'Researchers carried out a detailed study on language learning.',
   },
   'set up': {
     pos: 'Phrasal verb',
-    meaning: 'sắp xếp, thiết lập',
+    meaning: 'arrange or establish something',
     example: 'We need to set up an appointment for tomorrow.',
   },
   'deal with': {
     pos: 'Phrasal verb',
-    meaning: 'giải quyết, xử lý',
+    meaning: 'handle or manage a situation',
     example: 'Managers have to deal with unexpected challenges every day.',
   },
   'check in': {
     pos: 'Phrasal verb',
-    meaning: 'làm thủ tục (sân bay, khách sạn)',
+    meaning: 'register at an airport or hotel',
     example: 'Please check in at the front desk upon arrival.',
   },
   'take over': {
     pos: 'Phrasal verb',
-    meaning: 'tiếp quản, đảm nhận',
+    meaning: 'assume control or responsibility',
     example: 'She will take over the marketing department next month.',
   },
   'look forward to': {
     pos: 'Phrasal verb',
-    meaning: 'mong đợi, háo hức',
+    meaning: 'feel excited about something that will happen',
     example: 'I look forward to hearing from you soon.',
   },
   'brush up on': {
     pos: 'Phrasal verb',
-    meaning: 'ôn lại, trau dồi lại kiến thức',
+    meaning: 'review and improve existing knowledge or skills',
     example: 'I need to brush up on my English before the interview.',
   },
   beneficial: {
     pos: 'Adjective',
-    meaning: 'có lợi, hữu ích',
+    meaning: 'having a good or helpful effect',
     example: 'Daily reading is highly beneficial for expanding vocabulary.',
   },
   accommodation: {
     pos: 'Noun',
-    meaning: 'chỗ ở, nơi lưu trú',
+    meaning: 'a place to live or stay',
     example: 'We booked affordable accommodation near the city center.',
   },
 };
@@ -335,9 +336,7 @@ function enrichWordDetails(rawWord, customMeaning = '', customPos = '', customEx
     (isMultiWord ? 'Phrasal verb / Collocation' : 'Vocabulary');
 
   const inferredMeaning =
-    customMeaning.trim() ||
-    dictMatch?.meaning ||
-    `Nghĩa tiếng Việt của "${cleanWord}"`;
+    customMeaning.trim() || dictMatch?.meaning || `Definition and usage of "${cleanWord}"`;
 
   const inferredExample =
     customExample.trim() ||
@@ -353,6 +352,32 @@ function enrichWordDetails(rawWord, customMeaning = '', customPos = '', customEx
     example: inferredExample,
     owned: false,
   };
+}
+
+// Hàm lấy chuỗi ngày chuẩn YYYY-MM-DD theo giờ máy tính người dùng
+function getLocalDateStr(dateObj = new Date()) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// Hàm tính số ngày Streak liên tiếp tính ngược từ hôm nay
+function calculateConsecutiveStreak(loginDatesArray) {
+  if (!loginDatesArray || loginDatesArray.length === 0) return 1;
+  const uniqueDates = new Set(loginDatesArray);
+  let streak = 0;
+  const cursor = new Date();
+  while (true) {
+    const key = getLocalDateStr(cursor);
+    if (uniqueDates.has(key)) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return Math.max(1, streak);
 }
 
 export default function App() {
@@ -392,6 +417,7 @@ export default function App() {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showHelpCenterModal, setShowHelpCenterModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Chuông thông báo mời vào lớp học
@@ -403,9 +429,11 @@ export default function App() {
   const [inviteClassTarget, setInviteClassTarget] = useState('');
   const [joinClassCode, setJoinClassCode] = useState('');
 
-  // Settings & Âm lượng thực tế
+  // Settings: Voice Accent, Display Language ('en' | 'vi'), Volume
   const [voiceAccent, setVoiceAccent] = useState('en-GB');
   const [displayLang, setDisplayLang] = useState('en');
+  const isVI = displayLang === 'vi';
+
   const [bgMusicOn, setBgMusicOn] = useState(true);
   const [volume, setVolume] = useState(() => {
     const savedVol = localStorage.getItem('4s_volume');
@@ -416,17 +444,24 @@ export default function App() {
     localStorage.setItem('4s_volume', String(volume));
   }, [volume]);
 
-  // Theme Shop state
+  // Theme Shop & Custom Theme Studio states
   const [themeColor, setThemeColor] = useState('#2F6F6D');
   const [canvasBg, setCanvasBg] = useState('#F4F8F8');
+  const [cardRadiusClass, setCardRadiusClass] = useState('rounded-2xl'); // 'rounded-md' | 'rounded-2xl' | 'rounded-3xl'
   const [points, setPoints] = useState(1250);
 
-  // Khóa học & thống kê hoạt động
+  // Preview states trong Custom Theme Studio
+  const [studioAccent, setStudioAccent] = useState('#2F6F6D');
+  const [studioCanvasBg, setStudioCanvasBg] = useState('#F4F8F8');
+  const [studioRadius, setStudioRadius] = useState('rounded-2xl');
+
+  // Khóa học & Theo dõi ngày học + Thời gian truy cập (số phút) thực tế
   const [courses, setCourses] = useState([]);
-  const [weeklyActivity, setWeeklyActivity] = useState([60, 75, 45, 90, 70, 80, 50]);
-  const [studiedDates, setStudiedDates] = useState([1, 2, 5, 8, 11]);
+  const [loginHistoryDates, setLoginHistoryDates] = useState([]);
+  const [weeklyMinutes, setWeeklyMinutes] = useState([0, 0, 0, 0, 0, 0, 0]);
   const [recentSessions, setRecentSessions] = useState([]);
 
+  // Khởi tạo dữ liệu người dùng và ghi nhận ngày hôm nay vào lịch học
   useEffect(() => {
     if (currentUserEmail) {
       const savedCourses = localStorage.getItem(`4s_courses_${currentUserEmail}`);
@@ -439,8 +474,37 @@ export default function App() {
         localStorage.getItem(`4s_classes_${currentUserEmail}`) || '[]'
       );
       setClassesList(savedClasses);
+
+      // Ghi nhận ngày đăng nhập thực tế (bắt đầu từ hôm nay)
+      const todayStr = getLocalDateStr();
+      const savedDates = JSON.parse(
+        localStorage.getItem(`4s_login_dates_${currentUserEmail}`) || '[]'
+      );
+      const updatedDates = Array.from(new Set([...savedDates, todayStr]));
+      setLoginHistoryDates(updatedDates);
+      localStorage.setItem(`4s_login_dates_${currentUserEmail}`, JSON.stringify(updatedDates));
+
+      // Tải số phút truy cập trong tuần (mặc định 0 hết, chỉ đo thời gian thực tế)
+      const savedMins = JSON.parse(
+        localStorage.getItem(`4s_weekly_mins_${currentUserEmail}`) || '[0,0,0,0,0,0,0]'
+      );
+      setWeeklyMinutes(savedMins);
     }
   }, [currentUserEmail]);
+
+  // Bộ đếm thời gian truy cập thực tế mỗi phút (60 giây cộng 1 phút vào cột ngày hôm nay)
+  useEffect(() => {
+    if (!isLoggedIn || !currentUserEmail) return;
+    const timer = setInterval(() => {
+      const dayIdx = (new Date().getDay() + 6) % 7; // Mon=0 ... Sun=6
+      setWeeklyMinutes((prev) => {
+        const next = prev.map((m, idx) => (idx === dayIdx ? m + 1 : m));
+        localStorage.setItem(`4s_weekly_mins_${currentUserEmail}`, JSON.stringify(next));
+        return next;
+      });
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [isLoggedIn, currentUserEmail]);
 
   const saveCoursesToStorage = (updatedCourses) => {
     setCourses(updatedCourses);
@@ -465,7 +529,7 @@ export default function App() {
   });
   const [importCourseName, setImportCourseName] = useState('');
 
-  // Games states + Chọn chủ đề trước khi chơi + Bảng tổng kết điểm
+  // Games states
   const [pendingGameMode, setPendingGameMode] = useState(null);
   const [activeGameCourseId, setActiveGameCourseId] = useState(null);
   const [activeGameMode, setActiveGameMode] = useState(null);
@@ -492,6 +556,15 @@ export default function App() {
 
   const allUserWords = courses.flatMap((c) => c.words);
   const masteredCount = allUserWords.filter((w) => w.owned).length;
+  const currentStreakCount = calculateConsecutiveStreak(loginHistoryDates);
+
+  // Thông tin lịch tháng hiện tại
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonthIndex = now.getMonth();
+  const todayDayNum = now.getDate();
+  const monthLabel = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  const daysInCurrentMonth = new Date(currentYear, currentMonthIndex + 1, 0).getDate();
 
   const chunkWordsIntoVocas = (wordList, chunkSize = 3) => {
     const chunks = [];
@@ -541,10 +614,6 @@ export default function App() {
     localStorage.setItem('4s_current_user', cleanEmail);
     localStorage.setItem('4s_device_type', deviceType);
 
-    // Tăng tần suất đăng nhập hôm nay trên biểu đồ Dashboard
-    const dayIdx = (new Date().getDay() + 6) % 7;
-    setWeeklyActivity((prev) => prev.map((v, idx) => (idx === dayIdx ? Math.min(100, v + 15) : v)));
-
     setIsLoggedIn(true);
     setAuthModalMode(null);
     setAuthError('');
@@ -590,7 +659,7 @@ export default function App() {
     setAddModalStep(null);
   };
 
-  // Đọc bất kỳ file nào người dùng tải lên (miễn có từ tiếng Anh là tự bổ sung đầy đủ thông tin)
+  // Đọc bất kỳ file nào người dùng tải lên
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -695,7 +764,7 @@ export default function App() {
       setNotifications([newNotif, ...notifications]);
     }
     setInviteEmail('');
-    alert(`Invitation sent to ${target}! They will see a red bell notification on their dashboard.`);
+    alert(`Invitation sent to ${target}!`);
   };
 
   // Bắt đầu chơi game sau khi chọn chủ đề
@@ -725,10 +794,10 @@ export default function App() {
     setAnswerFeedback(null);
   };
 
-  // Hoàn thành phiên chơi & mở bảng tổng kết điểm
+  // Hoàn thành phiên chơi & cộng thêm số phút luyện tập vào biểu đồ
   const finishGameSession = (courseTitle, totalCount, masteredIdsList, unmasteredList) => {
     const elapsedSec = Math.max(
-      5,
+      15,
       Math.round((Date.now() - (sessionStartTime || Date.now())) / 1000)
     );
     const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
@@ -736,8 +805,18 @@ export default function App() {
     const avgSec = Math.max(1, Math.round(elapsedSec / Math.max(1, totalCount)));
     const earnedPts = masteredIdsList.length * 10 + 20;
 
+    // Cộng thêm tối thiểu 1 phút vào cột thời gian truy cập hôm nay
+    const addMins = Math.max(1, Math.round(elapsedSec / 60));
+    const dayIdx = (new Date().getDay() + 6) % 7;
+    setWeeklyMinutes((prev) => {
+      const next = prev.map((m, idx) => (idx === dayIdx ? m + addMins : m));
+      if (currentUserEmail) {
+        localStorage.setItem(`4s_weekly_mins_${currentUserEmail}`, JSON.stringify(next));
+      }
+      return next;
+    });
+
     setPoints((p) => p + earnedPts);
-    setStudiedDates((prev) => Array.from(new Set([...prev, new Date().getDate()])));
     setRecentSessions((prev) => [
       {
         title: courseTitle,
@@ -1045,7 +1124,7 @@ export default function App() {
   const unreadNotifCount = notifications.filter((n) => !n.read).length;
 
   // ==========================================
-  // 2. GIAO DIỆN SAU KHI ĐĂNG NHẬP (100% ENGLISH)
+  // 2. GIAO DIỆN SAU KHI ĐĂNG NHẬP
   // ==========================================
   return (
     <div className="min-h-screen bg-slate-200/70 flex justify-center">
@@ -1067,9 +1146,11 @@ export default function App() {
             setSessionSummary(null);
           }}
           onOpenSettings={() => setShowSettingsModal(true)}
+          onOpenHelpCenter={() => setShowHelpCenterModal(true)}
           themeColor={themeColor}
           onBackHome={() => setIsLoggedIn(false)}
           isMobileMode={isMobileUI}
+          displayLang={displayLang}
         />
 
         {/* Nội dung bên phải */}
@@ -1094,10 +1175,14 @@ export default function App() {
                     isMobileUI ? 'text-sm' : 'text-xl'
                   }`}
                 >
-                  👋 WELCOME BACK
+                  {isVI ? '👋 CHÀO MỪNG TRỞ LẠI' : '👋 WELCOME BACK'}
                 </h2>
                 {!isMobileUI && (
-                  <p className="text-xs text-slate-400">Unlock the world with new platform</p>
+                  <p className="text-xs text-slate-400">
+                    {isVI
+                      ? 'Mở khóa thế giới tiếng Anh cùng nền tảng mới'
+                      : 'Unlock the world with new platform'}
+                  </p>
                 )}
               </div>
             </div>
@@ -1142,10 +1227,12 @@ export default function App() {
                 </button>
 
                 {showNotifications && (
-                  <div className="absolute right-0 top-12 w-72 bg-white rounded-2xl shadow-xl border border-slate-100 p-4 z-30">
+                  <div
+                    className={`absolute right-0 top-12 w-72 bg-white ${cardRadiusClass} shadow-xl border border-slate-100 p-4 z-30`}
+                  >
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-extrabold text-xs text-slate-800 uppercase">
-                        Notifications
+                        {isVI ? 'Thông báo' : 'Notifications'}
                       </h4>
                       <button
                         onClick={() => setShowNotifications(false)}
@@ -1156,7 +1243,7 @@ export default function App() {
                     </div>
                     {notifications.length === 0 ? (
                       <p className="text-xs text-slate-400 py-4 text-center">
-                        No classroom invitations yet.
+                        {isVI ? 'Chưa có lời mời vào lớp nào.' : 'No classroom invitations yet.'}
                       </p>
                     ) : (
                       <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -1166,7 +1253,8 @@ export default function App() {
                             className="p-2.5 rounded-xl bg-red-50/60 border border-red-100 text-xs space-y-1.5"
                           >
                             <p className="text-slate-700">
-                              <strong>{n.fromEmail}</strong> invited you to join{' '}
+                              <strong>{n.fromEmail}</strong>{' '}
+                              {isVI ? 'đã mời bạn tham gia lớp' : 'invited you to join'}{' '}
                               <strong>{n.className}</strong>
                             </p>
                             <div className="flex justify-between items-center">
@@ -1181,7 +1269,7 @@ export default function App() {
                                 }}
                                 className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-[10px] font-bold cursor-pointer"
                               >
-                                Accept
+                                {isVI ? 'Chấp nhận' : 'Accept'}
                               </button>
                             </div>
                           </div>
@@ -1211,7 +1299,9 @@ export default function App() {
               </button>
 
               {showProfileMenu && (
-                <div className="absolute right-0 top-12 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 p-4 flex flex-col items-center z-30">
+                <div
+                  className={`absolute right-0 top-12 w-56 bg-white ${cardRadiusClass} shadow-xl border border-slate-100 p-4 flex flex-col items-center z-30`}
+                >
                   <div className="w-12 h-12 rounded-full bg-sky-500 text-white text-lg font-bold flex items-center justify-center mb-2 uppercase">
                     {currentUserEmail.charAt(0) || 'U'}
                   </div>
@@ -1225,7 +1315,7 @@ export default function App() {
                     }}
                     className="w-full py-1.5 mb-2 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
                   >
-                    Edit Profile
+                    {isVI ? 'Hồ sơ cá nhân' : 'Edit Profile'}
                   </button>
                   <button
                     onClick={() => {
@@ -1234,7 +1324,7 @@ export default function App() {
                     }}
                     className="w-full py-1.5 mb-2 rounded-lg bg-amber-300/80 text-amber-950 text-xs font-bold hover:bg-amber-300 cursor-pointer"
                   >
-                    👑 Upgrade
+                    👑 {isVI ? 'Nâng cấp' : 'Upgrade'}
                   </button>
                   <button
                     onClick={() => {
@@ -1245,7 +1335,7 @@ export default function App() {
                     }}
                     className="w-full py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50 cursor-pointer"
                   >
-                    Log out
+                    {isVI ? 'Đăng xuất' : 'Log out'}
                   </button>
                 </div>
               )}
@@ -1258,7 +1348,9 @@ export default function App() {
               isMobileUI ? 'p-4' : 'p-6 sm:p-8 max-w-6xl space-y-6'
             }`}
           >
-            {/* TAB 1: DASHBOARD */}
+            {/* ==========================================
+                TAB 1: DASHBOARD
+            ========================================== */}
             {activeTab === 'dashboard' && (
               <>
                 <div
@@ -1266,51 +1358,63 @@ export default function App() {
                     isMobileUI ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-3 gap-6'
                   }`}
                 >
-                  {/* Banner (Start Learning chỉ là chữ hiển thị) */}
+                  {/* Banner */}
                   <div
                     className={`${
                       isMobileUI ? '' : 'lg:col-span-2'
-                    } bg-gradient-to-r from-[#E2F3F2] to-[#EDF8F7] rounded-3xl p-5 sm:p-6 flex items-center justify-between border border-teal-100`}
+                    } bg-gradient-to-r from-[#E2F3F2] to-[#EDF8F7] ${cardRadiusClass} p-5 sm:p-6 flex items-center justify-between border border-teal-100`}
                   >
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700">
-                        YOUR LEARNING JOURNEY
+                        {isVI ? 'HÀNH TRÌNH HỌC TẬP CỦA BẠN' : 'YOUR LEARNING JOURNEY'}
                       </span>
                       <h3
                         className={`font-extrabold text-slate-900 mt-1 ${
                           isMobileUI ? 'text-lg' : 'text-2xl'
                         }`}
                       >
-                        Small steps, big progress!
+                        {isVI ? 'Từng bước nhỏ, tiến bộ lớn!' : 'Small steps, big progress!'}
                       </h3>
                       <p className="text-xs text-slate-600 mt-1 mb-4">
-                        Study new words today and get closer to your goals
+                        {isVI
+                          ? 'Học thêm từ mới hôm nay để tiến gần hơn tới mục tiêu của bạn'
+                          : 'Study new words today and get closer to your goals'}
                       </p>
                       <span
                         style={{ backgroundColor: themeColor }}
                         className="inline-block px-5 py-2.5 rounded-full text-white text-xs font-bold select-none"
                       >
-                        Start Learning →
+                        {isVI ? 'Bắt đầu học →' : 'Start Learning →'}
                       </span>
                     </div>
                     {!isMobileUI && <BookOpen className="w-20 h-20 text-teal-600/30" />}
                   </div>
 
                   {/* Daily Goal */}
-                  <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs flex items-center justify-between">
+                  <div
+                    className={`bg-white ${cardRadiusClass} p-5 border border-slate-100 shadow-xs flex items-center justify-between`}
+                  >
                     <div>
-                      <span className="text-xs font-bold text-teal-700">🎯 Daily Goal</span>
+                      <span className="text-xs font-bold text-teal-700">
+                        🎯 {isVI ? 'Mục tiêu hàng ngày' : 'Daily Goal'}
+                      </span>
                       <div className="mt-2.5 flex items-center gap-3.5">
                         <div className="w-16 h-16 rounded-full border-4 border-teal-500 flex flex-col items-center justify-center shrink-0">
                           <span className="text-xs font-extrabold">
                             {masteredCount}/{Math.max(20, allUserWords.length)}
                           </span>
-                          <span className="text-[9px] text-slate-400">words</span>
+                          <span className="text-[9px] text-slate-400">
+                            {isVI ? 'từ' : 'words'}
+                          </span>
                         </div>
                         <div>
-                          <p className="font-bold text-sm text-slate-800">Almost there!</p>
+                          <p className="font-bold text-sm text-slate-800">
+                            {isVI ? 'Sắp hoàn thành rồi!' : 'Almost there!'}
+                          </p>
                           <p className="text-xs text-slate-500">
-                            {Math.max(0, 20 - masteredCount)} more words to reach your goal.
+                            {isVI
+                              ? `Còn ${Math.max(0, 20 - masteredCount)} từ nữa để đạt mục tiêu.`
+                              : `${Math.max(0, 20 - masteredCount)} more words to reach your goal.`}
                           </p>
                         </div>
                       </div>
@@ -1320,71 +1424,98 @@ export default function App() {
 
                 {/* 3 Stat Cards */}
                 <div className="grid grid-cols-3 gap-3 sm:gap-6">
-                  <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-100 shadow-xs">
-                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium">Total words</p>
+                  <div
+                    className={`bg-white ${cardRadiusClass} p-3.5 sm:p-5 border border-slate-100 shadow-xs`}
+                  >
+                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium">
+                      {isVI ? 'Tổng số từ' : 'Total words'}
+                    </p>
                     <p className="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">
                       {allUserWords.length}
                     </p>
                     <p className="text-[11px] text-emerald-600 font-semibold mt-1">
-                      +{allUserWords.length} this week
+                      +{allUserWords.length} {isVI ? 'tuần này' : 'this week'}
                     </p>
                   </div>
-                  <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-100 shadow-xs">
-                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium">Mastered</p>
+                  <div
+                    className={`bg-white ${cardRadiusClass} p-3.5 sm:p-5 border border-slate-100 shadow-xs`}
+                  >
+                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium">
+                      {isVI ? 'Đã thuộc' : 'Mastered'}
+                    </p>
                     <p className="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">
                       {masteredCount}
                     </p>
                     <p className="text-[11px] text-teal-600 font-semibold mt-1">
                       {allUserWords.length > 0
-                        ? `${Math.round((masteredCount / allUserWords.length) * 100)}% of total`
-                        : '0% of total'}
+                        ? `${Math.round((masteredCount / allUserWords.length) * 100)}% ${
+                            isVI ? 'tổng số' : 'of total'
+                          }`
+                        : `0% ${isVI ? 'tổng số' : 'of total'}`}
                     </p>
                   </div>
-                  <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-100 shadow-xs">
+                  <div
+                    className={`bg-white ${cardRadiusClass} p-3.5 sm:p-5 border border-slate-100 shadow-xs`}
+                  >
                     <p className="text-[11px] sm:text-xs text-slate-500 font-medium">
-                      Current Streak
+                      {isVI ? 'Chuỗi hiện tại' : 'Current Streak'}
                     </p>
                     <p className="text-lg sm:text-2xl font-extrabold text-orange-500 mt-1">
-                      🔥 {studiedDates.length} Days
+                      🔥 {currentStreakCount} {isVI ? 'Ngày' : currentStreakCount === 1 ? 'Day' : 'Days'}
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-1">Keep it going</p>
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      {isVI ? 'Bắt đầu từ hôm nay' : 'Keep it going'}
+                    </p>
                   </div>
                 </div>
 
-                {/* Biểu đồ cột tần suất đăng nhập/học tập & Learning Calendar */}
+                {/* Biểu đồ đo thời gian truy cập (số phút) & Learning Calendar bắt đầu từ hôm nay */}
                 <div
                   className={`grid gap-4 ${
                     isMobileUI ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-3 gap-6'
                   }`}
                 >
+                  {/* Weekly Access Time Bar Chart (Minutes) */}
                   <div
                     className={`${
                       isMobileUI ? '' : 'lg:col-span-2'
-                    } bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs`}
+                    } bg-white ${cardRadiusClass} p-5 sm:p-6 border border-slate-100 shadow-xs`}
                   >
                     <div className="flex justify-between items-center mb-6">
                       <div>
                         <h4 className="font-bold text-slate-800">
-                          📊 Your Learning &amp; Login Activity
+                          📊{' '}
+                          {isVI
+                            ? 'Thời gian truy cập & học tập (Phút)'
+                            : 'Your Learning & Login Activity (Minutes)'}
                         </h4>
                         <p className="text-[11px] text-slate-400">
-                          Weekly login frequency &amp; study intensity
+                          {isVI
+                            ? 'Đo lường số phút truy cập thực tế mỗi ngày trong tuần'
+                            : 'Real-time active minutes tracked per day (60m scale)'}
                         </p>
                       </div>
                       <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1 rounded-full">
-                        This Week
+                        {isVI ? 'Tuần này' : 'This Week'}
                       </span>
                     </div>
 
-                    <div className="flex items-end justify-between h-44 gap-2.5 sm:gap-4 px-2">
+                    <div className="flex items-end justify-between h-44 gap-2.5 sm:gap-4 px-2 pt-4">
                       {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, idx) => {
-                        const val = weeklyActivity[idx];
+                        const mins = weeklyMinutes[idx] || 0;
+                        // Ước lượng thang 60 phút = 100% chiều cao cột (ví dụ 30 phút = 50%, 50 phút = 83%)
+                        const heightPct = mins === 0 ? 4 : Math.min(100, Math.round((mins / 60) * 100));
                         return (
-                          <div key={day} className="flex-1 flex flex-col items-center gap-2">
-                            <span className="text-[11px] font-bold text-teal-700">{val}</span>
+                          <div key={day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                            <span className="text-[11px] font-bold text-teal-700">
+                              {mins > 0 ? `${mins}m` : '0m'}
+                            </span>
                             <div
-                              style={{ height: `${val}%`, backgroundColor: themeColor }}
-                              className="w-full max-w-[38px] rounded-t-xl opacity-85 transition-all duration-300"
+                              style={{
+                                height: `${heightPct}%`,
+                                backgroundColor: mins > 0 ? themeColor : '#E2E8F0',
+                              }}
+                              className="w-full max-w-[38px] rounded-t-xl transition-all duration-500"
                             ></div>
                             <span className="text-xs text-slate-400">{day}</span>
                           </div>
@@ -1393,16 +1524,17 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Learning Calendar (Schedule) */}
-                  <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                  {/* Learning Calendar (Tính từ ngày hôm nay trở đi) */}
+                  <div className={`bg-white ${cardRadiusClass} p-5 border border-slate-100 shadow-xs`}>
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="font-bold text-sm text-slate-800 flex items-center gap-1.5">
-                        <CalendarIcon className="w-4 h-4 text-teal-700" /> Learning Calendar
+                        <CalendarIcon className="w-4 h-4 text-teal-700" />{' '}
+                        {isVI ? 'Lịch học tập' : 'Learning Calendar'}
                       </h4>
                     </div>
                     <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-3">
                       <ChevronLeft className="w-4 h-4 text-slate-400" />
-                      <span>December 2026</span>
+                      <span>{monthLabel}</span>
                       <ChevronRight className="w-4 h-4 text-slate-400" />
                     </div>
                     <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1.5">
@@ -1415,9 +1547,13 @@ export default function App() {
                       <span>Sun</span>
                     </div>
                     <div className="grid grid-cols-7 gap-1 text-center text-xs">
-                      {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
-                        const isToday = day === 11;
-                        const isStudied = studiedDates.includes(day);
+                      {Array.from({ length: daysInCurrentMonth }, (_, i) => i + 1).map((day) => {
+                        const dateKey = `${currentYear}-${String(currentMonthIndex + 1).padStart(
+                          2,
+                          '0'
+                        )}-${String(day).padStart(2, '0')}`;
+                        const isToday = day === todayDayNum;
+                        const isStudied = loginHistoryDates.includes(dateKey);
                         return (
                           <div
                             key={day}
@@ -1436,10 +1572,12 @@ export default function App() {
                     </div>
                     <div className="flex items-center justify-center gap-4 mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-500">
                       <span className="flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-teal-200"></span> Studied
+                        <span className="w-2 h-2 rounded-full bg-teal-200"></span>{' '}
+                        {isVI ? 'Đã học' : 'Studied'}
                       </span>
                       <span className="flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-teal-700"></span> Today
+                        <span className="w-2 h-2 rounded-full bg-teal-700"></span>{' '}
+                        {isVI ? 'Hôm nay' : 'Today'}
                       </span>
                     </div>
                   </div>
@@ -1454,21 +1592,24 @@ export default function App() {
                   <div
                     className={`${
                       isMobileUI ? '' : 'lg:col-span-2'
-                    } bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs`}
+                    } bg-white ${cardRadiusClass} p-5 sm:p-6 border border-slate-100 shadow-xs`}
                   >
                     <div className="flex items-center justify-between mb-4">
                       <h4 className="font-bold text-slate-800 flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-teal-700" /> Recently Studied
+                        <Clock className="w-4 h-4 text-teal-700" />{' '}
+                        {isVI ? 'Học gần đây' : 'Recently Studied'}
                       </h4>
-                      <span className="text-xs font-semibold text-teal-700">See all →</span>
+                      <span className="text-xs font-semibold text-teal-700">
+                        {isVI ? 'Xem tất cả →' : 'See all →'}
+                      </span>
                     </div>
                     <div className="space-y-2.5 text-xs sm:text-sm">
                       {(recentSessions.length > 0
                         ? recentSessions
                         : [
-                            { title: 'Level 1 • Basic Phrasal Verbs', status: 'Learning', duration: '3d 0h' },
-                            { title: 'Level 2 • Business Collocations', status: 'Skillful', duration: '2d 12h' },
-                            { title: 'Level 3 • IELTS Speaking Idioms', status: 'Mastered', duration: '1d 21h' },
+                            { title: 'Level 1 • Basic Phrasal Verbs', status: 'Learning', duration: '0m' },
+                            { title: 'Level 2 • Business Collocations', status: 'Skillful', duration: '0m' },
+                            { title: 'Level 3 • IELTS Speaking Idioms', status: 'Mastered', duration: '0m' },
                           ]
                       ).map((item, idx) => (
                         <div
@@ -1493,12 +1634,14 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs">
-                    <h4 className="font-bold text-slate-800 mb-4">✅ Daily Tasks</h4>
+                  <div className={`bg-white ${cardRadiusClass} p-5 sm:p-6 border border-slate-100 shadow-xs`}>
+                    <h4 className="font-bold text-slate-800 mb-4">
+                      ✅ {isVI ? 'Nhiệm vụ hàng ngày' : 'Daily Tasks'}
+                    </h4>
                     <ul className="space-y-3 text-xs sm:text-sm">
                       <li className="flex items-center gap-2.5 text-emerald-700 font-medium">
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                        Add or learn 10 new words
+                        {isVI ? 'Thêm hoặc học 10 từ mới' : 'Add or learn 10 new words'}
                       </li>
                       <li
                         className={`flex items-center gap-2.5 ${
@@ -1512,11 +1655,11 @@ export default function App() {
                             recentSessions.length > 0 ? 'text-emerald-500' : 'text-slate-300'
                           }`}
                         />
-                        Play 1 vocabulary game
+                        {isVI ? 'Chơi 1 trò chơi từ vựng' : 'Play 1 vocabulary game'}
                       </li>
                       <li className="flex items-center gap-2.5 text-slate-600">
                         <span className="w-4 h-4 rounded-full border border-slate-300 shrink-0"></span>
-                        Review 5 difficult words
+                        {isVI ? 'Ôn tập 5 từ khó' : 'Review 5 difficult words'}
                       </li>
                     </ul>
                   </div>
@@ -1524,7 +1667,9 @@ export default function App() {
               </>
             )}
 
-            {/* TAB 2: VOCABULARY */}
+            {/* ==========================================
+                TAB 2: VOCABULARY (Từ vựng luôn giữ tiếng Anh, chỉ tiêu đề giao diện đổi theo Display Language)
+            ========================================== */}
             {activeTab === 'vocabulary' && (
               <>
                 {vocabView === 'main' && (
@@ -1532,13 +1677,15 @@ export default function App() {
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <span className="text-[11px] font-bold text-teal-600 uppercase">
-                          PERSONAL LIBRARY
+                          {isVI ? 'THƯ VIỆN CÁ NHÂN' : 'PERSONAL LIBRARY'}
                         </span>
                         <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                          VOCABULARY
+                          {isVI ? 'KHO TỪ VỰNG' : 'VOCABULARY'}
                         </h2>
                         <p className="text-xs text-slate-500">
-                          Manage your vocabulary topics or explore sample decks in Community.
+                          {isVI
+                            ? 'Quản lý các chủ đề từ vựng tiếng Anh của bạn hoặc lấy bộ từ mẫu trong Community.'
+                            : 'Manage your vocabulary topics or explore sample decks in Community.'}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -1546,30 +1693,36 @@ export default function App() {
                           onClick={() => setAddModalStep('choose')}
                           className="px-3.5 py-2 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs cursor-pointer"
                         >
-                          + Add Vocabulary
+                          {isVI ? '+ Thêm từ vựng' : '+ Add Vocabulary'}
                         </button>
                         <button
                           onClick={() => setVocabView('community')}
                           className="px-3.5 py-2 rounded-xl bg-purple-100 text-purple-800 font-bold text-xs cursor-pointer"
                         >
-                          Community
+                          {isVI ? 'Cộng đồng (Community)' : 'Community'}
                         </button>
                         <button
                           onClick={() => setVocabView('classroom')}
                           className="px-3.5 py-2 rounded-xl bg-sky-100 text-sky-800 font-bold text-xs cursor-pointer"
                         >
-                          Classroom
+                          {isVI ? 'Lớp học (Classroom)' : 'Classroom'}
                         </button>
                       </div>
                     </div>
 
                     {courses.length === 0 ? (
-                      <div className="bg-white rounded-3xl p-10 text-center border border-slate-100">
+                      <div
+                        className={`bg-white ${cardRadiusClass} p-10 text-center border border-slate-100`}
+                      >
                         <p className="text-sm font-bold text-slate-700 mb-2">
-                          Your personal library is empty
+                          {isVI
+                            ? 'Thư viện của bạn chưa có chủ đề nào'
+                            : 'Your personal library is empty'}
                         </p>
                         <p className="text-xs text-slate-400 mb-4">
-                          Upload any file with English words or pick a sample topic in Community.
+                          {isVI
+                            ? 'Tải lên bất kỳ file nào có từ tiếng Anh hoặc chọn bộ từ mẫu trong Community.'
+                            : 'Upload any file with English words or pick a sample topic in Community.'}
                         </p>
                         <div className="flex justify-center gap-3">
                           <button
@@ -1577,13 +1730,13 @@ export default function App() {
                             style={{ backgroundColor: themeColor }}
                             className="px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
                           >
-                            + Add Vocabulary
+                            {isVI ? '+ Thêm từ vựng' : '+ Add Vocabulary'}
                           </button>
                           <button
                             onClick={() => setVocabView('community')}
                             className="px-5 py-2 rounded-xl bg-purple-100 text-purple-800 text-xs font-bold cursor-pointer"
                           >
-                            Browse Community
+                            {isVI ? 'Xem từ mẫu Community' : 'Browse Community'}
                           </button>
                         </div>
                       </div>
@@ -1604,7 +1757,7 @@ export default function App() {
                                 setSelectedCourseId(course.id);
                                 setVocabView('course');
                               }}
-                              className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs hover:shadow-md transition cursor-pointer"
+                              className={`bg-white ${cardRadiusClass} p-5 border border-slate-100 shadow-xs hover:shadow-md transition cursor-pointer`}
                             >
                               <div className="flex justify-between items-center mb-2">
                                 <span className="text-lg">📘</span>
@@ -1637,7 +1790,8 @@ export default function App() {
                       onClick={() => setVocabView('main')}
                       className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer"
                     >
-                      <ArrowLeft className="w-3.5 h-3.5" /> Back &gt; {activeCourse.title}
+                      <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;{' '}
+                      {activeCourse.title}
                     </button>
 
                     <div
@@ -1654,7 +1808,7 @@ export default function App() {
                               setSelectedUnitIndex(idx);
                               setVocabView('unit');
                             }}
-                            className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs hover:border-teal-400 cursor-pointer flex justify-between items-center"
+                            className={`bg-white p-4 ${cardRadiusClass} border border-slate-100 shadow-xs hover:border-teal-400 cursor-pointer flex justify-between items-center`}
                           >
                             <div>
                               <h4 className="font-bold text-sm text-slate-900">
@@ -1665,7 +1819,7 @@ export default function App() {
                               </p>
                             </div>
                             <span className="px-3.5 py-1.5 rounded-xl bg-teal-50 text-teal-700 text-xs font-bold">
-                              Learn
+                              {isVI ? 'Học' : 'Learn'}
                             </span>
                           </div>
                         );
@@ -1680,11 +1834,13 @@ export default function App() {
                       onClick={() => setVocabView('course')}
                       className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer"
                     >
-                      <ArrowLeft className="w-3.5 h-3.5" /> Back &gt; Voca_Chapter_
-                      {selectedUnitIndex + 1}
+                      <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;
+                      Voca_Chapter_{selectedUnitIndex + 1}
                     </button>
 
-                    <div className="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-x-auto">
+                    <div
+                      className={`bg-white ${cardRadiusClass} border border-slate-100 shadow-xs overflow-x-auto`}
+                    >
                       <table className="w-full text-left border-collapse">
                         <thead>
                           <tr className="border-b border-slate-100 text-xs font-bold text-slate-500">
@@ -1748,10 +1904,13 @@ export default function App() {
                       onClick={() => setVocabView('main')}
                       className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer"
                     >
-                      <ArrowLeft className="w-3.5 h-3.5" /> Back &gt; Community
+                      <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;
+                      Community
                     </button>
                     <p className="text-xs text-slate-500">
-                      Click any sample topic below to preview and add it to your personal library.
+                      {isVI
+                        ? 'Nhấn vào bất kỳ chủ đề mẫu nào bên dưới để thêm vào thư viện từ vựng của bạn.'
+                        : 'Click any sample topic below to preview and add it to your personal library.'}
                     </p>
                     <div
                       className={`grid gap-4 ${
@@ -1762,7 +1921,7 @@ export default function App() {
                         <div
                           key={topic.id}
                           onClick={() => setCommunityConfirmTopic(topic)}
-                          className="bg-white p-5 rounded-2xl border border-slate-100 hover:border-purple-400 shadow-xs cursor-pointer transition"
+                          className={`bg-white p-5 ${cardRadiusClass} border border-slate-100 hover:border-purple-400 shadow-xs cursor-pointer transition`}
                         >
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-2xl">{topic.icon}</span>
@@ -1785,18 +1944,25 @@ export default function App() {
                       onClick={() => setVocabView('main')}
                       className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer"
                     >
-                      <ArrowLeft className="w-3.5 h-3.5" /> Back &gt; Classroom
+                      <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;
+                      Classroom
                     </button>
 
                     <form
                       onSubmit={handleCreateClass}
-                      className="bg-white p-6 rounded-2xl border border-slate-100 space-y-3"
+                      className={`bg-white p-6 ${cardRadiusClass} border border-slate-100 space-y-3`}
                     >
-                      <h4 className="font-bold text-slate-900">Create a class</h4>
+                      <h4 className="font-bold text-slate-900">
+                        {isVI ? 'Tạo lớp học mới' : 'Create a class'}
+                      </h4>
                       <input
                         type="text"
                         required
-                        placeholder="Class name (e.g. IELTS Speaking Club)"
+                        placeholder={
+                          isVI
+                            ? 'Tên lớp học (VD: IELTS Speaking Club)'
+                            : 'Class name (e.g. IELTS Speaking Club)'
+                        }
                         value={newClassName}
                         onChange={(e) => setNewClassName(e.target.value)}
                         className="w-full px-4 py-2.5 rounded-full border border-slate-200 text-sm"
@@ -1805,20 +1971,22 @@ export default function App() {
                         type="submit"
                         className="w-full py-2.5 rounded-full bg-blue-500 text-white font-bold text-sm hover:bg-blue-600 cursor-pointer"
                       >
-                        Create
+                        {isVI ? 'Tạo lớp' : 'Create'}
                       </button>
                     </form>
 
                     <form
                       onSubmit={handleSendClassInvite}
-                      className="bg-white p-6 rounded-2xl border border-slate-100 space-y-3"
+                      className={`bg-white p-6 ${cardRadiusClass} border border-slate-100 space-y-3`}
                     >
                       <h4 className="font-bold text-slate-900">
-                        Invite friends via Email (Web Notification)
+                        {isVI
+                          ? 'Mời bạn bè qua Email (Gửi thông báo trực tiếp trên Web)'
+                          : 'Invite friends via Email (Web Notification)'}
                       </h4>
                       <input
                         type="text"
-                        placeholder="Class name (optional)"
+                        placeholder={isVI ? 'Tên lớp học (không bắt buộc)' : 'Class name (optional)'}
                         value={inviteClassTarget}
                         onChange={(e) => setInviteClassTarget(e.target.value)}
                         className="w-full px-4 py-2.5 rounded-full border border-slate-200 text-sm"
@@ -1826,7 +1994,7 @@ export default function App() {
                       <input
                         type="email"
                         required
-                        placeholder="Friend's email address"
+                        placeholder={isVI ? 'Nhập email bạn bè' : "Friend's email address"}
                         value={inviteEmail}
                         onChange={(e) => setInviteEmail(e.target.value)}
                         className="w-full px-4 py-2.5 rounded-full border border-slate-200 text-sm"
@@ -1836,15 +2004,17 @@ export default function App() {
                         style={{ backgroundColor: themeColor }}
                         className="w-full py-2.5 rounded-full text-white font-bold text-sm hover:opacity-90 cursor-pointer"
                       >
-                        Send Invitation 🔔
+                        {isVI ? 'Gửi lời mời 🔔' : 'Send Invitation 🔔'}
                       </button>
                     </form>
 
-                    <div className="bg-white p-6 rounded-2xl border border-slate-100 space-y-3">
-                      <h4 className="font-bold text-slate-900">Join a class</h4>
+                    <div className={`bg-white p-6 ${cardRadiusClass} border border-slate-100 space-y-3`}>
+                      <h4 className="font-bold text-slate-900">
+                        {isVI ? 'Tham gia lớp học' : 'Join a class'}
+                      </h4>
                       <input
                         type="text"
-                        placeholder="Class code"
+                        placeholder={isVI ? 'Nhập mã lớp' : 'Class code'}
                         value={joinClassCode}
                         onChange={(e) => setJoinClassCode(e.target.value)}
                         className="w-full px-4 py-2.5 rounded-full border border-slate-200 text-sm"
@@ -1857,7 +2027,7 @@ export default function App() {
                         }}
                         className="w-full py-2.5 rounded-full bg-blue-500 text-white font-bold text-sm hover:bg-blue-600 cursor-pointer"
                       >
-                        Join
+                        {isVI ? 'Tham gia' : 'Join'}
                       </button>
                     </div>
                   </div>
@@ -1865,13 +2035,19 @@ export default function App() {
               </>
             )}
 
-            {/* TAB 3: GAMES */}
+            {/* ==========================================
+                TAB 3: GAMES
+            ========================================== */}
             {activeTab === 'games' && !activeGameMode && !sessionSummary && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-2xl font-extrabold text-slate-900">Practice Games</h2>
+                  <h2 className="text-2xl font-extrabold text-slate-900">
+                    {isVI ? 'Trò chơi luyện tập' : 'Practice Games'}
+                  </h2>
                   <p className="text-xs text-slate-500">
-                    Choose a game mode based on the skill you want to improve today
+                    {isVI
+                      ? 'Chọn chế độ chơi phù hợp với kỹ năng bạn muốn cải thiện hôm nay'
+                      : 'Choose a game mode based on the skill you want to improve today'}
                   </p>
                 </div>
 
@@ -1885,7 +2061,9 @@ export default function App() {
                       isMobileUI ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 gap-6'
                     }`}
                   >
-                    <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs flex flex-col justify-between">
+                    <div
+                      className={`bg-white p-6 ${cardRadiusClass} border border-slate-100 shadow-xs flex flex-col justify-between`}
+                    >
                       <div>
                         <div className="flex items-center justify-between">
                           <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -1914,12 +2092,14 @@ export default function App() {
                           style={{ backgroundColor: themeColor }}
                           className="px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
                         >
-                          Start Now →
+                          {isVI ? 'Bắt đầu ngay →' : 'Start Now →'}
                         </button>
                       </div>
                     </div>
 
-                    <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs flex flex-col justify-between">
+                    <div
+                      className={`bg-white p-6 ${cardRadiusClass} border border-slate-100 shadow-xs flex flex-col justify-between`}
+                    >
                       <div>
                         <div className="flex items-center justify-between">
                           <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -1955,7 +2135,7 @@ export default function App() {
                           style={{ backgroundColor: themeColor }}
                           className="px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
                         >
-                          Play Match →
+                          {isVI ? 'Chơi ghép từ →' : 'Play Match →'}
                         </button>
                       </div>
                     </div>
@@ -1972,7 +2152,9 @@ export default function App() {
                     <p className="text-xs font-extrabold text-blue-700 uppercase tracking-wider mb-3">
                       2. Listening
                     </p>
-                    <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs flex flex-col justify-between">
+                    <div
+                      className={`bg-white p-6 ${cardRadiusClass} border border-slate-100 shadow-xs flex flex-col justify-between`}
+                    >
                       <div>
                         <div className="flex items-center justify-between">
                           <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -2002,7 +2184,7 @@ export default function App() {
                           }}
                           className="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer"
                         >
-                          Start Listening →
+                          {isVI ? 'Bắt đầu nghe →' : 'Start Listening →'}
                         </button>
                       </div>
                     </div>
@@ -2012,7 +2194,9 @@ export default function App() {
                     <p className="text-xs font-extrabold text-emerald-700 uppercase tracking-wider mb-3">
                       3. Writing
                     </p>
-                    <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs flex flex-col justify-between">
+                    <div
+                      className={`bg-white p-6 ${cardRadiusClass} border border-slate-100 shadow-xs flex flex-col justify-between`}
+                    >
                       <div>
                         <div className="flex items-center justify-between">
                           <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -2042,7 +2226,7 @@ export default function App() {
                           }}
                           className="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"
                         >
-                          Start Writing →
+                          {isVI ? 'Bắt đầu viết →' : 'Start Writing →'}
                         </button>
                       </div>
                     </div>
@@ -2059,7 +2243,7 @@ export default function App() {
                     onClick={() => setActiveGameMode(null)}
                     className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
                   >
-                    ← Exit
+                    ← {isVI ? 'Thoát' : 'Exit'}
                   </button>
                   <span className="text-xs font-bold text-slate-500">
                     Word {cardIndex + 1} of {gameWords.length} • {gameCourse?.title}
@@ -2071,7 +2255,7 @@ export default function App() {
 
                 <div
                   onClick={() => setIsCardFlipped(!isCardFlipped)}
-                  className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-100 shadow-md text-center cursor-pointer min-h-[280px] flex flex-col justify-between"
+                  className={`bg-white ${cardRadiusClass} p-8 sm:p-10 border border-slate-100 shadow-md text-center cursor-pointer min-h-[280px] flex flex-col justify-between`}
                 >
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
@@ -2106,7 +2290,9 @@ export default function App() {
                     </div>
                   )}
 
-                  <p className="text-[11px] text-slate-400">Click card to flip</p>
+                  <p className="text-[11px] text-slate-400">
+                    {isVI ? 'Nhấn vào thẻ để lật' : 'Click card to flip'}
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
@@ -2178,7 +2364,7 @@ export default function App() {
               </div>
             )}
 
-            {/* GAME 2: WORD MATCHING (3 CỘT: 1. VERB - 2. PREPOSITION - 3. VIETNAMESE MEANING) */}
+            {/* GAME 2: WORD MATCHING */}
             {activeTab === 'games' && activeGameMode === 'matching' && (
               <div className="max-w-4xl mx-auto space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2186,7 +2372,7 @@ export default function App() {
                     onClick={() => setActiveGameMode(null)}
                     className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
                   >
-                    ← Exit
+                    ← {isVI ? 'Thoát' : 'Exit'}
                   </button>
                   <span className="px-3 py-1 rounded-full bg-teal-700 text-white text-xs font-bold">
                     Verb - Preposition - Meaning
@@ -2197,7 +2383,7 @@ export default function App() {
                 </div>
 
                 <p className="text-center text-xs text-slate-500">
-                  Match the Verb, Preposition &amp; Vietnamese Meaning from {gameCourse?.title}
+                  Match the Verb, Preposition &amp; Meaning from {gameCourse?.title}
                 </p>
 
                 <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
@@ -2278,7 +2464,7 @@ export default function App() {
 
                   <div className="space-y-2.5">
                     <p className="text-[11px] font-extrabold text-slate-400 text-center uppercase">
-                      3. VIETNAMESE MEANING
+                      3. MEANING
                     </p>
                     {shuffledMeanings.map((item) => {
                       const isDone = matchedRowIds.includes(item.id);
@@ -2346,7 +2532,7 @@ export default function App() {
                     onClick={() => setActiveGameMode(null)}
                     className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
                   >
-                    ← Exit
+                    ← {isVI ? 'Thoát' : 'Exit'}
                   </button>
                   <span className="text-xs font-bold text-slate-500">
                     Question {gameQuestionIndex + 1} of {gameWords.length} • {gameCourse?.title}
@@ -2356,7 +2542,9 @@ export default function App() {
                   </span>
                 </div>
 
-                <div className="bg-white rounded-3xl p-7 sm:p-10 border border-slate-100 shadow-sm text-center space-y-5">
+                <div
+                  className={`bg-white ${cardRadiusClass} p-7 sm:p-10 border border-slate-100 shadow-sm text-center space-y-5`}
+                >
                   <div>
                     <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
                       Listen carefully and type the linked phrase
@@ -2448,7 +2636,7 @@ export default function App() {
               </div>
             )}
 
-            {/* GAME 4: SPELLING (VERB – PREPOSITION) */}
+            {/* GAME 4: SPELLING */}
             {activeTab === 'games' && activeGameMode === 'spelling' && gameWords.length > 0 && (
               <div className="max-w-2xl mx-auto space-y-5">
                 <div className="flex items-center justify-between">
@@ -2456,7 +2644,7 @@ export default function App() {
                     onClick={() => setActiveGameMode(null)}
                     className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
                   >
-                    ← Exit
+                    ← {isVI ? 'Thoát' : 'Exit'}
                   </button>
                   <span className="text-xs font-bold text-slate-500">
                     Word {gameQuestionIndex + 1} of {gameWords.length} • {gameCourse?.title}
@@ -2466,7 +2654,9 @@ export default function App() {
                   </span>
                 </div>
 
-                <div className="bg-white rounded-3xl p-7 sm:p-10 border border-slate-100 shadow-sm text-center space-y-5">
+                <div
+                  className={`bg-white ${cardRadiusClass} p-7 sm:p-10 border border-slate-100 shadow-sm text-center space-y-5`}
+                >
                   <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
                     {gameWords[gameQuestionIndex].pos}
                   </span>
@@ -2536,9 +2726,11 @@ export default function App() {
               </div>
             )}
 
-            {/* BẢNG TỔNG KẾT ĐIỂM SAU KHI CHƠI GAME (SESSION COMPLETED!) */}
+            {/* BẢNG TỔNG KẾT ĐIỂM SAU KHI CHƠI GAME */}
             {activeTab === 'games' && sessionSummary && (
-              <div className="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-md space-y-6">
+              <div
+                className={`max-w-2xl mx-auto bg-white ${cardRadiusClass} p-6 sm:p-8 border border-slate-100 shadow-md space-y-6`}
+              >
                 <div className="text-center space-y-1">
                   <div className="w-12 h-12 rounded-full bg-teal-50 text-2xl flex items-center justify-center mx-auto mb-2">
                     🎉
@@ -2635,17 +2827,26 @@ export default function App() {
               </div>
             )}
 
-            {/* TAB 4: STREAK & LEADERBOARD */}
+            {/* ==========================================
+                TAB 4: STREAK & LEADERBOARD
+            ========================================== */}
             {activeTab === 'streak' && (
               <div className="space-y-5">
-                <div className="bg-gradient-to-r from-[#DDF4F1] to-[#EAF8F7] p-5 rounded-3xl flex items-center justify-between border border-teal-100">
+                <div
+                  className={`bg-gradient-to-r from-[#DDF4F1] to-[#EAF8F7] p-5 ${cardRadiusClass} flex items-center justify-between border border-teal-100`}
+                >
                   <div>
-                    <span className="text-xs font-bold text-teal-700">Current Streak</span>
+                    <span className="text-xs font-bold text-teal-700">
+                      {isVI ? 'Chuỗi ngày học hiện tại' : 'Current Streak'}
+                    </span>
                     <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
-                      🔥 {studiedDates.length} Day Streak
+                      🔥 {currentStreakCount}{' '}
+                      {isVI ? 'Ngày liên tiếp' : currentStreakCount === 1 ? 'Day Streak' : 'Days Streak'}
                     </h3>
                     <p className="text-xs text-slate-600 mt-1">
-                      Complete another day of learning to keep your streak going!
+                      {isVI
+                        ? 'Bắt đầu tính từ hôm nay! Quay lại vào ngày mai để nâng chuỗi lên 2 ngày.'
+                        : 'Started today! Come back tomorrow to reach a 2-day streak.'}
                     </p>
                   </div>
                   <Trophy className="w-12 h-12 text-amber-400" />
@@ -2656,8 +2857,10 @@ export default function App() {
                     isMobileUI ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 gap-6'
                   }`}
                 >
-                  <div className="bg-white p-5 rounded-3xl border border-slate-100">
-                    <h4 className="font-bold text-slate-800 mb-3">User Leaderboard (This Week)</h4>
+                  <div className={`bg-white p-5 ${cardRadiusClass} border border-slate-100`}>
+                    <h4 className="font-bold text-slate-800 mb-3">
+                      {isVI ? 'Bảng xếp hạng tuần này' : 'User Leaderboard (This Week)'}
+                    </h4>
                     <div className="space-y-2.5 text-xs sm:text-sm">
                       {[
                         { rank: '01', name: 'Henry', xp: '2,840 XP' },
@@ -2682,55 +2885,328 @@ export default function App() {
               </div>
             )}
 
-            {/* TAB 5: THEME SHOP */}
+            {/* ==========================================
+                TAB 5: THEME SHOP & CUSTOMIZATION (1. PRESET THEMES + 2. CUSTOM THEME STUDIO)
+            ========================================== */}
             {activeTab === 'shop' && (
-              <div className="space-y-5">
-                <div className="flex justify-between items-center gap-2">
-                  <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900">
-                    Theme Shop &amp; Customization
-                  </h2>
+              <div className="space-y-6">
+                <div className="flex flex-wrap justify-between items-center gap-2">
+                  <div>
+                    <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900">
+                      {isVI ? 'Cửa hàng & Tùy chỉnh giao diện' : 'Theme Shop & Customization'}
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      {isVI
+                        ? 'Dùng điểm học tập để mở khóa giao diện hoặc tự thiết kế không gian của riêng bạn'
+                        : 'Spend your study points on preset themes or design your own workspace look'}
+                    </p>
+                  </div>
                   <div className="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs">
                     🪙 {points.toLocaleString()} pts
                   </div>
                 </div>
 
-                <div
-                  className={`grid gap-3.5 ${
-                    isMobileUI ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-4 gap-4'
-                  }`}
-                >
-                  {[
-                    { name: 'Classic Forest Teal', color: '#2F6F6D', bg: '#F4F8F8', cost: 0 },
-                    { name: 'Midnight Focus', color: '#1E293B', bg: '#E2E8F0', cost: 300 },
-                    { name: 'Sakura Blossom', color: '#BE185D', bg: '#FDF2F8', cost: 450 },
-                    { name: 'Royal Indigo', color: '#3730A3', bg: '#EEF2FF', cost: 500 },
-                  ].map((theme) => (
-                    <div
-                      key={theme.name}
-                      className="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-col justify-between"
-                    >
-                      <div>
+                {/* 1. PRESET THEMES */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-extrabold text-teal-800 uppercase tracking-wider">
+                      1. Preset Themes
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold">
+                      4 Available
+                    </span>
+                  </div>
+
+                  <div
+                    className={`grid gap-3.5 ${
+                      isMobileUI ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-4 gap-4'
+                    }`}
+                  >
+                    {[
+                      {
+                        name: 'Classic Forest Teal',
+                        desc: 'Default calm study palette',
+                        color: '#2F6F6D',
+                        bg: '#F4F8F8',
+                        cost: 0,
+                      },
+                      {
+                        name: 'Midnight Focus',
+                        desc: 'Low-glare dark mode for night',
+                        color: '#1E293B',
+                        bg: '#E2E8F0',
+                        cost: 300,
+                      },
+                      {
+                        name: 'Sakura Blossom',
+                        desc: 'Warm soft-pink aesthetic',
+                        color: '#BE185D',
+                        bg: '#FDF2F8',
+                        cost: 450,
+                      },
+                      {
+                        name: 'Royal Indigo',
+                        desc: 'Clean modern workspace look',
+                        color: '#3730A3',
+                        bg: '#EEF2FF',
+                        cost: 500,
+                      },
+                    ].map((theme) => {
+                      const isEquipped = themeColor === theme.color;
+                      return (
                         <div
-                          style={{ backgroundColor: theme.color }}
-                          className="h-14 rounded-xl mb-2.5"
-                        ></div>
-                        <h4 className="font-bold text-xs sm:text-sm">{theme.name}</h4>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          {theme.cost === 0 ? 'Free Default' : `🪙 ${theme.cost} pts`}
+                          key={theme.name}
+                          className={`bg-white p-3.5 ${cardRadiusClass} border-2 transition flex flex-col justify-between ${
+                            isEquipped ? 'border-teal-600 shadow-sm' : 'border-slate-200'
+                          }`}
+                        >
+                          <div>
+                            <div
+                              style={{ backgroundColor: theme.color }}
+                              className="h-14 rounded-xl mb-2.5 relative p-2"
+                            >
+                              {isEquipped && (
+                                <span className="px-2 py-0.5 rounded-full bg-white text-teal-800 text-[9px] font-extrabold float-right">
+                                  Equipped
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="font-bold text-xs sm:text-sm text-slate-900">
+                              {theme.name}
+                            </h4>
+                            <p className="text-[10px] text-slate-400 mt-0.5">{theme.desc}</p>
+                            <p className="text-[11px] font-bold text-amber-600 mt-1">
+                              {theme.cost === 0 ? 'Free Default' : `🪙 ${theme.cost} pts`}
+                            </p>
+                          </div>
+                          <button
+                            onClick={() => {
+                              setThemeColor(theme.color);
+                              setCanvasBg(theme.bg);
+                              setStudioAccent(theme.color);
+                              setStudioCanvasBg(theme.bg);
+                            }}
+                            style={
+                              isEquipped
+                                ? {}
+                                : { backgroundColor: theme.color, color: '#ffffff' }
+                            }
+                            className={`mt-3 w-full py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                              isEquipped
+                                ? 'bg-slate-100 text-slate-700'
+                                : 'hover:opacity-90'
+                            }`}
+                          >
+                            {isEquipped ? '✓ In Use' : 'Unlock Theme'}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 2. CUSTOM THEME STUDIO */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-extrabold text-amber-800 uppercase tracking-wider">
+                      2. Custom Theme Studio
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">
+                      Create Your Own
+                    </span>
+                  </div>
+
+                  <div
+                    className={`bg-white ${cardRadiusClass} p-5 sm:p-6 border border-slate-200 shadow-xs grid gap-6 ${
+                      isMobileUI ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-2'
+                    }`}
+                  >
+                    {/* Cột trái: Bảng tùy chỉnh màu, nền, bo góc */}
+                    <div className="space-y-5">
+                      <div>
+                        <p className="text-xs font-bold text-slate-700 mb-2.5">
+                          Sidebar &amp; Primary Accent
                         </p>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          {[
+                            '#2F6F6D',
+                            '#2563EB',
+                            '#7C3AED',
+                            '#DB2777',
+                            '#EA580C',
+                            '#059669',
+                          ].map((hex) => (
+                            <button
+                              key={hex}
+                              onClick={() => setStudioAccent(hex)}
+                              style={{ backgroundColor: hex }}
+                              className={`w-8 h-8 rounded-full cursor-pointer transition ${
+                                studioAccent === hex
+                                  ? 'ring-2 ring-offset-2 ring-slate-900 scale-110'
+                                  : ''
+                              }`}
+                            />
+                          ))}
+                          <label className="w-8 h-8 rounded-full border border-dashed border-slate-400 flex items-center justify-center text-slate-500 cursor-pointer hover:bg-slate-50">
+                            <Plus className="w-4 h-4" />
+                            <input
+                              type="color"
+                              value={studioAccent}
+                              onChange={(e) => setStudioAccent(e.target.value)}
+                              className="sr-only"
+                            />
+                          </label>
+                        </div>
                       </div>
-                      <button
-                        onClick={() => {
-                          setThemeColor(theme.color);
-                          setCanvasBg(theme.bg);
-                        }}
-                        style={{ backgroundColor: theme.color }}
-                        className="mt-3 w-full py-1.5 rounded-xl text-white text-xs font-bold cursor-pointer"
-                      >
-                        {themeColor === theme.color ? '✓ In Use' : 'Apply Theme'}
-                      </button>
+
+                      <div>
+                        <p className="text-xs font-bold text-slate-700 mb-2.5">
+                          Canvas Background
+                        </p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {[
+                            { label: '☀️ Soft Slate', bg: '#F4F8F8', dark: false },
+                            { label: '📜 Warm Paper', bg: '#FEF9EE', dark: false },
+                            { label: '🌙 Deep Night', bg: '#1E293B', dark: true },
+                          ].map((item) => (
+                            <button
+                              key={item.label}
+                              onClick={() => setStudioCanvasBg(item.bg)}
+                              className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold cursor-pointer transition ${
+                                studioCanvasBg === item.bg
+                                  ? 'border-teal-600 ring-1 ring-teal-600'
+                                  : 'border-slate-200'
+                              } ${item.dark ? 'bg-slate-800 text-white' : 'bg-slate-50 text-slate-800'}`}
+                            >
+                              {item.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-bold text-slate-700 mb-2.5">
+                          Card Style &amp; Roundness
+                        </p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {[
+                            { label: 'Sharp (6px)', cls: 'rounded-md' },
+                            { label: 'Rounded (16px)', cls: 'rounded-2xl' },
+                            { label: 'Pill (24px)', cls: 'rounded-3xl' },
+                          ].map((r) => (
+                            <button
+                              key={r.label}
+                              onClick={() => setStudioRadius(r.cls)}
+                              className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold cursor-pointer transition ${
+                                studioRadius === r.cls
+                                  ? 'bg-teal-700 text-white border-teal-700'
+                                  : 'bg-white text-slate-600 border-slate-200'
+                              }`}
+                            >
+                              {r.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 pt-1">
+                        <button
+                          onClick={() => {
+                            if (points < 600) {
+                              alert('You need 600 pts to save a custom theme!');
+                              return;
+                            }
+                            setPoints((p) => p - 600);
+                            setThemeColor(studioAccent);
+                            setCanvasBg(studioCanvasBg);
+                            setCardRadiusClass(studioRadius);
+                            alert('Custom theme saved and applied! (-600 pts)');
+                          }}
+                          style={{ backgroundColor: themeColor }}
+                          className="flex-1 py-2.5 rounded-xl text-white font-bold text-xs cursor-pointer hover:opacity-90"
+                        >
+                          Save &amp; Apply (600 pts)
+                        </button>
+                        <button
+                          onClick={() => {
+                            setStudioAccent('#2F6F6D');
+                            setStudioCanvasBg('#F4F8F8');
+                            setStudioRadius('rounded-2xl');
+                            setThemeColor('#2F6F6D');
+                            setCanvasBg('#F4F8F8');
+                            setCardRadiusClass('rounded-2xl');
+                          }}
+                          className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                        >
+                          Reset
+                        </button>
+                      </div>
                     </div>
-                  ))}
+
+                    {/* Cột phải: LIVE PREVIEW Real-time */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-slate-400 uppercase">LIVE PREVIEW</span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-bold">
+                          ● Real-time
+                        </span>
+                      </div>
+
+                      <div
+                        style={{ backgroundColor: studioCanvasBg }}
+                        className="rounded-2xl border border-slate-200 overflow-hidden flex min-h-[210px] shadow-inner"
+                      >
+                        <div
+                          style={{ backgroundColor: studioAccent }}
+                          className="w-24 p-3 text-white flex flex-col gap-2 shrink-0"
+                        >
+                          <span className="text-[10px] font-extrabold tracking-tight">
+                            4STHECASE
+                          </span>
+                          <span className="text-[9px] bg-white/20 px-2 py-1 rounded-md font-bold">
+                            Dashboard
+                          </span>
+                          <span className="text-[9px] text-white/75 px-2">Vocabulary</span>
+                          <span className="text-[9px] text-white/75 px-2">Games</span>
+                        </div>
+
+                        <div className="flex-1 p-3.5 space-y-2.5">
+                          <p
+                            className={`text-[10px] font-extrabold ${
+                              studioCanvasBg === '#1E293B' ? 'text-white' : 'text-slate-800'
+                            }`}
+                          >
+                            WELCOME BACK
+                          </p>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className={`bg-white p-2.5 ${studioRadius} shadow-2xs`}>
+                              <p className="text-[9px] font-bold text-slate-700">Daily Tasks</p>
+                              <div className="h-1.5 w-full bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+                                <div
+                                  style={{ backgroundColor: studioAccent }}
+                                  className="h-full w-3/4"
+                                ></div>
+                              </div>
+                            </div>
+                            <div className={`bg-white p-2.5 ${studioRadius} shadow-2xs`}>
+                              <p className="text-[9px] font-bold text-slate-700">
+                                Current Streak 🔥
+                              </p>
+                              <p className="text-xs font-extrabold text-teal-700 mt-1">
+                                {currentStreakCount} Days
+                              </p>
+                            </div>
+                          </div>
+                          <div className={`bg-white p-2.5 ${studioRadius} shadow-2xs`}>
+                            <p className="text-[9px] font-bold text-slate-700">Recently Studied</p>
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[9px] font-semibold">
+                              Phrasal Verbs
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
@@ -2740,13 +3216,65 @@ export default function App() {
         {/* ==========================================
             MODALS
         ========================================== */}
+        {/* Modal Help Center (Liên hệ kỹ thuật viên) */}
+        {showHelpCenterModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-4">
+              <button
+                onClick={() => setShowHelpCenterModal(false)}
+                className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <h3 className="text-lg font-extrabold text-slate-900">
+                🛠️ {isVI ? 'Trung tâm hỗ trợ kỹ thuật' : 'Help Center • Technical Support'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {isVI
+                  ? 'Nếu gặp sự cố trong quá trình sử dụng, vui lòng liên hệ trực tiếp kỹ thuật viên:'
+                  : 'For technical support or assistance, please contact our technicians:'}
+              </p>
+
+              <div className="space-y-3">
+                <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-100 flex items-center justify-between">
+                  <div>
+                    <p className="font-extrabold text-sm text-slate-900">Nguyễn Đức Phúc</p>
+                    <p className="text-xs text-teal-700 font-bold mt-0.5">0866546387</p>
+                  </div>
+                  <a
+                    href="tel:0866546387"
+                    style={{ backgroundColor: themeColor }}
+                    className="p-2.5 rounded-xl text-white hover:opacity-90"
+                  >
+                    <Phone className="w-4 h-4" />
+                  </a>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
+                  <div>
+                    <p className="font-extrabold text-sm text-slate-900">Nguyễn Thị Minh Thư</p>
+                    <p className="text-xs text-sky-700 font-bold mt-0.5">0978476553</p>
+                  </div>
+                  <a
+                    href="tel:0978476553"
+                    className="p-2.5 rounded-xl bg-sky-600 text-white hover:opacity-90"
+                  >
+                    <Phone className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Modal chọn bộ chủ đề trước khi bắt đầu chơi Game */}
         {pendingGameMode && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-3">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="text-base font-extrabold text-slate-900">
-                  Select a Vocabulary Topic
+                  {isVI ? 'Chọn bộ chủ đề từ vựng' : 'Select a Vocabulary Topic'}
                 </h3>
                 <button
                   onClick={() => setPendingGameMode(null)}
@@ -2756,7 +3284,9 @@ export default function App() {
                 </button>
               </div>
               <p className="text-xs text-slate-400 mb-2">
-                Choose which of your topics you want to practice first:
+                {isVI
+                  ? 'Chọn chủ đề bạn muốn luyện tập trước:'
+                  : 'Choose which of your topics you want to practice first:'}
               </p>
               <div className="space-y-2.5 max-h-72 overflow-y-auto">
                 {courses.map((c) => {
@@ -2792,22 +3322,22 @@ export default function App() {
                 Add "{communityConfirmTopic.title}" to your vocabulary?
               </h3>
               <p className="text-xs text-slate-500">
-                This topic includes {communityConfirmTopic.words.length} sample phrases with full
-                meanings, parts of speech, and examples.
+                This topic includes {communityConfirmTopic.words.length} sample English phrases
+                with full meanings, parts of speech, and examples.
               </p>
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <button
                   onClick={() => setCommunityConfirmTopic(null)}
                   className="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer"
                 >
-                  Cancel
+                  {isVI ? 'Hủy' : 'Cancel'}
                 </button>
                 <button
                   onClick={handleConfirmAddCommunityTopic}
                   style={{ backgroundColor: themeColor }}
                   className="py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
                 >
-                  Yes, Add Topic
+                  {isVI ? 'Có, thêm chủ đề này' : 'Yes, Add Topic'}
                 </button>
               </div>
             </div>
@@ -2827,14 +3357,19 @@ export default function App() {
 
               {addModalStep === 'choose' && (
                 <div>
-                  <h3 className="text-lg font-extrabold mb-1">Add Vocabulary</h3>
+                  <h3 className="text-lg font-extrabold mb-1">
+                    {isVI ? 'Thêm từ vựng mới' : 'Add Vocabulary'}
+                  </h3>
                   <p className="text-xs text-slate-400 mb-5">
-                    Just provide English words—we automatically fill in Part of Speech, Meaning,
-                    and Examples!
+                    {isVI
+                      ? 'Chỉ cần đưa từ tiếng Anh vào, hệ thống tự bổ sung Part of Speech, Meaning và Example!'
+                      : 'Just provide English words—we automatically fill in Part of Speech, Meaning, and Examples!'}
                   </p>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="p-4 rounded-2xl bg-purple-50 text-center">
-                      <h4 className="font-bold text-sm mb-1">Add Manually</h4>
+                      <h4 className="font-bold text-sm mb-1">
+                        {isVI ? 'Nhập thủ công' : 'Add Manually'}
+                      </h4>
                       <p className="text-[11px] text-slate-500 mb-3">Type an English word</p>
                       <button
                         onClick={() => setAddModalStep('manual')}
@@ -2844,7 +3379,9 @@ export default function App() {
                       </button>
                     </div>
                     <div className="p-4 rounded-2xl bg-blue-50 text-center">
-                      <h4 className="font-bold text-sm mb-1">Import Any File</h4>
+                      <h4 className="font-bold text-sm mb-1">
+                        {isVI ? 'Tải file lên' : 'Import Any File'}
+                      </h4>
                       <p className="text-[11px] text-slate-500 mb-3">Any format with English words</p>
                       <button
                         onClick={() => setAddModalStep('import')}
@@ -2985,7 +3522,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Modal System Settings (100% English, không có nút Log out) */}
+        {/* Modal System Settings (Display Language: Việt Nam & English) */}
         {showSettingsModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-3xl p-6 max-w-md w-full relative space-y-5">
@@ -2999,11 +3536,15 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
 
-              <h3 className="text-lg font-extrabold">⚙️ System Settings</h3>
+              <h3 className="text-lg font-extrabold">
+                ⚙️ {isVI ? 'Cài đặt hệ thống' : 'System Settings'}
+              </h3>
 
               <div className="space-y-4 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-xs sm:text-sm">Voice Accent</span>
+                  <span className="font-semibold text-xs sm:text-sm">
+                    {isVI ? 'Giọng đọc phát âm' : 'Voice Accent'}
+                  </span>
                   <div className="flex items-center gap-2">
                     <select
                       value={voiceAccent}
@@ -3017,28 +3558,32 @@ export default function App() {
                       onClick={() => speakWord('Welcome to 4sTheCase')}
                       className="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-xs font-bold cursor-pointer"
                     >
-                      ▶ Listen
+                      ▶ {isVI ? 'Nghe' : 'Listen'}
                     </button>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-xs sm:text-sm">Display Language</span>
+                  <span className="font-semibold text-xs sm:text-sm">
+                    {isVI ? 'Ngôn ngữ hiển thị' : 'Display Language'}
+                  </span>
                   <select
                     value={displayLang}
                     onChange={(e) => setDisplayLang(e.target.value)}
-                    className="border rounded-lg px-2.5 py-1.5 text-xs"
+                    className="border rounded-lg px-2.5 py-1.5 text-xs font-semibold"
                   >
-                    <option value="en">🇺🇸 English (EN)</option>
-                    <option value="uk">🇬🇧 English (UK)</option>
+                    <option value="en">🇺🇸 English</option>
+                    <option value="vi">🇻🇳 Việt Nam</option>
                   </select>
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <span className="font-semibold text-xs sm:text-sm block">Background Audio</span>
+                    <span className="font-semibold text-xs sm:text-sm block">
+                      {isVI ? 'Âm thanh & Giọng đọc' : 'Background Audio'}
+                    </span>
                     <span className="text-xs text-teal-700 font-bold">
-                      Volume: {bgMusicOn ? `${volume}%` : 'Muted'}
+                      {isVI ? 'Âm lượng' : 'Volume'}: {bgMusicOn ? `${volume}%` : 'Muted'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2.5">
@@ -3063,30 +3608,39 @@ export default function App() {
 
               <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-red-700">Delete Account</p>
-                  <p className="text-[10px] text-red-500">Permanently erase phrases &amp; streak</p>
+                  <p className="text-xs sm:text-sm font-bold text-red-700">
+                    {isVI ? 'Xóa tài khoản' : 'Delete Account'}
+                  </p>
+                  <p className="text-[10px] text-red-500">
+                    {isVI
+                      ? 'Xóa vĩnh viễn kho từ vựng & chuỗi Streak'
+                      : 'Permanently erase phrases & streak'}
+                  </p>
                 </div>
                 <button
                   onClick={() => setShowDeleteConfirm(true)}
                   className="px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer"
                 >
-                  Delete
+                  {isVI ? 'Xóa' : 'Delete'}
                 </button>
               </div>
 
               {showDeleteConfirm && (
                 <div className="p-4 rounded-2xl bg-slate-900 text-white text-xs space-y-3">
-                  <p className="font-bold text-amber-400">⚠️ Confirm Account Deletion?</p>
+                  <p className="font-bold text-amber-400">
+                    ⚠️ {isVI ? 'Xác nhận xóa tài khoản?' : 'Confirm Account Deletion?'}
+                  </p>
                   <p>
-                    All your vocabulary (Collocations &amp; Phrasal Verbs), streak, and learning
-                    progress will be permanently deleted.
+                    {isVI
+                      ? 'Toàn bộ kho từ vựng, chuỗi Streak và tiến độ học tập sẽ bị xóa vĩnh viễn.'
+                      : 'All your vocabulary, streak, and learning progress will be permanently deleted.'}
                   </p>
                   <div className="flex justify-end gap-2">
                     <button
                       onClick={() => setShowDeleteConfirm(false)}
                       className="px-3 py-1.5 rounded-lg bg-slate-700 cursor-pointer"
                     >
-                      Cancel
+                      {isVI ? 'Hủy bỏ' : 'Cancel'}
                     </button>
                     <button
                       onClick={() => {
@@ -3102,7 +3656,7 @@ export default function App() {
                       }}
                       className="px-3 py-1.5 rounded-lg bg-red-600 font-bold cursor-pointer"
                     >
-                      Delete Permanently
+                      {isVI ? 'Xóa vĩnh viễn' : 'Delete Permanently'}
                     </button>
                   </div>
                 </div>
