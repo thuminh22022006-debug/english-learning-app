@@ -11,7 +11,6 @@ import {
   Trophy,
   CheckCircle2,
   BookOpen,
-  ExternalLink,
   Bell,
   Calendar as CalendarIcon,
   Clock,
@@ -447,7 +446,7 @@ export default function App() {
   // Theme Shop & Custom Theme Studio states
   const [themeColor, setThemeColor] = useState('#2F6F6D');
   const [canvasBg, setCanvasBg] = useState('#F4F8F8');
-  const [cardRadiusClass, setCardRadiusClass] = useState('rounded-2xl'); // 'rounded-md' | 'rounded-2xl' | 'rounded-3xl'
+  const [cardRadiusClass, setCardRadiusClass] = useState('rounded-2xl');
   const [points, setPoints] = useState(1250);
 
   // Preview states trong Custom Theme Studio
@@ -492,11 +491,11 @@ export default function App() {
     }
   }, [currentUserEmail]);
 
-  // Bộ đếm thời gian truy cập thực tế mỗi phút (60 giây cộng 1 phút vào cột ngày hôm nay)
+  // Bộ đếm thời gian truy cập thực tế mỗi phút
   useEffect(() => {
     if (!isLoggedIn || !currentUserEmail) return;
     const timer = setInterval(() => {
-      const dayIdx = (new Date().getDay() + 6) % 7; // Mon=0 ... Sun=6
+      const dayIdx = (new Date().getDay() + 6) % 7;
       setWeeklyMinutes((prev) => {
         const next = prev.map((m, idx) => (idx === dayIdx ? m + 1 : m));
         localStorage.setItem(`4s_weekly_mins_${currentUserEmail}`, JSON.stringify(next));
@@ -528,6 +527,7 @@ export default function App() {
     example: '',
   });
   const [importCourseName, setImportCourseName] = useState('');
+  const [importError, setImportError] = useState('');
 
   // Games states
   const [pendingGameMode, setPendingGameMode] = useState(null);
@@ -659,17 +659,73 @@ export default function App() {
     setAddModalStep(null);
   };
 
-  // Đọc bất kỳ file nào người dùng tải lên
+  // Chỉ cho phép tải file CSV hoặc Excel (.csv, .xlsx, .xls) và KHÔNG cho phép trùng tên
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setImportError('');
 
-    const courseTitle =
-      importCourseName.trim() || file.name.replace(/\.[^/.]+$/, '') || 'Uploaded Topic';
+    const fileNameLower = file.name.toLowerCase();
+    const isValidFormat =
+      fileNameLower.endsWith('.csv') ||
+      fileNameLower.endsWith('.xlsx') ||
+      fileNameLower.endsWith('.xls');
+
+    if (!isValidFormat) {
+      setImportError(
+        isVI
+          ? 'Định dạng không hợp lệ! Chỉ chấp nhận file CSV (.csv) hoặc Excel (.xlsx, .xls).'
+          : 'Invalid format! Only CSV (.csv) or Excel (.xlsx, .xls) files are allowed.'
+      );
+      e.target.value = '';
+      return;
+    }
+
+    const baseFileName = file.name.replace(/\.[^/.]+$/, '').trim();
+    const courseTitle = importCourseName.trim() || baseFileName || 'Uploaded Topic';
+
+    // Kiểm tra trùng tên chủ đề hoặc trùng tên file đã tải lên trước đó
+    const isDuplicateTitle = courses.some(
+      (c) =>
+        c.title.trim().toLowerCase() === courseTitle.toLowerCase() ||
+        (c.fileName && c.fileName.toLowerCase() === fileNameLower)
+    );
+
+    if (isDuplicateTitle) {
+      setImportError(
+        isVI
+          ? `Tên chủ đề hoặc file "${courseTitle}" đã tồn tại! Vui lòng đổi tên khác để không bị trùng.`
+          : `Topic or file "${courseTitle}" already exists! Please choose a different name.`
+      );
+      e.target.value = '';
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = (event) => {
-      const text = String(event.target?.result || '');
+      const buffer = event.target?.result;
+      let text = '';
+
+      if (fileNameLower.endsWith('.csv')) {
+        text = new TextDecoder('utf-8').decode(buffer);
+      } else {
+        // Trích xuất chuỗi từ vựng tiếng Anh từ file Excel (.xlsx / .xls)
+        const rawLatin = new TextDecoder('latin1').decode(buffer);
+        const matches = rawLatin.match(/[A-Za-z][A-Za-z\s'-]{1,40}/g) || [];
+        text = matches
+          .filter(
+            (s) =>
+              !s.includes('xml') &&
+              !s.includes('xl/') &&
+              !s.includes('Content_Types') &&
+              !s.includes('worksheet') &&
+              !s.includes('sharedStrings') &&
+              !s.includes('theme') &&
+              !s.includes('styles')
+          )
+          .join('\n');
+      }
+
       const lines = text
         .split(/\r?\n|;/)
         .map((line) => line.trim())
@@ -688,7 +744,11 @@ export default function App() {
       });
 
       if (parsedWords.length === 0) {
-        alert('No valid English words found in this file. Please try another file!');
+        setImportError(
+          isVI
+            ? 'Không tìm thấy từ vựng tiếng Anh hợp lệ trong file này.'
+            : 'No valid English words found in this file.'
+        );
         return;
       }
 
@@ -697,17 +757,21 @@ export default function App() {
         {
           id: Date.now(),
           title: courseTitle,
+          fileName: fileNameLower,
           words: parsedWords,
         },
       ];
       saveCoursesToStorage(updatedCourses);
       setImportCourseName('');
+      setImportError('');
       setAddModalStep(null);
       alert(
-        `Added ${parsedWords.length} words to "${courseTitle}" with auto-generated meanings, parts of speech, and examples!`
+        isVI
+          ? `Đã thêm thành công ${parsedWords.length} từ vào chủ đề "${courseTitle}"!`
+          : `Added ${parsedWords.length} words to "${courseTitle}"!`
       );
     };
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
   };
 
   // Thêm bộ từ mẫu từ Community vào kho cá nhân
@@ -805,7 +869,6 @@ export default function App() {
     const avgSec = Math.max(1, Math.round(elapsedSec / Math.max(1, totalCount)));
     const earnedPts = masteredIdsList.length * 10 + 20;
 
-    // Cộng thêm tối thiểu 1 phút vào cột thời gian truy cập hôm nay
     const addMins = Math.max(1, Math.round(elapsedSec / 60));
     const dayIdx = (new Date().getDay() + 6) % 7;
     setWeeklyMinutes((prev) => {
@@ -840,7 +903,7 @@ export default function App() {
   };
 
   // ==========================================
-  // 1. GIAO DIỆN CHÍNH (CHƯA ĐĂNG NHẬP - GIỮ NGUYÊN TIẾNG VIỆT, LOGO XÓA NỀN & TO HƠN)
+  // 1. GIAO DIỆN CHÍNH (CHƯA ĐĂNG NHẬP)
   // ==========================================
   if (!isLoggedIn) {
     return (
@@ -1209,7 +1272,7 @@ export default function App() {
                 </button>
               )}
 
-              {/* CHUÔNG THÔNG BÁO MÀU ĐỎ KẾ CHỖ PROFILE */}
+              {/* CHUÔNG THÔNG BÁO */}
               <div className="relative">
                 <button
                   onClick={() => {
@@ -1461,7 +1524,8 @@ export default function App() {
                       {isVI ? 'Chuỗi hiện tại' : 'Current Streak'}
                     </p>
                     <p className="text-lg sm:text-2xl font-extrabold text-orange-500 mt-1">
-                      🔥 {currentStreakCount} {isVI ? 'Ngày' : currentStreakCount === 1 ? 'Day' : 'Days'}
+                      🔥 {currentStreakCount}{' '}
+                      {isVI ? 'Ngày' : currentStreakCount === 1 ? 'Day' : 'Days'}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-1">
                       {isVI ? 'Bắt đầu từ hôm nay' : 'Keep it going'}
@@ -1469,13 +1533,12 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Biểu đồ đo thời gian truy cập (số phút) & Learning Calendar bắt đầu từ hôm nay */}
+                {/* Biểu đồ đo thời gian truy cập (số phút) & Learning Calendar */}
                 <div
                   className={`grid gap-4 ${
                     isMobileUI ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-3 gap-6'
                   }`}
                 >
-                  {/* Weekly Access Time Bar Chart (Minutes) */}
                   <div
                     className={`${
                       isMobileUI ? '' : 'lg:col-span-2'
@@ -1503,10 +1566,13 @@ export default function App() {
                     <div className="flex items-end justify-between h-44 gap-2.5 sm:gap-4 px-2 pt-4">
                       {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, idx) => {
                         const mins = weeklyMinutes[idx] || 0;
-                        // Ước lượng thang 60 phút = 100% chiều cao cột (ví dụ 30 phút = 50%, 50 phút = 83%)
-                        const heightPct = mins === 0 ? 4 : Math.min(100, Math.round((mins / 60) * 100));
+                        const heightPct =
+                          mins === 0 ? 4 : Math.min(100, Math.round((mins / 60) * 100));
                         return (
-                          <div key={day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                          <div
+                            key={day}
+                            className="flex-1 flex flex-col items-center gap-2 h-full justify-end"
+                          >
                             <span className="text-[11px] font-bold text-teal-700">
                               {mins > 0 ? `${mins}m` : '0m'}
                             </span>
@@ -1524,7 +1590,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Learning Calendar (Tính từ ngày hôm nay trở đi) */}
+                  {/* Learning Calendar */}
                   <div className={`bg-white ${cardRadiusClass} p-5 border border-slate-100 shadow-xs`}>
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="font-bold text-sm text-slate-800 flex items-center gap-1.5">
@@ -1607,9 +1673,21 @@ export default function App() {
                       {(recentSessions.length > 0
                         ? recentSessions
                         : [
-                            { title: 'Level 1 • Basic Phrasal Verbs', status: 'Learning', duration: '0m' },
-                            { title: 'Level 2 • Business Collocations', status: 'Skillful', duration: '0m' },
-                            { title: 'Level 3 • IELTS Speaking Idioms', status: 'Mastered', duration: '0m' },
+                            {
+                              title: 'Level 1 • Basic Phrasal Verbs',
+                              status: 'Learning',
+                              duration: '0m',
+                            },
+                            {
+                              title: 'Level 2 • Business Collocations',
+                              status: 'Skillful',
+                              duration: '0m',
+                            },
+                            {
+                              title: 'Level 3 • IELTS Speaking Idioms',
+                              status: 'Mastered',
+                              duration: '0m',
+                            },
                           ]
                       ).map((item, idx) => (
                         <div
@@ -1634,7 +1712,9 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className={`bg-white ${cardRadiusClass} p-5 sm:p-6 border border-slate-100 shadow-xs`}>
+                  <div
+                    className={`bg-white ${cardRadiusClass} p-5 sm:p-6 border border-slate-100 shadow-xs`}
+                  >
                     <h4 className="font-bold text-slate-800 mb-4">
                       ✅ {isVI ? 'Nhiệm vụ hàng ngày' : 'Daily Tasks'}
                     </h4>
@@ -1668,7 +1748,7 @@ export default function App() {
             )}
 
             {/* ==========================================
-                TAB 2: VOCABULARY (Từ vựng luôn giữ tiếng Anh, chỉ tiêu đề giao diện đổi theo Display Language)
+                TAB 2: VOCABULARY
             ========================================== */}
             {activeTab === 'vocabulary' && (
               <>
@@ -1690,7 +1770,10 @@ export default function App() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <button
-                          onClick={() => setAddModalStep('choose')}
+                          onClick={() => {
+                            setImportError('');
+                            setAddModalStep('choose');
+                          }}
                           className="px-3.5 py-2 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs cursor-pointer"
                         >
                           {isVI ? '+ Thêm từ vựng' : '+ Add Vocabulary'}
@@ -1721,12 +1804,15 @@ export default function App() {
                         </p>
                         <p className="text-xs text-slate-400 mb-4">
                           {isVI
-                            ? 'Tải lên bất kỳ file nào có từ tiếng Anh hoặc chọn bộ từ mẫu trong Community.'
-                            : 'Upload any file with English words or pick a sample topic in Community.'}
+                            ? 'Tải lên file CSV / Excel chứa từ tiếng Anh hoặc chọn bộ từ mẫu trong Community.'
+                            : 'Upload a CSV / Excel file with English words or pick a sample topic in Community.'}
                         </p>
                         <div className="flex justify-center gap-3">
                           <button
-                            onClick={() => setAddModalStep('choose')}
+                            onClick={() => {
+                              setImportError('');
+                              setAddModalStep('choose');
+                            }}
                             style={{ backgroundColor: themeColor }}
                             className="px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
                           >
@@ -2008,7 +2094,9 @@ export default function App() {
                       </button>
                     </form>
 
-                    <div className={`bg-white p-6 ${cardRadiusClass} border border-slate-100 space-y-3`}>
+                    <div
+                      className={`bg-white p-6 ${cardRadiusClass} border border-slate-100 space-y-3`}
+                    >
                       <h4 className="font-bold text-slate-900">
                         {isVI ? 'Tham gia lớp học' : 'Join a class'}
                       </h4>
@@ -2841,7 +2929,11 @@ export default function App() {
                     </span>
                     <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
                       🔥 {currentStreakCount}{' '}
-                      {isVI ? 'Ngày liên tiếp' : currentStreakCount === 1 ? 'Day Streak' : 'Days Streak'}
+                      {isVI
+                        ? 'Ngày liên tiếp'
+                        : currentStreakCount === 1
+                        ? 'Day Streak'
+                        : 'Days Streak'}
                     </h3>
                     <p className="text-xs text-slate-600 mt-1">
                       {isVI
@@ -2886,7 +2978,7 @@ export default function App() {
             )}
 
             {/* ==========================================
-                TAB 5: THEME SHOP & CUSTOMIZATION (1. PRESET THEMES + 2. CUSTOM THEME STUDIO)
+                TAB 5: THEME SHOP & CUSTOMIZATION
             ========================================== */}
             {activeTab === 'shop' && (
               <div className="space-y-6">
@@ -2987,14 +3079,10 @@ export default function App() {
                               setStudioCanvasBg(theme.bg);
                             }}
                             style={
-                              isEquipped
-                                ? {}
-                                : { backgroundColor: theme.color, color: '#ffffff' }
+                              isEquipped ? {} : { backgroundColor: theme.color, color: '#ffffff' }
                             }
                             className={`mt-3 w-full py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                              isEquipped
-                                ? 'bg-slate-100 text-slate-700'
-                                : 'hover:opacity-90'
+                              isEquipped ? 'bg-slate-100 text-slate-700' : 'hover:opacity-90'
                             }`}
                           >
                             {isEquipped ? '✓ In Use' : 'Unlock Theme'}
@@ -3021,7 +3109,6 @@ export default function App() {
                       isMobileUI ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-2'
                     }`}
                   >
-                    {/* Cột trái: Bảng tùy chỉnh màu, nền, bo góc */}
                     <div className="space-y-5">
                       <div>
                         <p className="text-xs font-bold text-slate-700 mb-2.5">
@@ -3076,7 +3163,9 @@ export default function App() {
                                 studioCanvasBg === item.bg
                                   ? 'border-teal-600 ring-1 ring-teal-600'
                                   : 'border-slate-200'
-                              } ${item.dark ? 'bg-slate-800 text-white' : 'bg-slate-50 text-slate-800'}`}
+                              } ${
+                                item.dark ? 'bg-slate-800 text-white' : 'bg-slate-50 text-slate-800'
+                              }`}
                             >
                               {item.label}
                             </button>
@@ -3143,7 +3232,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Cột phải: LIVE PREVIEW Real-time */}
+                    {/* LIVE PREVIEW Real-time */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="font-bold text-slate-400 uppercase">LIVE PREVIEW</span>
@@ -3216,7 +3305,7 @@ export default function App() {
         {/* ==========================================
             MODALS
         ========================================== */}
-        {/* Modal Help Center (Liên hệ kỹ thuật viên) */}
+        {/* Modal Help Center */}
         {showHelpCenterModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-4">
@@ -3344,12 +3433,15 @@ export default function App() {
           </div>
         )}
 
-        {/* Modal Add Vocabulary */}
+        {/* Modal Add Vocabulary (Chỉ CSV/Excel + Không trùng tên + Không hiện Drive) */}
         {addModalStep && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl">
               <button
-                onClick={() => setAddModalStep(null)}
+                onClick={() => {
+                  setAddModalStep(null);
+                  setImportError('');
+                }}
                 className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
               >
                 <X className="w-5 h-5" />
@@ -3380,11 +3472,14 @@ export default function App() {
                     </div>
                     <div className="p-4 rounded-2xl bg-blue-50 text-center">
                       <h4 className="font-bold text-sm mb-1">
-                        {isVI ? 'Tải file lên' : 'Import Any File'}
+                        {isVI ? 'Tải file CSV / Excel' : 'Import CSV / Excel'}
                       </h4>
-                      <p className="text-[11px] text-slate-500 mb-3">Any format with English words</p>
+                      <p className="text-[11px] text-slate-500 mb-3">.csv, .xlsx, .xls only</p>
                       <button
-                        onClick={() => setAddModalStep('import')}
+                        onClick={() => {
+                          setImportError('');
+                          setAddModalStep('import');
+                        }}
                         className="w-full py-2 rounded-xl bg-blue-500 text-white text-xs font-bold cursor-pointer"
                       >
                         Upload File
@@ -3449,42 +3544,56 @@ export default function App() {
 
               {addModalStep === 'import' && (
                 <div className="space-y-4">
-                  <h3 className="text-lg font-extrabold">Import Vocabulary File</h3>
-                  <input
-                    type="text"
-                    placeholder="Topic name (e.g. Business English)"
-                    value={importCourseName}
-                    onChange={(e) => setImportCourseName(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
-                  />
+                  <h3 className="text-lg font-extrabold">
+                    {isVI ? 'Tải lên file CSV / Excel' : 'Import CSV / Excel File'}
+                  </h3>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      {isVI
+                        ? 'Tên chủ đề (Không được trùng tên cũ)'
+                        : 'Topic Name (Must be unique)'}
+                    </label>
+                    <input
+                      type="text"
+                      placeholder={
+                        isVI
+                          ? 'Ví dụ: Business English (để trống sẽ lấy tên file)'
+                          : 'e.g. Business English (defaults to file name)'
+                      }
+                      value={importCourseName}
+                      onChange={(e) => {
+                        setImportCourseName(e.target.value);
+                        setImportError('');
+                      }}
+                      className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+
                   <div className="border-2 border-dashed border-blue-300 rounded-2xl p-5 bg-blue-50/40 text-center">
                     <Upload className="w-8 h-8 text-blue-500 mx-auto mb-2" />
                     <p className="text-xs font-bold mb-1">
-                      Upload any file containing English words
+                      {isVI
+                        ? 'Chỉ chọn file CSV (.csv) hoặc Excel (.xlsx, .xls)'
+                        : 'Select a CSV (.csv) or Excel (.xlsx, .xls) file only'}
                     </p>
                     <p className="text-[11px] text-slate-500 mb-3">
-                      Part of speech, meaning &amp; examples are generated automatically!
+                      {isVI
+                        ? 'Hệ thống sẽ tự động điền loại từ, nghĩa và ví dụ!'
+                        : 'Part of speech, meaning & examples are generated automatically!'}
                     </p>
                     <input
                       type="file"
+                      accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                       onChange={handleFileUpload}
-                      className="text-xs max-w-full"
+                      className="text-xs max-w-full cursor-pointer"
                     />
                   </div>
-                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                    <div className="text-[11px] truncate">
-                      <p className="font-bold text-slate-700">Google Drive Storage</p>
-                      <p className="text-slate-500 truncate">nguyenthu220206@gmail.com</p>
+
+                  {importError && (
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">
+                      ⚠️ {importError}
                     </div>
-                    <a
-                      href="https://drive.google.com"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-blue-600 shrink-0"
-                    >
-                      Open Drive <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
+                  )}
                 </div>
               )}
             </div>
@@ -3522,7 +3631,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Modal System Settings (Display Language: Việt Nam & English) */}
+        {/* Modal System Settings */}
         {showSettingsModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-3xl p-6 max-w-md w-full relative space-y-5">
