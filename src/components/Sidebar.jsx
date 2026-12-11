@@ -25,7 +25,7 @@ export default function Sidebar({
     { id: 'shop', label: 'Shop', fullLabel: 'Shop', icon: ShoppingCart },
   ];
 
-  // GIAO DIỆN THANH ĐIỀU HƯỚNG DƯỚI ĐÁY (GIỐNG ZALO TRÊN ĐIỆN THOẠI)
+  // Thanh điều hướng dưới đáy cho điện thoại (giống Zalo)
   if (isMobileMode) {
     return (
       <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.05)] max-w-[480px] mx-auto">
@@ -51,13 +51,13 @@ export default function Sidebar({
           className="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold text-slate-400 hover:text-slate-600 cursor-pointer"
         >
           <Settings className="w-5 h-5 mb-0.5" />
-          <span>Cài đặt</span>
+          <span>Settings</span>
         </button>
       </nav>
     );
   }
 
-  // GIAO DIỆN SIDEBAR DỌC CHO MÁY TÍNH
+  // Sidebar dọc cho máy tính (Logo xóa nền trắng + kích thước lớn)
   return (
     <aside
       style={{ backgroundColor: themeColor }}
@@ -66,14 +66,14 @@ export default function Sidebar({
       <div>
         <div
           onClick={onBackHome}
-          className="flex items-center gap-2.5 px-2 py-3 mb-6 cursor-pointer hover:opacity-90"
+          className="flex items-center gap-3 px-2 py-2 mb-6 cursor-pointer hover:opacity-90"
         >
           <img
             src="/logo.png"
             alt="4sTheCase Logo"
-            className="w-9 h-9 object-contain bg-white rounded-xl p-1 shadow-xs"
+            className="w-12 h-12 object-contain brightness-110 contrast-125 shrink-0"
           />
-          <span className="text-xl font-bold tracking-tight">4sTheCase</span>
+          <span className="text-xl font-extrabold tracking-tight">4sTheCase</span>
         </div>
 
         <p className="text-xs uppercase tracking-wider text-white/60 px-3 mb-2 font-semibold">
@@ -87,7 +87,7 @@ export default function Sidebar({
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                   isActive
                     ? 'bg-white/20 text-white shadow-sm'
                     : 'text-white/80 hover:bg-white/10 hover:text-white'
@@ -108,14 +108,14 @@ export default function Sidebar({
         <nav className="space-y-1.5">
           <button
             onClick={onOpenSettings}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
           >
             <Settings className="w-5 h-5" />
             <span>Settings</span>
           </button>
           <button
-            onClick={() => alert('Help Center: Liên hệ hỗ trợ 4sTheCase@gmail.com')}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+            onClick={() => alert('Help Center: Contact support at 4sTheCase@gmail.com')}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
           >
             <HelpCircle className="w-5 h-5" />
             <span>Help center</span>
