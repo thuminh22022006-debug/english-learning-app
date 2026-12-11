@@ -35,10 +35,11 @@ export default function Sidebar({
           onClick={onBackHome}
           className="flex items-center gap-2.5 px-2 py-3 mb-6 cursor-pointer hover:opacity-90"
         >
-          <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-lg tracking-tighter border border-white/25">
-            <span className="text-cyan-200">4</span>
-            <span className="text-amber-300">S</span>
-          </div>
+          <img
+            src="/logo.png"
+            alt="4sTheCase Logo"
+            className="w-9 h-9 object-contain bg-white rounded-xl p-1 shadow-xs"
+          />
           <span className="text-xl font-bold tracking-tight">4sTheCase</span>
         </div>
 

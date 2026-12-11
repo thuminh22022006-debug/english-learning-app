@@ -2,116 +2,84 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import {
   RefreshCw,
-  Monitor,
-  Smartphone,
   X,
   Volume2,
-  Plus,
   Upload,
   ArrowLeft,
-  Flame,
   Trophy,
   CheckCircle2,
-  Sparkles,
   BookOpen,
-  Search,
-  Trash2,
+  ExternalLink,
+  FolderPlus,
 } from 'lucide-react';
 
-// Dữ liệu mẫu từ vựng
-const INITIAL_WORDS = [
-  {
-    id: 1,
-    word: 'bring up',
-    pronunciation: '/brɪŋ ʌp/',
-    meaning: 'đề cập đến, gợi lên một chủ đề',
-    pos: 'Phrasal verb',
-    example: 'She brought up the travel plan during lunch.',
-    viExample: 'Cô ấy đã đề cập đến kế hoạch du lịch trong bữa trưa.',
-    owned: true,
-  },
-  {
-    id: 2,
-    word: 'eloquent',
-    pronunciation: '/ˈel.ə.kwənt/',
-    meaning: 'lưu loát, diễn đạt hay và thuyết phục',
-    pos: 'Adjective',
-    example: 'He gave an eloquent explanation of the new workflow.',
-    viExample: 'Anh ấy đã giải thích rất lưu loát về quy trình làm việc mới.',
-    owned: true,
-  },
-  {
-    id: 3,
-    word: 'wrap up',
-    pronunciation: '/ræp ʌp/',
-    meaning: 'kết thúc, tóm gọn (cuộc trò chuyện, cuộc họp)',
-    pos: 'Phrasal verb',
-    example: "Let's wrap up our chat here so I can catch my bus.",
-    viExample: 'Hãy kết thúc cuộc trò chuyện ở đây để tôi kịp bắt xe buýt.',
-    owned: false,
-  },
-  {
-    id: 4,
-    word: 'heads-up',
-    pronunciation: '/ˌhedz ˈʌp/',
-    meaning: 'lời báo trước, nhắc trước',
-    pos: 'Noun',
-    example: 'Just a quick heads-up the class might finish early today.',
-    viExample: 'Nhắc trước một chút là hôm nay lớp có thể tan sớm.',
-    owned: true,
-  },
-  {
-    id: 5,
-    word: 'on the same page',
-    pronunciation: '/ɒn ðə seɪm peɪdʒ/',
-    meaning: 'cùng quan điểm, hiểu thống nhất với nhau',
-    pos: 'Phrase / Idiom',
-    example: "Let's quickly check if we're on the same page before starting.",
-    viExample: 'Hãy kiểm tra nhanh xem chúng ta có cùng quan điểm trước khi bắt đầu không.',
-    owned: false,
-  },
-  {
-    id: 6,
-    word: 'read between the lines',
-    pronunciation: '/riːd bɪˈtwiːn ðə laɪnz/',
-    meaning: 'hiểu ý ngầm, đọc hiểu nhưng không nói thẳng ra',
-    pos: 'Phrase / Idiom',
-    example: 'You have to read between the lines to see how she really feels.',
-    viExample: 'Bạn phải hiểu ý ngầm mới biết được cảm xúc thật của cô ấy.',
-    owned: false,
-  },
-];
-
 export default function App() {
-  // Trạng thái đăng nhập & điều hướng
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [showLoginModal, setShowLoginModal] = useState(false);
+  // 1. QUẢN LÝ TÀI KHOẢN ĐĂNG KÝ / ĐĂNG NHẬP (Lưu trong localStorage)
+  const [registeredEmails, setRegisteredEmails] = useState(() => {
+    const saved = localStorage.getItem('4s_registered_emails');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [currentUserEmail, setCurrentUserEmail] = useState(() => {
+    return localStorage.getItem('4s_current_user') || '';
+  });
+
+  const [isLoggedIn, setIsLoggedIn] = useState(!!currentUserEmail);
+  const [authModalMode, setAuthModalMode] = useState(null); // null | 'register' | 'login'
+  const [emailInput, setEmailInput] = useState('');
+  const [authError, setAuthError] = useState('');
+
+  // Điều hướng & UI states
   const [activeTab, setActiveTab] = useState('dashboard');
-
-  // Trạng thái lật thẻ ở Trang chủ
   const [isLandingFlipped, setIsLandingFlipped] = useState(false);
-
-  // User Profile & Settings Modal
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  // 5. SETTINGS & ÂM LƯỢNG THỰC TẾ (Không cố định 70%, chỉnh theo người dùng)
   const [voiceAccent, setVoiceAccent] = useState('en-GB');
   const [bgMusicOn, setBgMusicOn] = useState(true);
-  const [bgVolume, setBgVolume] = useState(70);
+  const [volume, setVolume] = useState(() => {
+    const savedVol = localStorage.getItem('4s_volume');
+    return savedVol !== null ? Number(savedVol) : 50;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('4s_volume', String(volume));
+  }, [volume]);
 
   // Theme Shop state
   const [themeColor, setThemeColor] = useState('#2F6F6D');
   const [canvasBg, setCanvasBg] = useState('#F4F8F8');
   const [points, setPoints] = useState(1250);
 
+  // 3. KHÓA HỌC & TỪ VỰNG DO NGƯỜI DÙNG TỰ THÊM LÊN (Lưu theo email)
+  const storageKey = `4s_courses_${currentUserEmail || 'guest'}`;
+  const [courses, setCourses] = useState([]);
+
+  useEffect(() => {
+    if (currentUserEmail) {
+      const savedCourses = localStorage.getItem(`4s_courses_${currentUserEmail}`);
+      setCourses(savedCourses ? JSON.parse(savedCourses) : []);
+    }
+  }, [currentUserEmail]);
+
+  const saveCoursesToStorage = (updatedCourses) => {
+    setCourses(updatedCourses);
+    if (currentUserEmail) {
+      localStorage.setItem(`4s_courses_${currentUserEmail}`, JSON.stringify(updatedCourses));
+    }
+  };
+
   // Vocabulary sub-views & modals
   const [vocabView, setVocabView] = useState('main'); // main | course | unit | community | classroom
-  const [selectedCourse, setSelectedCourse] = useState('');
-  const [selectedUnit, setSelectedUnit] = useState('');
-  const [words, setWords] = useState(INITIAL_WORDS);
+  const [selectedCourseId, setSelectedCourseId] = useState(null);
+  const [selectedUnitIndex, setSelectedUnitIndex] = useState(0);
   const [addModalStep, setAddModalStep] = useState(null); // null | 'choose' | 'manual' | 'import'
+
+  // Form thêm từ thủ công
   const [newWordForm, setNewWordForm] = useState({
+    courseName: '',
     word: '',
     pronunciation: '',
     meaning: '',
@@ -119,10 +87,192 @@ export default function App() {
     example: '',
   });
 
-  // Flashcard Game state
+  // Form import file CSV
+  const [importCourseName, setImportCourseName] = useState('');
+
+  // Games states
   const [isPlayingFlashcards, setIsPlayingFlashcards] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
+
+  const [isPlayingMatch, setIsPlayingMatch] = useState(false);
+  const [selectedLeft, setSelectedLeft] = useState(null);
+  const [matchedIds, setMatchedIds] = useState([]);
+
+  // Lấy toàn bộ từ vựng của người dùng để ôn tập trong Dashboard / Games
+  const allUserWords = courses.flatMap((c) => c.words);
+  const masteredCount = allUserWords.filter((w) => w.owned).length;
+
+  // Hàm chia từ vựng thành từng chương Voca (mỗi chương 3 từ)
+  const chunkWordsIntoVocas = (wordList, chunkSize = 3) => {
+    const chunks = [];
+    for (let i = 0; i < wordList.length; i += chunkSize) {
+      chunks.push(wordList.slice(i, i + chunkSize));
+    }
+    return chunks;
+  };
+
+  // Hàm phát âm tiếng Anh áp dụng đúng mức âm lượng người dùng chỉnh
+  const speakWord = (text) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = voiceAccent;
+      utterance.volume = bgMusicOn ? volume / 100 : 0; // Âm lượng thay đổi theo thanh kéo
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  // Xử lý Đăng ký
+  const handleRegisterSubmit = (e) => {
+    e.preventDefault();
+    const cleanEmail = emailInput.trim().toLowerCase();
+    if (!cleanEmail) return;
+
+    if (registeredEmails.includes(cleanEmail)) {
+      setAuthError('Email này đã được đăng ký rồi. Vui lòng chuyển sang Đăng nhập!');
+      return;
+    }
+
+    const updated = [...registeredEmails, cleanEmail];
+    setRegisteredEmails(updated);
+    localStorage.setItem('4s_registered_emails', JSON.stringify(updated));
+    setAuthError('');
+    alert('Đăng ký thành công! Bây giờ bạn có thể đăng nhập bằng email này.');
+    setAuthModalMode('login');
+  };
+
+  // Xử lý Đăng nhập
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    const cleanEmail = emailInput.trim().toLowerCase();
+    if (!cleanEmail) return;
+
+    if (!registeredEmails.includes(cleanEmail)) {
+      setAuthError('Chưa đăng ký tài khoản');
+      return;
+    }
+
+    setCurrentUserEmail(cleanEmail);
+    localStorage.setItem('4s_current_user', cleanEmail);
+    setIsLoggedIn(true);
+    setAuthModalMode(null);
+    setAuthError('');
+    setEmailInput('');
+  };
+
+  // Thêm từ thủ công vào khóa học
+  const handleSaveNewWord = (e) => {
+    e.preventDefault();
+    if (!newWordForm.word || !newWordForm.meaning) return;
+    const targetCourseName = newWordForm.courseName.trim() || 'My Vocabulary';
+
+    const newWordObj = {
+      id: Date.now(),
+      word: newWordForm.word.trim(),
+      pronunciation: newWordForm.pronunciation.trim() || '/.../',
+      meaning: newWordForm.meaning.trim(),
+      pos: newWordForm.pos,
+      example: newWordForm.example.trim() || `Example with ${newWordForm.word}`,
+      viExample: newWordForm.meaning.trim(),
+      owned: false,
+    };
+
+    const existingIndex = courses.findIndex(
+      (c) => c.title.toLowerCase() === targetCourseName.toLowerCase()
+    );
+
+    let updatedCourses;
+    if (existingIndex >= 0) {
+      updatedCourses = [...courses];
+      updatedCourses[existingIndex] = {
+        ...updatedCourses[existingIndex],
+        words: [...updatedCourses[existingIndex].words, newWordObj],
+      };
+    } else {
+      updatedCourses = [
+        ...courses,
+        {
+          id: Date.now() + 1,
+          title: targetCourseName,
+          words: [newWordObj],
+        },
+      ];
+    }
+
+    saveCoursesToStorage(updatedCourses);
+    setNewWordForm({
+      courseName: '',
+      word: '',
+      pronunciation: '',
+      meaning: '',
+      pos: 'Phrasal verb',
+      example: '',
+    });
+    setAddModalStep(null);
+  };
+
+  // Đọc file CSV người dùng tải lên và tự chia thành các Voca
+  const handleFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const courseTitle =
+      importCourseName.trim() || file.name.replace(/\.(csv|xlsx|xls)$/i, '') || 'Uploaded Course';
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = event.target?.result || '';
+      const lines = text
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      const parsedWords = [];
+      lines.forEach((line, idx) => {
+        // Bỏ qua dòng tiêu đề nếu có chữ "word"
+        if (idx === 0 && line.toLowerCase().startsWith('word')) return;
+        const parts = line.split(',');
+        if (parts.length >= 2) {
+          parsedWords.push({
+            id: Date.now() + idx,
+            word: parts[0].trim(),
+            pronunciation: '/.../',
+            meaning: parts[1].trim(),
+            pos: parts[2]?.trim() || 'Phrase / Word',
+            example: parts[3]?.trim() || `Context example for "${parts[0].trim()}"`,
+            viExample: parts[1].trim(),
+            owned: false,
+          });
+        }
+      });
+
+      if (parsedWords.length === 0) {
+        alert(
+          'File chưa đúng định dạng CSV (mỗi dòng: Từ tiếng Anh, Nghĩa tiếng Việt). Vui lòng kiểm tra lại file!'
+        );
+        return;
+      }
+
+      const updatedCourses = [
+        ...courses,
+        {
+          id: Date.now(),
+          title: courseTitle,
+          words: parsedWords,
+        },
+      ];
+      saveCoursesToStorage(updatedCourses);
+      setImportCourseName('');
+      setAddModalStep(null);
+      alert(
+        `Đã tải lên ${parsedWords.length} từ vào mục "${courseTitle}" và chia thành ${Math.ceil(
+          parsedWords.length / 3
+        )} chương Voca!`
+      );
+    };
+    reader.readAsText(file);
+  };
 
   // Phím Space lật thẻ khi chơi Flashcards
   useEffect(() => {
@@ -136,36 +286,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isPlayingFlashcards]);
 
-  // Hàm phát âm tiếng Anh
-  const speakWord = (text) => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = voiceAccent;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
-
-  // Lưu từ mới thêm thủ công
-  const handleSaveNewWord = (e) => {
-    e.preventDefault();
-    if (!newWordForm.word || !newWordForm.meaning) return;
-    setWords([
-      ...words,
-      {
-        id: Date.now(),
-        word: newWordForm.word,
-        pronunciation: newWordForm.pronunciation || '/.../',
-        meaning: newWordForm.meaning,
-        pos: newWordForm.pos,
-        example: newWordForm.example || 'Example sentence.',
-        viExample: newWordForm.meaning,
-        owned: false,
-      },
-    ]);
-    setNewWordForm({ word: '', pronunciation: '', meaning: '', pos: 'Phrasal verb', example: '' });
-    setAddModalStep(null);
-  };
-
   // ==========================================
   // 1. GIAO DIỆN CHÍNH (CHƯA ĐĂNG NHẬP)
   // ==========================================
@@ -173,14 +293,14 @@ export default function App() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#dff3f0] via-[#eef8f7] to-[#f7fbfb] text-slate-800 px-6 py-6">
         <div className="max-w-5xl mx-auto">
-          {/* Header có Logo 4sTheCase */}
+          {/* Header có Logo mới bằng kích thước logo cũ */}
           <header className="flex flex-wrap items-center justify-between gap-4 mb-10">
             <div className="flex items-center gap-3">
-              {/* Logo 4S cách điệu */}
-              <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#2F6F6D] to-[#48B2A9] flex items-center justify-center shadow-md">
-                <span className="text-white font-black text-2xl tracking-tighter">4S</span>
-                <Sparkles className="w-4 h-4 text-amber-300 absolute -top-1 -right-1" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="4sTheCase Logo"
+                className="w-12 h-12 object-contain bg-white rounded-2xl p-1 shadow-md border border-teal-100"
+              />
               <div className="flex items-center gap-2.5">
                 <span className="text-2xl font-extrabold text-[#1E3A3A] tracking-tight">
                   4sTheCase
@@ -193,14 +313,22 @@ export default function App() {
 
             <div className="flex items-center gap-3">
               <button
-                onClick={() => setShowLoginModal(true)}
-                className="px-5 py-2 rounded-full border border-[#2F6F6D]/40 text-[#2F6F6D] font-semibold text-sm hover:bg-white transition"
+                onClick={() => {
+                  setAuthError('');
+                  setEmailInput('');
+                  setAuthModalMode('register');
+                }}
+                className="px-5 py-2 rounded-full border border-[#2F6F6D]/40 text-[#2F6F6D] font-semibold text-sm hover:bg-white transition cursor-pointer"
               >
                 Đăng ký
               </button>
               <button
-                onClick={() => setShowLoginModal(true)}
-                className="px-5 py-2 rounded-full bg-[#388E8B] text-white font-semibold text-sm hover:bg-[#2B706E] shadow-sm transition"
+                onClick={() => {
+                  setAuthError('');
+                  setEmailInput('');
+                  setAuthModalMode('login');
+                }}
+                className="px-5 py-2 rounded-full bg-[#388E8B] text-white font-semibold text-sm hover:bg-[#2B706E] shadow-sm transition cursor-pointer"
               >
                 Đăng nhập
               </button>
@@ -311,43 +439,89 @@ export default function App() {
           </div>
         </div>
 
-        {/* Modal Đăng nhập */}
-        {showLoginModal && (
+        {/* MODAL ĐĂNG KÝ / ĐĂNG NHẬP KIỂM TRA EMAIL */}
+        {authModalMode && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-3xl p-8 max-w-xl w-full relative shadow-2xl">
+            <div className="bg-white rounded-3xl p-8 max-w-md w-full relative shadow-2xl">
               <button
-                onClick={() => setShowLoginModal(false)}
+                onClick={() => setAuthModalMode(null)}
                 className="absolute top-5 right-5 w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              <h3 className="text-xl font-bold text-slate-800 mb-6 text-center">
-                Chọn phương thức đăng nhập
+              <h3 className="text-xl font-extrabold text-slate-800 mb-2 text-center">
+                {authModalMode === 'register' ? 'Đăng ký tài khoản mới' : 'Đăng nhập 4sTheCase'}
               </h3>
+              <p className="text-xs text-slate-500 text-center mb-6">
+                {authModalMode === 'register'
+                  ? 'Nhập địa chỉ email của bạn để tạo tài khoản học tập'
+                  : 'Nhập địa chỉ email đã đăng ký để tiếp tục'}
+              </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <button
-                  onClick={() => {
-                    setShowLoginModal(false);
-                    setIsLoggedIn(true);
-                  }}
-                  className="bg-[#BFF7C6] hover:bg-[#a9f0b2] transition rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-slate-900 font-bold shadow-xs cursor-pointer"
-                >
-                  <Monitor className="w-12 h-12 text-slate-800" />
-                  <span className="text-center">Đăng nhập qua máy tính</span>
-                </button>
+              <form
+                onSubmit={authModalMode === 'register' ? handleRegisterSubmit : handleLoginSubmit}
+                className="space-y-4"
+              >
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Địa chỉ Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="vi-du@gmail.com"
+                    value={emailInput}
+                    onChange={(e) => {
+                      setEmailInput(e.target.value);
+                      setAuthError('');
+                    }}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600"
+                  />
+                </div>
+
+                {authError && (
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold text-center">
+                    ⚠️ {authError}
+                  </div>
+                )}
 
                 <button
-                  onClick={() => {
-                    setShowLoginModal(false);
-                    setIsLoggedIn(true);
-                  }}
-                  className="bg-[#739B9A] hover:bg-[#618887] transition rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-slate-900 font-bold shadow-xs cursor-pointer"
+                  type="submit"
+                  className="w-full py-3 rounded-xl bg-[#388E8B] hover:bg-[#2B706E] text-white font-bold text-sm transition cursor-pointer"
                 >
-                  <Smartphone className="w-12 h-12 text-slate-900" />
-                  <span className="text-center">Đăng nhập qua điện thoại</span>
+                  {authModalMode === 'register' ? 'Hoàn tất Đăng ký' : 'Đăng nhập ngay'}
                 </button>
+              </form>
+
+              <div className="mt-5 text-center text-xs text-slate-500">
+                {authModalMode === 'register' ? (
+                  <>
+                    Đã có tài khoản?{' '}
+                    <button
+                      onClick={() => {
+                        setAuthError('');
+                        setAuthModalMode('login');
+                      }}
+                      className="text-teal-700 font-bold underline"
+                    >
+                      Đăng nhập
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Chưa có tài khoản?{' '}
+                    <button
+                      onClick={() => {
+                        setAuthError('');
+                        setAuthModalMode('register');
+                      }}
+                      className="text-teal-700 font-bold underline"
+                    >
+                      Đăng ký tại đây
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -355,6 +529,11 @@ export default function App() {
       </div>
     );
   }
+
+  // Lấy khóa học hiện đang mở chi tiết (nếu có)
+  const activeCourse = courses.find((c) => c.id === selectedCourseId);
+  const activeCourseVocas = activeCourse ? chunkWordsIntoVocas(activeCourse.words, 3) : [];
+  const currentVocaWords = activeCourseVocas[selectedUnitIndex] || [];
 
   // ==========================================
   // 2. GIAO DIỆN SAU KHI ĐĂNG NHẬP (APP CHÍNH)
@@ -368,6 +547,7 @@ export default function App() {
           setActiveTab(tab);
           setVocabView('main');
           setIsPlayingFlashcards(false);
+          setIsPlayingMatch(false);
         }}
         onOpenSettings={() => setShowSettingsModal(true)}
         themeColor={themeColor}
@@ -395,17 +575,20 @@ export default function App() {
               onClick={() => setShowProfileMenu(!showProfileMenu)}
               className="flex items-center gap-2.5 hover:bg-slate-100 px-3 py-1.5 rounded-full transition cursor-pointer"
             >
-              <div className="w-9 h-9 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center">
-                U
+              <div className="w-9 h-9 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center uppercase">
+                {currentUserEmail.charAt(0) || 'U'}
               </div>
-              <span className="text-sm font-bold text-slate-700">User</span>
+              <span className="text-sm font-bold text-slate-700 max-w-[140px] truncate">
+                {currentUserEmail}
+              </span>
             </button>
 
             {showProfileMenu && (
-              <div className="absolute right-0 top-14 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 p-4 flex flex-col items-center z-30">
-                <div className="w-14 h-14 rounded-full bg-sky-500 text-white text-xl font-bold flex items-center justify-center mb-3">
-                  U
+              <div className="absolute right-0 top-14 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 p-4 flex flex-col items-center z-30">
+                <div className="w-14 h-14 rounded-full bg-sky-500 text-white text-xl font-bold flex items-center justify-center mb-2 uppercase">
+                  {currentUserEmail.charAt(0) || 'U'}
                 </div>
+                <p className="text-xs text-slate-500 mb-3 truncate max-w-full">{currentUserEmail}</p>
                 <button
                   onClick={() => {
                     setShowProfileMenu(false);
@@ -427,6 +610,8 @@ export default function App() {
                 <button
                   onClick={() => {
                     setShowProfileMenu(false);
+                    setCurrentUserEmail('');
+                    localStorage.removeItem('4s_current_user');
                     setIsLoggedIn(false);
                   }}
                   className="w-full py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50"
@@ -440,7 +625,7 @@ export default function App() {
 
         {/* Main Content Area */}
         <main className="p-6 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
-          {/* TAB 1: DASHBOARD */}
+          {/* TAB 1: DASHBOARD (HIỂN THỊ CÁC BỘ TỪ NGƯỜI DÙNG ĐÃ TẢI LÊN) */}
           {activeTab === 'dashboard' && (
             <>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -454,17 +639,26 @@ export default function App() {
                       Small steps, big progress!
                     </h3>
                     <p className="text-xs text-slate-600 mt-1 mb-4">
-                      Study new words today and get closer to your goals
+                      {allUserWords.length > 0
+                        ? `Bạn đang có ${allUserWords.length} từ vựng trong ${courses.length} chủ đề. Bắt đầu ôn tập ngay!`
+                        : 'Bạn chưa tải bộ từ vựng nào lên. Hãy thêm từ mới để hệ thống chia chương học giúp bạn!'}
                     </p>
                     <button
                       onClick={() => {
-                        setActiveTab('games');
-                        setIsPlayingFlashcards(true);
+                        if (allUserWords.length === 0) {
+                          setActiveTab('vocabulary');
+                          setAddModalStep('choose');
+                        } else {
+                          setActiveTab('games');
+                          setCardIndex(0);
+                          setIsCardFlipped(false);
+                          setIsPlayingFlashcards(true);
+                        }
                       }}
                       style={{ backgroundColor: themeColor }}
                       className="px-5 py-2.5 rounded-full text-white text-xs font-bold hover:opacity-90 transition cursor-pointer"
                     >
-                      Start Learning →
+                      {allUserWords.length === 0 ? '+ Tải từ vựng lên ngay →' : 'Start Learning →'}
                     </button>
                   </div>
                   <BookOpen className="w-20 h-20 text-teal-600/30 hidden sm:block" />
@@ -476,12 +670,16 @@ export default function App() {
                     <span className="text-xs font-bold text-teal-700">🎯 Daily Goal</span>
                     <div className="mt-3 flex items-center gap-4">
                       <div className="w-16 h-16 rounded-full border-4 border-teal-500 flex flex-col items-center justify-center">
-                        <span className="text-sm font-extrabold">15/20</span>
+                        <span className="text-sm font-extrabold">
+                          {masteredCount}/{allUserWords.length || 20}
+                        </span>
                         <span className="text-[10px] text-slate-400">words</span>
                       </div>
                       <div>
-                        <p className="font-bold text-sm text-slate-800">Almost there!</p>
-                        <p className="text-xs text-slate-500">5 more words to reach your goal.</p>
+                        <p className="font-bold text-sm text-slate-800">Tiến độ ghi nhớ</p>
+                        <p className="text-xs text-slate-500">
+                          Đã thuộc {masteredCount} trên tổng {allUserWords.length} từ.
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -491,69 +689,103 @@ export default function App() {
               {/* 3 Stat Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs">
-                  <p className="text-xs text-slate-500 font-medium">Total words</p>
-                  <p className="text-2xl font-extrabold text-slate-900 mt-1">1,248</p>
-                  <p className="text-xs text-emerald-600 font-semibold mt-1">↑ +23 this week</p>
+                  <p className="text-xs text-slate-500 font-medium">Total words uploaded</p>
+                  <p className="text-2xl font-extrabold text-slate-900 mt-1">{allUserWords.length}</p>
+                  <p className="text-xs text-emerald-600 font-semibold mt-1">
+                    {courses.length} chủ đề đã tạo
+                  </p>
                 </div>
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs">
                   <p className="text-xs text-slate-500 font-medium">Mastered</p>
-                  <p className="text-2xl font-extrabold text-slate-900 mt-1">860</p>
-                  <p className="text-xs text-teal-600 font-semibold mt-1">69% of total</p>
+                  <p className="text-2xl font-extrabold text-slate-900 mt-1">{masteredCount}</p>
+                  <p className="text-xs text-teal-600 font-semibold mt-1">
+                    {allUserWords.length > 0
+                      ? `${Math.round((masteredCount / allUserWords.length) * 100)}% of total`
+                      : '0% of total'}
+                  </p>
                 </div>
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs">
                   <p className="text-xs text-slate-500 font-medium">Current Streak</p>
-                  <p className="text-2xl font-extrabold text-orange-500 mt-1">🔥 12 Days</p>
+                  <p className="text-2xl font-extrabold text-orange-500 mt-1">🔥 1 Day</p>
                   <p className="text-xs text-slate-400 mt-1">Keep it going</p>
                 </div>
               </div>
 
-              {/* Activity Chart & Daily Tasks */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-100 shadow-xs">
-                  <div className="flex justify-between items-center mb-6">
-                    <h4 className="font-bold text-slate-800">📊 Your Learning Activity</h4>
-                    <span className="text-xs text-slate-400">This Week</span>
-                  </div>
-                  <div className="flex items-end justify-between h-40 gap-3 px-2">
-                    {[
-                      { day: 'Mon', val: 60 },
-                      { day: 'Tue', val: 75 },
-                      { day: 'Wed', val: 45 },
-                      { day: 'Thu', val: 90 },
-                      { day: 'Fri', val: 70 },
-                      { day: 'Sat', val: 80 },
-                      { day: 'Sun', val: 50 },
-                    ].map((item) => (
-                      <div key={item.day} className="flex-1 flex flex-col items-center gap-2">
-                        <span className="text-[11px] font-bold text-teal-700">{item.val}</span>
-                        <div
-                          style={{ height: `${item.val}%`, backgroundColor: themeColor }}
-                          className="w-full max-w-[36px] rounded-t-xl opacity-85"
-                        ></div>
-                        <span className="text-xs text-slate-400">{item.day}</span>
-                      </div>
-                    ))}
-                  </div>
+              {/* DANH SÁCH CÁC BỘ TỪ VỰNG NGƯỜI DÙNG ĐÃ TẢI LÊN HIỆN NGAY TRÊN DASHBOARD */}
+              <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs">
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="font-bold text-slate-800">
+                    📚 Bộ từ vựng của bạn (Tự động chia chương Voca)
+                  </h4>
+                  <button
+                    onClick={() => {
+                      setActiveTab('vocabulary');
+                      setAddModalStep('choose');
+                    }}
+                    className="px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200 cursor-pointer"
+                  >
+                    + Thêm / Tải file từ vựng
+                  </button>
                 </div>
 
-                {/* Daily Tasks */}
-                <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs">
-                  <h4 className="font-bold text-slate-800 mb-4">✅ Daily Tasks</h4>
-                  <ul className="space-y-3 text-sm">
-                    <li className="flex items-center gap-2.5 text-emerald-700 font-medium">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                      Learn 10 new words
-                    </li>
-                    <li className="flex items-center gap-2.5 text-slate-600">
-                      <span className="w-4 h-4 rounded-full border border-slate-300"></span>
-                      Play 1 vocabulary game
-                    </li>
-                    <li className="flex items-center gap-2.5 text-slate-600">
-                      <span className="w-4 h-4 rounded-full border border-slate-300"></span>
-                      Review 5 difficult words
-                    </li>
-                  </ul>
-                </div>
+                {courses.length === 0 ? (
+                  <div className="text-center py-10 border-2 border-dashed border-slate-200 rounded-2xl">
+                    <FolderPlus className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                    <p className="text-sm font-bold text-slate-600">
+                      Chưa có bộ từ vựng nào trên Dashboard
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1 mb-4">
+                      Khi bạn tải file hoặc nhập từ mới, hệ thống sẽ tự động chia thành các chương
+                      Voca (3 từ/chương) tại đây.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setActiveTab('vocabulary');
+                        setAddModalStep('choose');
+                      }}
+                      style={{ backgroundColor: themeColor }}
+                      className="px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
+                    >
+                      + Tải bộ từ đầu tiên
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {courses.map((course) => {
+                      const courseMastered = course.words.filter((w) => w.owned).length;
+                      const pct = Math.round((courseMastered / course.words.length) * 100);
+                      const vocaCount = Math.ceil(course.words.length / 3);
+                      return (
+                        <div
+                          key={course.id}
+                          onClick={() => {
+                            setSelectedCourseId(course.id);
+                            setVocabView('course');
+                            setActiveTab('vocabulary');
+                          }}
+                          className="p-5 rounded-2xl border border-slate-200 hover:border-teal-500 transition cursor-pointer bg-slate-50/40"
+                        >
+                          <div className="flex justify-between items-center mb-2">
+                            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700">
+                              {vocaCount} chương Voca
+                            </span>
+                            <span className="text-xs font-bold text-slate-500">
+                              {course.words.length} từ
+                            </span>
+                          </div>
+                          <h4 className="font-extrabold text-slate-900 mb-3">{course.title}</h4>
+                          <div className="w-full h-1.5 bg-slate-200 rounded-full mb-1.5">
+                            <div
+                              style={{ width: `${pct}%` }}
+                              className="h-full bg-teal-600 rounded-full"
+                            ></div>
+                          </div>
+                          <p className="text-[11px] text-slate-500">Đã thuộc {pct}%</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </>
           )}
@@ -570,7 +802,7 @@ export default function App() {
                       </span>
                       <h2 className="text-2xl font-extrabold text-slate-900">VOCABULARY</h2>
                       <p className="text-xs text-slate-500">
-                        Manage your vocabulary and track your learning progress.
+                        Tải file từ vựng lên để hệ thống tự động chia thành từng chương Voca dễ học.
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -595,88 +827,111 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Course Cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                    {[
-                      { title: 'Daily Communication', count: '5 word lists', pct: 51, tag: 'Studying' },
-                      { title: 'Business English', count: '20 word lists', pct: 0, tag: 'Studying' },
-                      { title: 'Travel & Tourism', count: '8 word lists', pct: 18, tag: 'Studying' },
-                      { title: 'At home', count: '32 word lists', pct: 0, tag: 'New' },
-                      { title: 'Food & Drinks', count: '4 word lists', pct: 0, tag: 'New' },
-                      { title: 'Logistics terms', count: '2 added word lists', pct: 0, tag: 'New' },
-                    ].map((course) => (
-                      <div
-                        key={course.title}
-                        onClick={() => {
-                          setSelectedCourse(course.title);
-                          setVocabView('course');
-                        }}
-                        className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs hover:shadow-md transition cursor-pointer"
+                  {courses.length === 0 ? (
+                    <div className="bg-white rounded-3xl p-12 text-center border border-slate-100">
+                      <p className="text-base font-bold text-slate-700 mb-2">
+                        Thư viện của bạn đang trống
+                      </p>
+                      <p className="text-xs text-slate-400 mb-5">
+                        Nhấn nút "+ Add Vocabulary" để nhập từ mới hoặc tải file CSV từ vựng của bạn.
+                      </p>
+                      <button
+                        onClick={() => setAddModalStep('choose')}
+                        style={{ backgroundColor: themeColor }}
+                        className="px-6 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
                       >
-                        <div className="flex justify-between items-center mb-3">
-                          <span className="text-lg">📘</span>
-                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                            {course.tag}
-                          </span>
-                        </div>
-                        <h4 className="font-bold text-slate-800 mb-3">{course.title}</h4>
-                        <div className="w-full h-1.5 bg-slate-100 rounded-full mb-2">
+                        + Thêm từ vựng ngay
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                      {courses.map((course) => {
+                        const courseMastered = course.words.filter((w) => w.owned).length;
+                        const pct = Math.round((courseMastered / course.words.length) * 100);
+                        const vocaCount = Math.ceil(course.words.length / 3);
+                        return (
                           <div
-                            style={{ width: `${course.pct}%` }}
-                            className="h-full bg-amber-400 rounded-full"
-                          ></div>
-                        </div>
-                        <div className="flex justify-between text-xs text-slate-400">
-                          <span>{course.count}</span>
-                          <span>{course.pct}%</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                            key={course.id}
+                            onClick={() => {
+                              setSelectedCourseId(course.id);
+                              setVocabView('course');
+                            }}
+                            className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs hover:shadow-md transition cursor-pointer"
+                          >
+                            <div className="flex justify-between items-center mb-3">
+                              <span className="text-lg">📘</span>
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                                {vocaCount} Voca lists
+                              </span>
+                            </div>
+                            <h4 className="font-bold text-slate-800 mb-3">{course.title}</h4>
+                            <div className="w-full h-1.5 bg-slate-100 rounded-full mb-2">
+                              <div
+                                style={{ width: `${pct}%` }}
+                                className="h-full bg-amber-400 rounded-full"
+                              ></div>
+                            </div>
+                            <div className="flex justify-between text-xs text-slate-400">
+                              <span>{course.words.length} words</span>
+                              <span>{pct}%</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Chi tiết khóa học -> danh sách Unit */}
-              {vocabView === 'course' && (
+              {/* Chi tiết khóa học -> Tự động chia thành Voca_1, Voca_2 (3 từ/chương) */}
+              {vocabView === 'course' && activeCourse && (
                 <div className="space-y-5">
                   <button
                     onClick={() => setVocabView('main')}
-                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold"
+                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" /> Back &gt; {selectedCourse}
+                    <ArrowLeft className="w-3.5 h-3.5" /> Back &gt; {activeCourse.title}
                   </button>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {['Voca_U1_B1', 'Voca_U2_B1', 'Voca_U3_A1', 'Voca_U4_B2'].map((unit) => (
-                      <div
-                        key={unit}
-                        onClick={() => {
-                          setSelectedUnit(unit);
-                          setVocabView('unit');
-                        }}
-                        className="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs hover:border-teal-400 cursor-pointer flex justify-between items-center"
-                      >
-                        <div>
-                          <h4 className="font-bold text-slate-900">{unit}</h4>
-                          <p className="text-xs text-slate-400 mt-1">18 words • 15/18 mastered</p>
+                    {activeCourseVocas.map((chunk, idx) => {
+                      const chunkOwned = chunk.filter((w) => w.owned).length;
+                      return (
+                        <div
+                          key={idx}
+                          onClick={() => {
+                            setSelectedUnitIndex(idx);
+                            setVocabView('unit');
+                          }}
+                          className="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs hover:border-teal-400 cursor-pointer flex justify-between items-center"
+                        >
+                          <div>
+                            <h4 className="font-bold text-slate-900">
+                              Voca_Chapter_{idx + 1} ({activeCourse.title})
+                            </h4>
+                            <p className="text-xs text-slate-400 mt-1">
+                              {chunk.length} words • {chunkOwned}/{chunk.length} mastered
+                            </p>
+                          </div>
+                          <span className="px-4 py-1.5 rounded-xl bg-teal-50 text-teal-700 text-xs font-bold">
+                            Learn
+                          </span>
                         </div>
-                        <span className="px-4 py-1.5 rounded-xl bg-teal-50 text-teal-700 text-xs font-bold">
-                          Learn
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}
 
-              {/* Bảng chi tiết từ vựng (Frame 77) */}
-              {vocabView === 'unit' && (
+              {/* Bảng chi tiết từ vựng trong từng chương Voca */}
+              {vocabView === 'unit' && activeCourse && (
                 <div className="space-y-4">
                   <button
                     onClick={() => setVocabView('course')}
-                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold"
+                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" /> Back &gt; {selectedUnit}
+                    <ArrowLeft className="w-3.5 h-3.5" /> Back &gt; Voca_Chapter_
+                    {selectedUnitIndex + 1}
                   </button>
 
                   <div className="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-x-auto">
@@ -691,7 +946,7 @@ export default function App() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-sm">
-                        {words.map((item) => (
+                        {currentVocaWords.map((item) => (
                           <tr key={item.id} className="hover:bg-slate-50/70">
                             <td className="p-4 font-bold text-slate-800 flex items-center gap-2">
                               <button
@@ -709,13 +964,18 @@ export default function App() {
                               <input
                                 type="checkbox"
                                 checked={item.owned}
-                                onChange={() =>
-                                  setWords(
-                                    words.map((w) =>
-                                      w.id === item.id ? { ...w, owned: !w.owned } : w
-                                    )
-                                  )
-                                }
+                                onChange={() => {
+                                  const updatedCourses = courses.map((c) => {
+                                    if (c.id !== activeCourse.id) return c;
+                                    return {
+                                      ...c,
+                                      words: c.words.map((w) =>
+                                        w.id === item.id ? { ...w, owned: !w.owned } : w
+                                      ),
+                                    };
+                                  });
+                                  saveCoursesToStorage(updatedCourses);
+                                }}
                                 className="w-4 h-4 accent-teal-600 cursor-pointer"
                               />
                             </td>
@@ -802,13 +1062,13 @@ export default function App() {
             </>
           )}
 
-          {/* TAB 3: GAMES & FLASHCARDS */}
-          {activeTab === 'games' && !isPlayingFlashcards && (
+          {/* TAB 3: DANH SÁCH GAMES */}
+          {activeTab === 'games' && !isPlayingFlashcards && !isPlayingMatch && (
             <div className="space-y-6">
               <div>
                 <h2 className="text-2xl font-extrabold text-slate-900">Practice Games</h2>
                 <p className="text-xs text-slate-500">
-                  Choose a game mode based on the skill you want to improve today
+                  Ôn tập chính những từ vựng bạn đã tải lên hệ thống
                 </p>
               </div>
 
@@ -817,18 +1077,21 @@ export default function App() {
                 <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs flex flex-col justify-between">
                   <div>
                     <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-                      15 cards due
+                      {allUserWords.length} cards available
                     </span>
                     <h3 className="text-lg font-extrabold mt-3">Flashcards</h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      Flip cards quickly to memorize spelling, pronunciation, word types, and
-                      real-life examples of phrasal verbs.
+                      Lật thẻ học nhanh từ vựng, phát âm và ví dụ bạn đã lưu.
                     </p>
                   </div>
                   <div className="mt-6 flex items-center justify-between">
                     <span className="text-xs text-slate-400">~3 mins / session</span>
                     <button
                       onClick={() => {
+                        if (allUserWords.length === 0) {
+                          alert('Bạn cần thêm từ vựng trước khi chơi Flashcards!');
+                          return;
+                        }
                         setCardIndex(0);
                         setIsCardFlipped(false);
                         setIsPlayingFlashcards(true);
@@ -849,63 +1112,25 @@ export default function App() {
                     </span>
                     <h3 className="text-lg font-extrabold mt-3">Word Matching</h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      Select a pairing mode below to train your word-matching reflexes.
+                      Nối cặp từ tiếng Anh với nghĩa tiếng Việt tương ứng.
                     </p>
                   </div>
                   <div className="mt-6 flex items-center justify-between">
                     <span className="text-xs text-slate-400">🏆 Best record: 42s</span>
                     <button
-                      onClick={() => alert('Đang mở chế độ Word Matching!')}
+                      onClick={() => {
+                        if (allUserWords.length < 2) {
+                          alert('Bạn cần thêm ít nhất 2 từ vựng để chơi nối từ!');
+                          return;
+                        }
+                        setMatchedIds([]);
+                        setSelectedLeft(null);
+                        setIsPlayingMatch(true);
+                      }}
                       style={{ backgroundColor: themeColor }}
                       className="px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
                     >
                       Play Match →
-                    </button>
-                  </div>
-                </div>
-
-                {/* Connected Speech */}
-                <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs flex flex-col justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">
-                      UK Accent
-                    </span>
-                    <h3 className="text-lg font-extrabold mt-3">Connected Speech – Dictation</h3>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Listen to natural audio featuring connected speech between verbs and
-                      prepositions, then type what you hear.
-                    </p>
-                  </div>
-                  <div className="mt-6 flex items-center justify-between">
-                    <span className="text-xs text-slate-400">0.75x slow playback available</span>
-                    <button
-                      onClick={() => alert('Đang mở bài luyện nghe Dictation!')}
-                      className="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer"
-                    >
-                      Start Listening →
-                    </button>
-                  </div>
-                </div>
-
-                {/* Spelling */}
-                <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs flex flex-col justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-                      Verb - Preposition
-                    </span>
-                    <h3 className="text-lg font-extrabold mt-3">Spelling (Verb – Preposition)</h3>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Based on given meanings or sentence contexts, accurately spell both the verb
-                      and its paired preposition.
-                    </p>
-                  </div>
-                  <div className="mt-6 flex items-center justify-between">
-                    <span className="text-xs text-slate-400">💡 First-letter hints included</span>
-                    <button
-                      onClick={() => alert('Đang mở bài luyện viết Spelling!')}
-                      className="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"
-                    >
-                      Start Writing →
                     </button>
                   </div>
                 </div>
@@ -914,36 +1139,35 @@ export default function App() {
           )}
 
           {/* MÀN HÌNH CHƠI FLASHCARDS */}
-          {activeTab === 'games' && isPlayingFlashcards && (
+          {activeTab === 'games' && isPlayingFlashcards && allUserWords.length > 0 && (
             <div className="max-w-2xl mx-auto space-y-6">
               <div className="flex items-center justify-between">
                 <button
                   onClick={() => setIsPlayingFlashcards(false)}
-                  className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold"
+                  className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
                 >
                   ← Exit
                 </button>
                 <span className="text-xs font-bold text-slate-500">
-                  Word {cardIndex + 1} of {words.length} • Daily Communication
+                  Word {cardIndex + 1} of {allUserWords.length}
                 </span>
                 <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
                   🔥 +40 pts
                 </span>
               </div>
 
-              {/* Thẻ lật */}
               <div
                 onClick={() => setIsCardFlipped(!isCardFlipped)}
                 className="bg-white rounded-3xl p-10 border border-slate-100 shadow-md text-center cursor-pointer min-h-[300px] flex flex-col justify-between"
               >
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                    {words[cardIndex].pos}
+                    {allUserWords[cardIndex].pos}
                   </span>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      speakWord(words[cardIndex].word);
+                      speakWord(allUserWords[cardIndex].word);
                     }}
                     className="p-2 rounded-full bg-slate-100 hover:bg-teal-50 text-teal-700"
                   >
@@ -954,16 +1178,17 @@ export default function App() {
                 {!isCardFlipped ? (
                   <div className="my-6">
                     <h2 className="text-4xl font-extrabold text-slate-900">
-                      {words[cardIndex].word}
+                      {allUserWords[cardIndex].word}
                     </h2>
-                    <p className="text-slate-400 mt-2">{words[cardIndex].pronunciation}</p>
+                    <p className="text-slate-400 mt-2">{allUserWords[cardIndex].pronunciation}</p>
                   </div>
                 ) : (
                   <div className="my-6 space-y-3">
-                    <h3 className="text-2xl font-bold text-teal-800">{words[cardIndex].meaning}</h3>
+                    <h3 className="text-2xl font-bold text-teal-800">
+                      {allUserWords[cardIndex].meaning}
+                    </h3>
                     <div className="bg-slate-50 p-4 rounded-2xl text-xs text-slate-600">
-                      <p className="font-semibold">"{words[cardIndex].example}"</p>
-                      <p className="text-slate-400 mt-1">({words[cardIndex].viExample})</p>
+                      <p className="font-semibold">"{allUserWords[cardIndex].example}"</p>
                     </div>
                   </div>
                 )}
@@ -971,12 +1196,11 @@ export default function App() {
                 <p className="text-[11px] text-slate-400">Click card or press [Space] to flip</p>
               </div>
 
-              {/* 3 Nút đánh giá */}
               <div className="grid grid-cols-3 gap-4">
                 <button
                   onClick={() => {
                     setIsCardFlipped(false);
-                    setCardIndex((cardIndex + 1) % words.length);
+                    setCardIndex((cardIndex + 1) % allUserWords.length);
                   }}
                   className="py-3 rounded-xl bg-red-50 text-red-600 font-bold text-xs hover:bg-red-100"
                 >
@@ -985,7 +1209,7 @@ export default function App() {
                 <button
                   onClick={() => {
                     setIsCardFlipped(false);
-                    setCardIndex((cardIndex + 1) % words.length);
+                    setCardIndex((cardIndex + 1) % allUserWords.length);
                   }}
                   className="py-3 rounded-xl bg-slate-200/70 text-slate-600 font-bold text-xs hover:bg-slate-200"
                 >
@@ -995,7 +1219,7 @@ export default function App() {
                   onClick={() => {
                     setIsCardFlipped(false);
                     setPoints(points + 10);
-                    setCardIndex((cardIndex + 1) % words.length);
+                    setCardIndex((cardIndex + 1) % allUserWords.length);
                   }}
                   style={{ backgroundColor: themeColor }}
                   className="py-3 rounded-xl text-white font-bold text-xs hover:opacity-90"
@@ -1003,6 +1227,96 @@ export default function App() {
                   ✓ Mastered
                 </button>
               </div>
+            </div>
+          )}
+
+          {/* MÀN HÌNH CHƠI WORD MATCHING */}
+          {activeTab === 'games' && isPlayingMatch && (
+            <div className="max-w-3xl mx-auto space-y-6">
+              <div className="flex items-center justify-between">
+                <button
+                  onClick={() => setIsPlayingMatch(false)}
+                  className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
+                >
+                  ← Exit
+                </button>
+                <span className="text-sm font-extrabold text-slate-800">
+                  Word Matching ({matchedIds.length}/{allUserWords.length} cặp)
+                </span>
+                <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold">
+                  🏆 Best: 42s
+                </span>
+              </div>
+
+              {matchedIds.length === allUserWords.length ? (
+                <div className="bg-white rounded-3xl p-10 text-center border border-slate-100 shadow-sm space-y-4">
+                  <h3 className="text-2xl font-extrabold text-teal-700">🎉 Hoàn thành xuất sắc!</h3>
+                  <p className="text-sm text-slate-500">Bạn đã nối đúng toàn bộ các cụm từ.</p>
+                  <button
+                    onClick={() => {
+                      setMatchedIds([]);
+                      setSelectedLeft(null);
+                      setPoints(points + 20);
+                    }}
+                    style={{ backgroundColor: themeColor }}
+                    className="px-6 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
+                  >
+                    Chơi lại (+20 pts)
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-6">
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold text-slate-400 uppercase">1. Chọn cụm từ</p>
+                    {allUserWords.map((item) => {
+                      const isMatched = matchedIds.includes(item.id);
+                      const isSelected = selectedLeft === item.id;
+                      if (isMatched) return null;
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => {
+                            setSelectedLeft(item.id);
+                            speakWord(item.word);
+                          }}
+                          className={`w-full p-4 rounded-2xl border text-left font-bold text-sm transition cursor-pointer ${
+                            isSelected
+                              ? 'bg-teal-600 text-white border-teal-600 shadow-md'
+                              : 'bg-white text-slate-800 border-slate-200 hover:border-teal-400'
+                          }`}
+                        >
+                          {item.word}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold text-slate-400 uppercase">2. Chọn nghĩa đúng</p>
+                    {[...allUserWords].reverse().map((item) => {
+                      const isMatched = matchedIds.includes(item.id);
+                      if (isMatched) return null;
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => {
+                            if (selectedLeft === item.id) {
+                              setMatchedIds([...matchedIds, item.id]);
+                              setSelectedLeft(null);
+                            } else if (selectedLeft !== null) {
+                              alert('Chưa khớp rồi, thử chọn lại nhé!');
+                              setSelectedLeft(null);
+                            }
+                          }}
+                          className="w-full p-4 rounded-2xl bg-white border border-slate-200 hover:border-amber-400 text-left text-xs text-slate-700 font-medium transition cursor-pointer"
+                        >
+                          {item.meaning}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -1027,7 +1341,7 @@ export default function App() {
                     {[
                       { rank: '01', name: 'Henry', xp: '2,840 XP' },
                       { rank: '02', name: 'Sophie', xp: '2,610 XP' },
-                      { rank: '03', name: 'Emily (You)', xp: '2,450 XP', me: true },
+                      { rank: '03', name: `${currentUserEmail} (You)`, xp: '2,450 XP', me: true },
                       { rank: '04', name: 'Lucas', xp: '2,120 XP' },
                       { rank: '05', name: 'Chloe', xp: '1,980 XP' },
                     ].map((u) => (
@@ -1037,7 +1351,7 @@ export default function App() {
                           u.me ? 'bg-indigo-50 font-bold text-indigo-900' : 'bg-slate-50/60'
                         }`}
                       >
-                        <span>
+                        <span className="truncate max-w-[200px]">
                           {u.rank}. {u.name}
                         </span>
                         <span className="text-xs font-bold">{u.xp}</span>
@@ -1128,7 +1442,6 @@ export default function App() {
       {/* ==========================================
           MODALS (THÊM TỪ VỰNG, PROFILE, SETTINGS)
       ========================================== */}
-      {/* Modal + Add Vocabulary */}
       {addModalStep && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl p-7 max-w-lg w-full relative shadow-2xl">
@@ -1142,24 +1455,26 @@ export default function App() {
             {addModalStep === 'choose' && (
               <div>
                 <h3 className="text-xl font-extrabold mb-1">Vocabulary</h3>
-                <p className="text-xs text-slate-400 mb-6">Manage your English vocabulary</p>
+                <p className="text-xs text-slate-400 mb-6">
+                  Tải từ vựng lên để lưu trữ và tự động chia thành các chương Voca
+                </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-5 rounded-2xl bg-purple-50 text-center">
                     <h4 className="font-bold text-sm mb-1">Add Manually</h4>
-                    <p className="text-[11px] text-slate-500 mb-4">Enter new words directly</p>
+                    <p className="text-[11px] text-slate-500 mb-4">Nhập từng từ theo chủ đề</p>
                     <button
                       onClick={() => setAddModalStep('manual')}
-                      className="w-full py-2 rounded-xl bg-purple-500 text-white text-xs font-bold"
+                      className="w-full py-2 rounded-xl bg-purple-500 text-white text-xs font-bold cursor-pointer"
                     >
                       + Add Word
                     </button>
                   </div>
                   <div className="p-5 rounded-2xl bg-blue-50 text-center">
                     <h4 className="font-bold text-sm mb-1">Import File</h4>
-                    <p className="text-[11px] text-slate-500 mb-4">Upload vocabulary files</p>
+                    <p className="text-[11px] text-slate-500 mb-4">Tải file CSV & sao lưu Drive</p>
                     <button
                       onClick={() => setAddModalStep('import')}
-                      className="w-full py-2 rounded-xl bg-blue-500 text-white text-xs font-bold"
+                      className="w-full py-2 rounded-xl bg-blue-500 text-white text-xs font-bold cursor-pointer"
                     >
                       Upload File
                     </button>
@@ -1173,13 +1488,20 @@ export default function App() {
                 <h3 className="text-lg font-extrabold">Add a new word</h3>
                 <input
                   required
-                  placeholder="Word (e.g. beautiful)"
+                  placeholder="Tên chủ đề / Khóa học (VD: Daily Communication)"
+                  value={newWordForm.courseName}
+                  onChange={(e) => setNewWordForm({ ...newWordForm, courseName: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl border border-teal-300 bg-teal-50/30 text-sm font-medium"
+                />
+                <input
+                  required
+                  placeholder="Word (e.g. brush up on)"
                   value={newWordForm.word}
                   onChange={(e) => setNewWordForm({ ...newWordForm, word: e.target.value })}
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
                 />
                 <input
-                  placeholder="Pronunciation (e.g. /ˈbjuː.tɪ.fəl/)"
+                  placeholder="Pronunciation (e.g. /brʌʃ ʌp ɒn/)"
                   value={newWordForm.pronunciation}
                   onChange={(e) =>
                     setNewWordForm({ ...newWordForm, pronunciation: e.target.value })
@@ -1188,13 +1510,13 @@ export default function App() {
                 />
                 <input
                   required
-                  placeholder="Meaning (e.g. đẹp, xinh đẹp)"
+                  placeholder="Meaning (e.g. ôn lại kiến thức)"
                   value={newWordForm.meaning}
                   onChange={(e) => setNewWordForm({ ...newWordForm, meaning: e.target.value })}
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
                 />
                 <input
-                  placeholder="Example (e.g. She is a beautiful girl.)"
+                  placeholder="Example (e.g. I need to brush up on my English.)"
                   value={newWordForm.example}
                   onChange={(e) => setNewWordForm({ ...newWordForm, example: e.target.value })}
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
@@ -1209,7 +1531,7 @@ export default function App() {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold"
+                    className="px-5 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold cursor-pointer"
                   >
                     Save Word
                   </button>
@@ -1218,21 +1540,43 @@ export default function App() {
             )}
 
             {addModalStep === 'import' && (
-              <div className="text-center space-y-4">
+              <div className="space-y-4">
                 <h3 className="text-lg font-extrabold">Import Vocabulary File</h3>
-                <div className="border-2 border-dashed border-blue-300 rounded-2xl p-8 bg-blue-50/40">
-                  <Upload className="w-10 h-10 text-blue-500 mx-auto mb-2" />
-                  <p className="text-sm font-bold">Drag and drop your file here</p>
-                  <p className="text-xs text-slate-400 mb-4">Supported formats: CSV, Excel</p>
+                <input
+                  type="text"
+                  placeholder="Đặt tên cho bộ từ này (VD: Business English)"
+                  value={importCourseName}
+                  onChange={(e) => setImportCourseName(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+                <div className="border-2 border-dashed border-blue-300 rounded-2xl p-6 bg-blue-50/40 text-center">
+                  <Upload className="w-9 h-9 text-blue-500 mx-auto mb-2" />
+                  <p className="text-sm font-bold">Chọn file CSV từ vựng của bạn</p>
+                  <p className="text-[11px] text-slate-500 mb-3">
+                    Định dạng mỗi dòng: <strong>Từ tiếng Anh, Nghĩa tiếng Việt</strong>
+                  </p>
                   <input
                     type="file"
-                    accept=".csv,.xlsx,.xls"
-                    onChange={() => {
-                      alert('Đã nhập danh sách từ vựng từ file thành công!');
-                      setAddModalStep(null);
-                    }}
+                    accept=".csv,.txt"
+                    onChange={handleFileUpload}
                     className="text-xs"
                   />
+                </div>
+
+                {/* Nút mở Google Drive lưu trữ file gốc */}
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                  <div className="text-xs">
+                    <p className="font-bold text-slate-700">Kho lưu trữ Google Drive</p>
+                    <p className="text-slate-500">nguyenthu220206@gmail.com</p>
+                  </div>
+                  <a
+                    href="https://drive.google.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-blue-600 hover:bg-blue-50"
+                  >
+                    Mở Drive <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                 </div>
               </div>
             )}
@@ -1251,8 +1595,8 @@ export default function App() {
               <X className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-sky-500 text-white text-2xl font-bold flex items-center justify-center">
-                U
+              <div className="w-16 h-16 rounded-full bg-sky-500 text-white text-2xl font-bold flex items-center justify-center uppercase">
+                {currentUserEmail.charAt(0) || 'U'}
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -1261,7 +1605,7 @@ export default function App() {
                     👑 PRO
                   </span>
                 </div>
-                <p className="text-xs text-slate-500">Emily.nguyen@gmail.com</p>
+                <p className="text-xs text-slate-500">{currentUserEmail}</p>
                 <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[11px] font-semibold">
                   English Learner - B2 Level
                 </span>
@@ -1271,7 +1615,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal System Settings */}
+      {/* Modal System Settings (Âm lượng điều chỉnh theo người dùng) */}
       {showSettingsModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl p-7 max-w-lg w-full relative space-y-5">
@@ -1301,7 +1645,7 @@ export default function App() {
                   </select>
                   <button
                     onClick={() => speakWord('Welcome to 4sTheCase')}
-                    className="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-xs font-bold"
+                    className="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-xs font-bold cursor-pointer"
                   >
                     ▶ Test
                   </button>
@@ -1309,20 +1653,27 @@ export default function App() {
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="font-semibold">Background Music ({bgVolume}%)</span>
+                <div>
+                  <span className="font-semibold block">Sound & Voice Volume</span>
+                  <span className="text-xs text-teal-700 font-bold">
+                    Volume: {bgMusicOn ? `${volume}%` : 'Muted (0%)'}
+                  </span>
+                </div>
                 <div className="flex items-center gap-3">
                   <input
                     type="range"
                     min="0"
                     max="100"
-                    value={bgVolume}
-                    onChange={(e) => setBgVolume(e.target.value)}
+                    disabled={!bgMusicOn}
+                    value={volume}
+                    onChange={(e) => setVolume(Number(e.target.value))}
+                    className="cursor-pointer accent-teal-600"
                   />
                   <input
                     type="checkbox"
                     checked={bgMusicOn}
                     onChange={() => setBgMusicOn(!bgMusicOn)}
-                    className="w-4 h-4 accent-teal-600"
+                    className="w-4 h-4 accent-teal-600 cursor-pointer"
                   />
                 </div>
               </div>
@@ -1336,7 +1687,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => setShowDeleteConfirm(true)}
-                className="px-4 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold"
+                className="px-4 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer"
               >
                 Delete
               </button>
@@ -1346,8 +1697,7 @@ export default function App() {
               <div className="p-4 rounded-2xl bg-slate-900 text-white text-xs space-y-3">
                 <p className="font-bold text-amber-400">⚠️ Delete Account?</p>
                 <p>
-                  All your vocabulary (Collocations & Phrasal Verbs), streak, and learning progress
-                  will be permanently deleted.
+                  Tài khoản {currentUserEmail} và toàn bộ từ vựng đã tải lên sẽ bị xóa vĩnh viễn.
                 </p>
                 <div className="flex justify-end gap-2">
                   <button
@@ -1358,6 +1708,12 @@ export default function App() {
                   </button>
                   <button
                     onClick={() => {
+                      const remaining = registeredEmails.filter((em) => em !== currentUserEmail);
+                      setRegisteredEmails(remaining);
+                      localStorage.setItem('4s_registered_emails', JSON.stringify(remaining));
+                      localStorage.removeItem(`4s_courses_${currentUserEmail}`);
+                      localStorage.removeItem('4s_current_user');
+                      setCurrentUserEmail('');
                       setShowDeleteConfirm(false);
                       setShowSettingsModal(false);
                       setIsLoggedIn(false);
