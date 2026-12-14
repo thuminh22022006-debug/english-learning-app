@@ -341,35 +341,52 @@ const AUTO_DICTIONARY = {
   },
 };
 
-function enrichWordDetails(rawWord, customPos = '', customMeaning = '', customExample = '') {
-  const cleanWord = rawWord.trim();
-  const key = cleanWord.toLowerCase();
+function enrichWordDetails(
+  rawWord1,
+  rawWord2 = '',
+  customPron = '',
+  customMeaning = '',
+  customPos = '',
+  customCategory = '',
+  customExample = ''
+) {
+  const w1 = (rawWord1 || '').trim();
+  const w2 = (rawWord2 || '').trim();
+  const combinedWord = [w1, w2].filter(Boolean).join(' ').trim();
+  const key = combinedWord.toLowerCase();
   const dictMatch = AUTO_DICTIONARY[key];
 
-  const wordsCount = cleanWord.split(/\s+/).length;
   const inferredPos =
-    customPos.trim() ||
+    (customPos || '').trim() ||
     dictMatch?.pos ||
-    (wordsCount >= 3
-      ? 'Collocation / Idiom'
-      : wordsCount === 2
-      ? 'Phrasal verb / Collocation'
-      : 'Vocabulary');
+    (w2 ? 'Phrasal verb / Collocation' : 'Vocabulary');
+
+  const inferredCategory =
+    (customCategory || '').trim() ||
+    (w2 ? 'Collocation / Phrasal verb' : 'Vocabulary');
 
   const inferredMeaning =
-    customMeaning.trim() || dictMatch?.meaning || `Definition and usage of "${cleanWord}"`;
+    (customMeaning || '').trim() ||
+    dictMatch?.meaning ||
+    `Definition and usage of "${combinedWord}"`;
 
   const inferredExample =
-    customExample.trim() ||
+    (customExample || '').trim() ||
     dictMatch?.example ||
-    `We often use "${cleanWord}" in daily English conversations.`;
+    `We often use "${combinedWord}" in daily English conversations.`;
+
+  const inferredPron =
+    (customPron || '').trim() || `/${combinedWord}/`;
 
   return {
     id: Date.now() + Math.random(),
-    word: cleanWord,
-    pronunciation: `/${key.replace(/\s+/g, ' ')}/`,
+    word: combinedWord,
+    word1: w1,
+    word2: w2,
+    pronunciation: inferredPron,
     meaning: inferredMeaning,
     pos: inferredPos,
+    category: inferredCategory,
     example: inferredExample,
     owned: false,
   };
@@ -884,10 +901,24 @@ export default function App() {
   };
 
   // Upload file CSV/Excel (Cấm trùng tên file & trùng tên chủ đề)
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImportError('');
+  const parseCsvLine7Cols = (line) => {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+};
 
     const fileNameLower = file.name.toLowerCase();
     const isValidFormat =
@@ -953,17 +984,24 @@ export default function App() {
         .map((line) => line.trim())
         .filter(Boolean);
 
-      const parsedWords = [];
-      lines.forEach((line, idx) => {
-        if (idx === 0 && line.toLowerCase().startsWith('word')) return;
-        const parts = line.split(',');
-        const englishPart = parts[0]?.replace(/[^\w\s'-]/g, '').trim();
-        if (englishPart && /[a-zA-Z]/.test(englishPart)) {
-          parsedWords.push(
-            enrichWordDetails(englishPart, parts[1] || '', parts[2] || '', parts[3] || '')
-          );
-        }
-      });
+      const lowerLine = line.toLowerCase();
+if (idx === 0 && (lowerLine.startsWith('word 1') || lowerLine.startsWith('word1') || lowerLine.startsWith('word,'))) {
+  return;
+}
+const cols = parseCsvLine7Cols(line);
+const colA = cols[0] || ''; // Word 1
+const colB = cols[1] || ''; // Word 2
+const colC = cols[2] || ''; // Pronunciation (IPA)
+const colD = cols[3] || ''; // Meaning (Vietnamese)
+const colE = cols[4] || ''; // Part of Speech
+const colF = cols[5] || ''; // Category
+const colG = cols[6] || ''; // Example Sentence
+
+if (/[a-zA-Z]/.test(colA)) {
+  parsedWords.push(
+    enrichWordDetails(colA, colB, colC, colD, colE, colF, colG)
+  );
+}
 
       if (parsedWords.length === 0) {
         setImportError(
@@ -2941,6 +2979,23 @@ export default function App() {
                       }}
                       className="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm cursor-pointer"
                     >
+             {answerFeedback === 'wrong' && (
+  <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-left text-xs space-y-1 max-w-md mx-auto">
+    <p className="font-extrabold text-red-700">
+      ❌ {isVI ? 'Chưa chính xác! Đáp án đúng là:' : 'Not quite! Correct answer:'}{' '}
+      <span className="underline text-emerald-700">{gameWords[gameQuestionIndex].word}</span>{' '}
+      <span className="text-slate-500 font-normal">
+        ({gameWords[gameQuestionIndex].pronunciation})
+      </span>
+    </p>
+    <p className="text-slate-700">
+      <strong>{isVI ? 'Nghĩa:' : 'Meaning:'}</strong> {gameWords[gameQuestionIndex].meaning}
+    </p>
+    <p className="text-slate-600 italic">
+      <strong>{isVI ? 'Ngữ cảnh:' : 'Example:'}</strong> "{gameWords[gameQuestionIndex].example}"
+    </p>
+  </div>
+)} 
                       Check Answer
                     </button>
                   </div>
@@ -2997,6 +3052,25 @@ export default function App() {
                         : 'border-emerald-300'
                     }`}
                   />
+
+                  {answerFeedback === 'wrong' && (
+                    <div className="max-w-md mx-auto p-4 rounded-2xl bg-red-50 border border-red-200 text-left text-xs space-y-1.5">
+                      <p className="font-extrabold text-red-700">
+                        ❌ {isVI ? 'Chưa đúng! Đáp án đúng là:' : 'Incorrect! Correct answer:'}{' '}
+                        <span className="text-emerald-700 underline text-sm">
+                          {gameWords[gameQuestionIndex].word}
+                        </span>
+                      </p>
+                      <p className="text-slate-700">
+                        <strong>{isVI ? 'Nghĩa:' : 'Meaning:'}</strong>{' '}
+                        {gameWords[gameQuestionIndex].meaning}
+                      </p>
+                      <p className="text-slate-600 italic">
+                        <strong>{isVI ? 'Ví dụ:' : 'Example:'}</strong> "
+                        {gameWords[gameQuestionIndex].example}"
+                      </p>
+                    </div>
+                  )}
 
                   <div>
                     <button
@@ -3159,154 +3233,460 @@ export default function App() {
               </div>
             )}
 
-            {/* TAB 5: THEME SHOP */}
-            {activeTab === 'shop' && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap justify-between items-center gap-2">
-                  <div>
-                    <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900">
-                      {isVI ? 'Cửa hàng & Tùy chỉnh giao diện' : 'Theme Shop & Customization'}
-                    </h2>
+            {/* TAB 5: THEME SHOP & CUSTOMIZATION */}
+{activeTab === 'shop' && (
+  <div className="space-y-6">
+    {/* Header + Điểm + Nút + Earn */}
+    <div className="flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+          {isVI ? 'Cửa hàng & Tùy chỉnh giao diện' : 'Theme Shop & Customization'}
+        </h2>
+        <p className="text-xs text-slate-500 mt-0.5">
+          {isVI
+            ? 'Dùng điểm học tập để mở khóa giao diện hoặc tự thiết kế không gian của riêng bạn'
+            : 'Spend your study points on preset themes or design your own workspace look'}
+        </p>
+      </div>
+
+      <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+        <span className="w-4 h-4 rounded-full bg-amber-400 text-white text-[10px] font-extrabold flex items-center justify-center">
+          ¢
+        </span>
+        <span className="text-xs font-extrabold text-slate-800">
+          {points.toLocaleString()} pts
+        </span>
+        <button
+          type="button"
+          onClick={() => setActiveTab('games')}
+          className="px-2.5 py-0.5 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-bold cursor-pointer transition"
+        >
+          + Earn
+        </button>
+      </div>
+    </div>
+
+    {/* 1. PRESET THEMES */}
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-extrabold text-teal-800 tracking-wide">
+          1. Preset Themes
+        </span>
+        <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold">
+          4 Available
+        </span>
+      </div>
+
+      <div
+        className={`grid gap-3.5 ${
+          isMobileUI ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'
+        }`}
+      >
+        {[
+          {
+            id: 'classic-teal',
+            name: 'Classic Forest Teal',
+            desc: 'Default calm study palette',
+            color: '#2F6F6D',
+            bg: '#F4F8F8',
+            previewBg: '#F1F5F9',
+            previewCard: '#FFFFFF',
+            previewBar: '#CBD5E1',
+            cost: 0,
+          },
+          {
+            id: 'midnight-focus',
+            name: 'Midnight Focus',
+            desc: 'Low-glare dark mode for night',
+            color: '#1E293B',
+            bg: '#0F172A',
+            previewBg: '#0F172A',
+            previewCard: '#1E293B',
+            previewBar: '#334155',
+            cost: 300,
+          },
+          {
+            id: 'sakura-blossom',
+            name: 'Sakura Blossom',
+            desc: 'Warm soft-pink aesthetic',
+            color: '#BE185D',
+            bg: '#FDF2F8',
+            previewBg: '#FCE7F3',
+            previewCard: '#FFFFFF',
+            previewBar: '#FBCFE8',
+            cost: 450,
+          },
+          {
+            id: 'royal-indigo',
+            name: 'Royal Indigo',
+            desc: 'Clean modern workspace look',
+            color: '#3730A3',
+            bg: '#EEF2FF',
+            previewBg: '#E0E7FF',
+            previewCard: '#FFFFFF',
+            previewBar: '#C7D2FE',
+            cost: 500,
+          },
+        ].map((theme) => {
+          const isEquipped =
+            themeColor.toLowerCase() === theme.color.toLowerCase() &&
+            canvasBg.toLowerCase() === theme.bg.toLowerCase();
+
+          return (
+            <div
+              key={theme.id}
+              className={`bg-white p-3.5 ${cardRadiusClass} border-2 transition flex flex-col justify-between ${
+                isEquipped
+                  ? 'border-teal-600 shadow-sm'
+                  : 'border-slate-200/80 hover:border-slate-300'
+              }`}
+            >
+              <div>
+                {/* Khung preview thu nhỏ giống ảnh */}
+                <div
+                  style={{ backgroundColor: theme.previewBg }}
+                  className="h-24 rounded-xl mb-3 p-2 flex gap-2 relative overflow-hidden border border-slate-100"
+                >
+                  <div
+                    style={{ backgroundColor: theme.color }}
+                    className="w-7 h-full rounded-md shrink-0"
+                  />
+                  <div className="flex-1 flex flex-col justify-center gap-2">
+                    <div
+                      style={{ backgroundColor: theme.previewCard }}
+                      className="h-7 rounded-md px-2 flex items-center shadow-2xs"
+                    >
+                      <div
+                        style={{ backgroundColor: theme.previewBar }}
+                        className="h-1.5 w-12 rounded-full"
+                      />
+                    </div>
+                    <div
+                      style={{ backgroundColor: theme.previewCard }}
+                      className="h-7 rounded-md px-2 flex items-center shadow-2xs"
+                    >
+                      <div
+                        style={{ backgroundColor: theme.previewBar }}
+                        className="h-1.5 w-16 rounded-full"
+                      />
+                    </div>
                   </div>
-                  <div className="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs">
-                    🪙 {points.toLocaleString()} pts
+
+                  {isEquipped && (
+                    <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-bold shadow-2xs">
+                      Equipped
+                    </span>
+                  )}
+                </div>
+
+                <h4 className="font-extrabold text-sm text-slate-900">{theme.name}</h4>
+                <p className="text-[11px] text-slate-400 mt-0.5">{theme.desc}</p>
+
+                <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-bold">
+                  {theme.cost === 0 ? (
+                    <span className="text-slate-400">Free Default</span>
+                  ) : (
+                    <>
+                      <span className="w-3.5 h-3.5 rounded-full bg-amber-400 text-white text-[9px] font-extrabold inline-flex items-center justify-center">
+                        ¢
+                      </span>
+                      <span className="text-amber-600">{theme.cost} pts</span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isEquipped && theme.cost > 0) {
+                    if (points < theme.cost) {
+                      alert(
+                        isVI
+                          ? `Bạn cần ${theme.cost} pts để mở khóa "${theme.name}"!`
+                          : `You need ${theme.cost} pts to unlock "${theme.name}"!`
+                      );
+                      return;
+                    }
+                    setPoints((p) => p - theme.cost);
+                  }
+                  setThemeColor(theme.color);
+                  setCanvasBg(theme.bg);
+                  setStudioAccent(theme.color);
+                  setStudioCanvasBg(theme.bg);
+                }}
+                style={
+                  isEquipped
+                    ? {}
+                    : { backgroundColor: theme.color, color: '#ffffff' }
+                }
+                className={`mt-4 w-full py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  isEquipped
+                    ? 'bg-slate-100 text-slate-500 cursor-default'
+                    : 'hover:opacity-90 shadow-2xs'
+                }`}
+              >
+                {isEquipped ? '✓ In Use' : 'Unlock Theme'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    {/* 2. CUSTOM THEME STUDIO */}
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-extrabold text-amber-800 tracking-wide">
+          2. Custom Theme Studio
+        </span>
+        <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">
+          Create Your Own
+        </span>
+      </div>
+
+      <div
+        className={`bg-white ${cardRadiusClass} p-5 sm:p-6 border border-slate-200/80 shadow-xs grid gap-6 ${
+          isMobileUI ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-12'
+        }`}
+      >
+        {/* Cột trái: Bảng điều khiển */}
+        <div className={`${isMobileUI ? '' : 'lg:col-span-6'} space-y-5`}>
+          {/* Sidebar & Primary Accent */}
+          <div>
+            <p className="text-xs font-bold text-slate-700 mb-2.5">
+              Sidebar &amp; Primary Accent
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {[
+                '#2F6F6D',
+                '#2563EB',
+                '#7C3AED',
+                '#DB2777',
+                '#EA580C',
+                '#059669',
+              ].map((hex) => (
+                <button
+                  type="button"
+                  key={hex}
+                  onClick={() => setStudioAccent(hex)}
+                  style={{ backgroundColor: hex }}
+                  className={`w-7 h-7 rounded-full cursor-pointer transition ${
+                    studioAccent.toLowerCase() === hex.toLowerCase()
+                      ? 'ring-2 ring-offset-2 ring-slate-800 scale-110'
+                      : 'hover:scale-105'
+                  }`}
+                />
+              ))}
+
+              <label
+                title={isVI ? 'Chọn màu tùy chỉnh' : 'Pick custom color'}
+                className="w-7 h-7 rounded-full border border-dashed border-slate-400 flex items-center justify-center text-slate-500 cursor-pointer hover:bg-slate-50"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <input
+                  type="color"
+                  value={studioAccent}
+                  onChange={(e) => setStudioAccent(e.target.value)}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+          </div>
+
+          {/* Canvas Background */}
+          <div>
+            <p className="text-xs font-bold text-slate-700 mb-2.5">Canvas Background</p>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: 'slate', label: '☀️ Soft Slate', bg: '#F4F8F8', dark: false },
+                { id: 'paper', label: '📜 Warm Paper', bg: '#FEF9EE', dark: false },
+                { id: 'night', label: '🌙 Deep Night', bg: '#0F172A', dark: true },
+              ].map((item) => {
+                const active = studioCanvasBg.toLowerCase() === item.bg.toLowerCase();
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    onClick={() => setStudioCanvasBg(item.bg)}
+                    className={`py-2 px-2 rounded-xl border text-[11px] font-bold cursor-pointer transition truncate ${
+                      active ? 'ring-2 ring-teal-600 border-teal-600' : 'border-slate-200'
+                    } ${
+                      item.dark
+                        ? 'bg-slate-900 text-white'
+                        : item.id === 'paper'
+                        ? 'bg-amber-50/70 text-slate-800'
+                        : 'bg-white text-slate-800'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Card Style & Roundness */}
+          <div>
+            <p className="text-xs font-bold text-slate-700 mb-2.5">
+              Card Style &amp; Roundness
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: 'Sharp (8px)', cls: 'rounded-lg' },
+                { label: 'Rounded (16px)', cls: 'rounded-2xl' },
+                { label: 'Pill (24px)', cls: 'rounded-3xl' },
+              ].map((r) => {
+                const active = studioRadius === r.cls;
+                return (
+                  <button
+                    type="button"
+                    key={r.label}
+                    onClick={() => setStudioRadius(r.cls)}
+                    className={`py-2 px-2 rounded-xl border text-[11px] font-bold cursor-pointer transition truncate ${
+                      active
+                        ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Nút Save & Apply + Reset */}
+          <div className="flex items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                if (points < 600) {
+                  alert(
+                    isVI
+                      ? 'Bạn cần ít nhất 600 pts để lưu và áp dụng giao diện tùy chỉnh!'
+                      : 'You need 600 pts to save and apply a custom theme!'
+                  );
+                  return;
+                }
+                setPoints((p) => p - 600);
+                setThemeColor(studioAccent);
+                setCanvasBg(studioCanvasBg);
+                setCardRadiusClass(studioRadius);
+                alert(
+                  isVI
+                    ? 'Đã lưu và áp dụng giao diện mới cho toàn bộ web! (-600 pts)'
+                    : 'Custom theme saved and applied! (-600 pts)'
+                );
+              }}
+              style={{ backgroundColor: studioAccent }}
+              className="flex-1 py-2.5 px-4 rounded-xl text-white font-bold text-xs cursor-pointer hover:opacity-90 transition shadow-2xs"
+            >
+              Save &amp; Apply (600 pts)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setStudioAccent('#2F6F6D');
+                setStudioCanvasBg('#F4F8F8');
+                setStudioRadius('rounded-2xl');
+                setThemeColor('#2F6F6D');
+                setCanvasBg('#F4F8F8');
+                setCardRadiusClass('rounded-2xl');
+              }}
+              className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer transition"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {/* Cột phải: LIVE PREVIEW Real-time */}
+        <div className={`${isMobileUI ? '' : 'lg:col-span-6'} flex flex-col`}>
+          <div className="flex items-center justify-between text-[11px] mb-2">
+            <span className="font-bold text-slate-400 uppercase tracking-wider">
+              LIVE PREVIEW
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-bold">
+              ● Real-time
+            </span>
+          </div>
+
+          <div
+            style={{ backgroundColor: studioCanvasBg }}
+            className="flex-1 rounded-2xl border border-slate-200 overflow-hidden flex min-h-[225px] transition-colors duration-300"
+          >
+            {/* Mini Sidebar */}
+            <div
+              style={{ backgroundColor: studioAccent }}
+              className="w-24 sm:w-28 p-3 text-white flex flex-col gap-2 shrink-0 transition-colors duration-300"
+            >
+              <span className="text-[10px] font-extrabold tracking-tight mb-1">
+                4STHECASE
+              </span>
+              <span className="text-[10px] bg-white/20 px-2.5 py-1.5 rounded-lg font-bold">
+                Dashboard
+              </span>
+              <span className="text-[10px] text-white/75 px-2.5 py-1">Vocabulary</span>
+              <span className="text-[10px] text-white/75 px-2.5 py-1">Games</span>
+            </div>
+
+            {/* Mini Dashboard Content */}
+            <div className="flex-1 p-3.5 space-y-2.5 min-w-0">
+              <p
+                className={`text-[10px] font-extrabold tracking-wide ${
+                  studioCanvasBg.toLowerCase() === '#0f172a' ||
+                  studioCanvasBg.toLowerCase() === '#1e293b'
+                    ? 'text-slate-100'
+                    : 'text-slate-800'
+                }`}
+              >
+                WELCOME BACK
+              </p>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div
+                  className={`bg-white p-2.5 ${studioRadius} border border-slate-100 shadow-2xs transition-all duration-300`}
+                >
+                  <p className="text-[10px] font-bold text-slate-700">Daily Tasks</p>
+                  <div className="h-1.5 w-full bg-slate-100 rounded-full mt-2 overflow-hidden">
+                    <div
+                      style={{ backgroundColor: studioAccent }}
+                      className="h-full w-3/4 rounded-full transition-colors duration-300"
+                    />
                   </div>
                 </div>
 
                 <div
-                  className={`grid gap-3.5 ${
-                    isMobileUI ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-4 gap-4'
-                  }`}
+                  className={`bg-white p-2.5 ${studioRadius} border border-slate-100 shadow-2xs transition-all duration-300`}
                 >
-                  {[
-                    { name: 'Classic Forest Teal', color: '#2F6F6D', bg: '#F4F8F8', cost: 0 },
-                    { name: 'Midnight Focus', color: '#1E293B', bg: '#E2E8F0', cost: 300 },
-                    { name: 'Sakura Blossom', color: '#BE185D', bg: '#FDF2F8', cost: 450 },
-                    { name: 'Royal Indigo', color: '#3730A3', bg: '#EEF2FF', cost: 500 },
-                  ].map((theme) => {
-                    const isEquipped = themeColor === theme.color;
-                    return (
-                      <div
-                        key={theme.name}
-                        className={`bg-white p-3.5 ${cardRadiusClass} border-2 transition flex flex-col justify-between ${
-                          isEquipped ? 'border-teal-600 shadow-sm' : 'border-slate-200'
-                        }`}
-                      >
-                        <div>
-                          <div
-                            style={{ backgroundColor: theme.color }}
-                            className="h-14 rounded-xl mb-2.5"
-                          />
-                          <h4 className="font-bold text-xs sm:text-sm text-slate-900">
-                            {theme.name}
-                          </h4>
-                        </div>
-                        <button
-                          onClick={() => {
-                            setThemeColor(theme.color);
-                            setCanvasBg(theme.bg);
-                          }}
-                          style={
-                            isEquipped ? {} : { backgroundColor: theme.color, color: '#ffffff' }
-                          }
-                          className={`mt-3 w-full py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                            isEquipped ? 'bg-slate-100 text-slate-700' : 'hover:opacity-90'
-                          }`}
-                        >
-                          {isEquipped ? '✓ In Use' : 'Apply Theme'}
-                        </button>
-                      </div>
-                    );
-                  })}
+                  <p className="text-[10px] font-bold text-slate-700">Current Streak 🔥</p>
+                  <p
+                    style={{ color: studioAccent }}
+                    className="text-xs font-extrabold mt-1 transition-colors duration-300"
+                  >
+                    {currentStreakCount} Days
+                  </p>
                 </div>
               </div>
-            )}
-          </main>
-        </div>
 
-        {/* ==========================================
-            MODALS
-        ========================================== */}
-        {/* Modal Xác nhận Xóa Chủ Đề (Chuột phải / Nhấn giữ) */}
-        {courseToDelete && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 text-center">
-              <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
-                <Trash2 className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-extrabold text-slate-900">
-                {isVI ? 'Xóa chủ đề này?' : 'Delete this topic?'}
-              </h3>
-              <p className="text-xs text-slate-500">
-                {isVI
-                  ? `Bạn có chắc chắn muốn xóa chủ đề "${courseToDelete.title}" (${courseToDelete.words.length} từ) không? Hành động này không thể hoàn tác.`
-                  : `Are you sure you want to delete "${courseToDelete.title}" (${courseToDelete.words.length} words)? This cannot be undone.`}
-              </p>
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <button
-                  onClick={() => setCourseToDelete(null)}
-                  className="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer hover:bg-slate-50"
-                >
-                  {isVI ? 'Hủy' : 'Cancel'}
-                </button>
-                <button
-                  onClick={handleDeleteCourse}
-                  className="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
-                >
-                  {isVI ? 'Xóa chủ đề' : 'Delete Topic'}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Modal Help Center */}
-        {showHelpCenterModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-4">
-              <button
-                onClick={() => setShowHelpCenterModal(false)}
-                className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
+              <div
+                className={`bg-white p-2.5 ${studioRadius} border border-slate-100 shadow-2xs transition-all duration-300`}
               >
-                <X className="w-5 h-5" />
-              </button>
-
-              <h3 className="text-lg font-extrabold text-slate-900">
-                🛠️ {isVI ? 'Trung tâm hỗ trợ kỹ thuật' : 'Help Center • Technical Support'}
-              </h3>
-
-              <div className="space-y-3">
-                <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-100 flex items-center justify-between">
-                  <div>
-                    <p className="font-extrabold text-sm text-slate-900">Nguyễn Đức Phúc</p>
-                    <p className="text-xs text-teal-700 font-bold mt-0.5">0866546387</p>
-                  </div>
-                  <a
-                    href="tel:0866546387"
-                    style={{ backgroundColor: themeColor }}
-                    className="p-2.5 rounded-xl text-white hover:opacity-90"
-                  >
-                    <Phone className="w-4 h-4" />
-                  </a>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
-                  <div>
-                    <p className="font-extrabold text-sm text-slate-900">Nguyễn Thị Minh Thư</p>
-                    <p className="text-xs text-sky-700 font-bold mt-0.5">0978476553</p>
-                  </div>
-                  <a
-                    href="tel:0978476553"
-                    className="p-2.5 rounded-xl bg-sky-600 text-white hover:opacity-90"
-                  >
-                    <Phone className="w-4 h-4" />
-                  </a>
-                </div>
+                <p className="text-[10px] font-bold text-slate-700 mb-1">Recently Studied</p>
+                <span className="inline-block px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[9px] font-semibold">
+                  Phrasal Verbs
+                </span>
               </div>
             </div>
           </div>
-        )}
-
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+</main>
         {/* Modal chọn bộ chủ đề trước khi bắt đầu chơi Game */}
         {pendingGameMode && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
