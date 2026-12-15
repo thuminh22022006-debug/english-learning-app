@@ -341,6 +341,149 @@ const AUTO_DICTIONARY = {
   },
 };
 
+// Giải nén deflate-raw an toàn không bị deadlock buffer trên Chrome/Edge/Safari
+async function inflateRawBytes(compData) {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('Trình duyệt không hỗ trợ DecompressionStream.');
+  }
+  const stream = new Blob([compData])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'));
+  const decompressedBuf = await new Response(stream).arrayBuffer();
+  return new TextDecoder('utf-8').decode(decompressedBuf);
+}
+
+// Bộ giải nén & đọc file Excel (.xlsx) thuần JavaScript (Không cần thư viện ngoài)
+async function parseXlsxRows7Cols(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+
+  // Tìm End of Central Directory (EOCD)
+  let eocdOffset = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) {
+    throw new Error('Không tìm thấy cấu trúc ZIP/XLSX hợp lệ (EOCD missing).');
+  }
+
+  const cdOffset = view.getUint32(eocdOffset + 16, true);
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  const decoder = new TextDecoder('utf-8');
+  const entries = {};
+
+  let ptr = cdOffset;
+  for (let idx = 0; idx < totalEntries; idx++) {
+    if (ptr + 46 > bytes.length || view.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commentLen = view.getUint16(ptr + 32, true);
+    const localHeaderOffset = view.getUint32(ptr + 42, true);
+
+    const fileName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    ptr += 46 + nameLen + extraLen + commentLen;
+
+    const normalizedName = fileName.replace(/\\/g, '/').toLowerCase();
+    if (
+      normalizedName === 'xl/sharedstrings.xml' ||
+      /^xl\/worksheets\/sheet\d+\.xml$/.test(normalizedName)
+    ) {
+      const lhNameLen = view.getUint16(localHeaderOffset + 26, true);
+      const lhExtraLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+      const compData = bytes.subarray(dataStart, dataStart + compSize);
+
+      if (method === 0) {
+        entries[normalizedName] = decoder.decode(compData);
+      } else if (method === 8) {
+        entries[normalizedName] = await inflateRawBytes(compData);
+      }
+    }
+  }
+
+  const sheetKey = Object.keys(entries)
+    .filter((k) => /^xl\/worksheets\/sheet\d+\.xml$/.test(k))
+    .sort()[0];
+  if (!sheetKey) {
+    throw new Error('Không tìm thấy sheet dữ liệu bên trong file .xlsx.');
+  }
+
+  const xmlParser = new DOMParser();
+
+  // Đọc bảng chuỗi dùng chung (sharedStrings.xml) — loại bỏ thẻ phiên âm phụ <rPh> nếu có
+  const sharedStrings = [];
+  if (entries['xl/sharedstrings.xml']) {
+    const ssDoc = xmlParser.parseFromString(entries['xl/sharedstrings.xml'], 'text/xml');
+    const siNodes = ssDoc.getElementsByTagNameNS('*', 'si');
+    for (let i = 0; i < siNodes.length; i++) {
+      const si = siNodes[i];
+      const rPhNodes = si.getElementsByTagNameNS('*', 'rPh');
+      while (rPhNodes.length > 0) {
+        rPhNodes[0].parentNode?.removeChild(rPhNodes[0]);
+      }
+      const tNodes = si.getElementsByTagNameNS('*', 't');
+      let combined = '';
+      for (let j = 0; j < tNodes.length; j++) {
+        combined += tNodes[j].textContent || '';
+      }
+      sharedStrings.push(combined);
+    }
+  }
+
+  // Đọc từng dòng và từng ô (A -> G) trong sheet1.xml
+  const sheetDoc = xmlParser.parseFromString(entries[sheetKey], 'text/xml');
+  const rowNodes = sheetDoc.getElementsByTagNameNS('*', 'row');
+  const parsedRows = [];
+
+  const colLettersToIndex = (letters) => {
+    let col = 0;
+    for (let i = 0; i < letters.length; i++) {
+      col = col * 26 + (letters.charCodeAt(i) - 64);
+    }
+    return col - 1;
+  };
+
+  for (let r = 0; r < rowNodes.length; r++) {
+    const rowArr = ['', '', '', '', '', '', ''];
+    const cNodes = rowNodes[r].getElementsByTagNameNS('*', 'c');
+    for (let c = 0; c < cNodes.length; c++) {
+      const cell = cNodes[c];
+      const ref = cell.getAttribute('r') || '';
+      const colMatch = ref.match(/^[A-Z]+/i);
+      const colIdx = colMatch ? colLettersToIndex(colMatch[0].toUpperCase()) : c;
+      if (colIdx < 0 || colIdx > 6) continue;
+
+      const cellType = cell.getAttribute('t');
+      let val = '';
+      if (cellType === 'inlineStr') {
+        const tNodes = cell.getElementsByTagNameNS('*', 't');
+        for (let k = 0; k < tNodes.length; k++) {
+          val += tNodes[k].textContent || '';
+        }
+      } else {
+        const vNode = cell.getElementsByTagNameNS('*', 'v')[0];
+        const rawVal = vNode ? vNode.textContent || '' : '';
+        if (cellType === 's') {
+          val = sharedStrings[Number(rawVal)] ?? '';
+        } else {
+          val = rawVal;
+        }
+      }
+      rowArr[colIdx] = val.trim();
+    }
+    if (rowArr.some(Boolean)) {
+      parsedRows.push(rowArr);
+    }
+  }
+
+  return parsedRows;
+}
+
 function enrichWordDetails(
   rawWord1,
   rawWord2 = '',
@@ -924,7 +1067,8 @@ export default function App() {
 
   // Upload file CSV/Excel (Cấm trùng tên file & trùng tên chủ đề)
   const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
 
     const fileNameLower = file.name.toLowerCase();
@@ -939,7 +1083,7 @@ export default function App() {
           ? 'Định dạng không hợp lệ! Chỉ chấp nhận file CSV (.csv) hoặc Excel (.xlsx, .xls).'
           : 'Invalid format! Only CSV (.csv) or Excel (.xlsx, .xls) files are allowed.'
       );
-      e.target.value = '';
+      inputEl.value = '';
       return;
     }
 
@@ -958,94 +1102,108 @@ export default function App() {
           ? `File "${file.name}" hoặc chủ đề "${courseTitle}" đã tồn tại! Không cho phép tải file trùng tên.`
           : `File "${file.name}" or topic "${courseTitle}" already exists! Duplicate names are not allowed.`
       );
-      e.target.value = '';
+      inputEl.value = '';
       return;
     }
 
     const reader = new FileReader();
-    reader.onload = (event) => {
-      const buffer = event.target?.result;
-      let text = '';
+    reader.onload = async (event) => {
+      try {
+        const buffer = event.target?.result;
+        if (!buffer) return;
 
-      if (fileNameLower.endsWith('.csv')) {
-        text = new TextDecoder('utf-8').decode(buffer);
-      } else {
-        const rawLatin = new TextDecoder('latin1').decode(buffer);
-        const matches = rawLatin.match(/[A-Za-z][A-Za-z\s'-]{1,40}/g) || [];
-        text = matches
-          .filter(
-            (s) =>
-              !s.includes('xml') &&
-              !s.includes('xl/') &&
-              !s.includes('Content_Types') &&
-              !s.includes('worksheet') &&
-              !s.includes('sharedStrings') &&
-              !s.includes('theme') &&
-              !s.includes('styles')
-          )
-          .join('\n');
-      }
+        let rows7Cols = [];
 
-      const lines = text
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean);
-
-      const parsedWords = [];
-
-      lines.forEach((line, idx) => {
-        const lowerLine = line.toLowerCase();
-        if (
-          idx === 0 &&
-          (lowerLine.startsWith('word 1') ||
-            lowerLine.startsWith('word1') ||
-            lowerLine.startsWith('word,'))
-        ) {
+        if (fileNameLower.endsWith('.csv')) {
+          const u8 = new Uint8Array(buffer);
+          let text = '';
+          if (u8.length >= 2 && u8[0] === 0xff && u8[1] === 0xfe) {
+            text = new TextDecoder('utf-16le').decode(buffer);
+          } else {
+            text = new TextDecoder('utf-8').decode(buffer);
+          }
+          text = text.replace(/^\uFEFF/, '');
+          const lines = text
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter(Boolean);
+          rows7Cols = lines.map((line) => parseCsvLine7Cols(line));
+        } else if (fileNameLower.endsWith('.xlsx')) {
+          rows7Cols = await parseXlsxRows7Cols(buffer);
+        } else {
+          setImportError(
+            isVI
+              ? 'Định dạng .xls cũ chưa hỗ trợ đọc trực tiếp. Vui lòng lưu file dưới dạng .xlsx hoặc .csv rồi tải lên lại!'
+              : 'Legacy .xls format is not supported. Please save your file as .xlsx or .csv and upload again!'
+          );
+          inputEl.value = '';
           return;
         }
-        const cols = parseCsvLine7Cols(line);
-        const colA = cols[0] || '';
-        const colB = cols[1] || '';
-        const colC = cols[2] || '';
-        const colD = cols[3] || '';
-        const colE = cols[4] || '';
-        const colF = cols[5] || '';
-        const colG = cols[6] || '';
 
-        if (/[a-zA-Z]/.test(colA)) {
-          parsedWords.push(
-            enrichWordDetails(colA, colB, colC, colD, colE, colF, colG)
+        const parsedWords = [];
+
+        rows7Cols.forEach((cols, idx) => {
+          const colA = (cols[0] || '').trim();
+          const colB = (cols[1] || '').trim();
+          const colC = (cols[2] || '').trim();
+          const colD = (cols[3] || '').trim();
+          const colE = (cols[4] || '').trim();
+          const colF = (cols[5] || '').trim();
+          const colG = (cols[6] || '').trim();
+
+          const lowerA = colA.toLowerCase();
+          if (
+            idx === 0 &&
+            (lowerA === 'word 1' || lowerA === 'word1' || lowerA === 'word')
+          ) {
+            return;
+          }
+
+          if (/[a-zA-Z]/.test(colA)) {
+            parsedWords.push(
+              enrichWordDetails(colA, colB, colC, colD, colE, colF, colG)
+            );
+          }
+        });
+
+        if (parsedWords.length === 0) {
+          setImportError(
+            isVI
+              ? 'Không tìm thấy từ vựng tiếng Anh hợp lệ. Hãy kiểm tra lại cột Word 1 (cột A) trong file của bạn!'
+              : 'No valid English words found. Please check the Word 1 column (Column A) in your file!'
           );
+          inputEl.value = '';
+          return;
         }
-      });
 
-      if (parsedWords.length === 0) {
+        const updatedCourses = [
+          ...courses,
+          {
+            id: Date.now(),
+            title: courseTitle,
+            fileName: fileNameLower,
+            words: parsedWords,
+          },
+        ];
+        saveCoursesToStorage(updatedCourses);
+        setImportCourseName('');
+        setImportError('');
+        setAddModalStep(null);
+        inputEl.value = '';
+        alert(
+          isVI
+            ? `Đã thêm thành công ${parsedWords.length} từ vào chủ đề "${courseTitle}"!`
+            : `Added ${parsedWords.length} words to "${courseTitle}"!`
+        );
+      } catch (err) {
+        console.error('Import file error:', err);
+        inputEl.value = '';
         setImportError(
           isVI
-            ? 'Không tìm thấy từ vựng tiếng Anh hợp lệ. Hãy tải File mẫu gốc về và điền từ vào cột Word 1!'
-            : 'No valid English words found. Please download the original template and fill in the Word 1 column!'
+            ? `Lỗi đọc file (${err?.message || 'Unknown'}): Hãy lưu file dưới dạng .xlsx hoặc .csv chuẩn UTF-8 rồi tải lại!`
+            : `Error reading file (${err?.message || 'Unknown'}): Please save as .xlsx or UTF-8 .csv and try again!`
         );
-        return;
       }
-
-      const updatedCourses = [
-        ...courses,
-        {
-          id: Date.now(),
-          title: courseTitle,
-          fileName: fileNameLower,
-          words: parsedWords,
-        },
-      ];
-      saveCoursesToStorage(updatedCourses);
-      setImportCourseName('');
-      setImportError('');
-      setAddModalStep(null);
-      alert(
-        isVI
-          ? `Đã thêm thành công ${parsedWords.length} từ vào chủ đề "${courseTitle}"!`
-          : `Added ${parsedWords.length} words to "${courseTitle}"!`
-      );
     };
     reader.readAsArrayBuffer(file);
   };
