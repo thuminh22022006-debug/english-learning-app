@@ -489,7 +489,7 @@ async function parseXlsxRows7Cols(arrayBuffer) {
 
 function enrichWordDetails(
   rawWord1,
-  rawWord2 = '',
+  raWWord2 = '',
   customPron = '',
   customMeaning = '',
   customPos = '',
@@ -497,7 +497,7 @@ function enrichWordDetails(
   customExample = ''
 ) {
   const w1 = (rawWord1 || '').trim();
-  const w2 = (rawWord2 || '').trim();
+  const w2 = (raWWord2 || '').trim();
   const combinedWord = [w1, w2].filter(Boolean).join(' ').trim();
   const key = combinedWord.toLowerCase();
   const dictMatch = AUTO_DICTIONARY[key];
@@ -3200,8 +3200,12 @@ export default function App() {
 
                                   <button
                                     type="button"
-                                    title={isVI ? 'Cài đặt' : 'Settings'}
-                                    onClick={() => setShowSettingsModal(true)}
+                                    aria-label="Settings"
+                                    aria-disabled="true"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
                                     className="p-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer"
                                   >
                                     <SettingsIcon className="w-3.5 h-3.5" />
