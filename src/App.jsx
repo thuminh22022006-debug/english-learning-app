@@ -36,9 +36,12 @@ import {
   Check,
   GraduationCap,
   Gauge,
+  CloudUpload,
+  CloudDownload,
+  Copy,
 } from 'lucide-react';
 
-// Dữ liệu từ vựng mẫu trong Community
+// Dữ liệu từ vựng mẫu trong Community / Communication (nghĩa tiếng Việt chuẩn xác)
 const COMMUNITY_TOPICS = [
   {
     id: 'comm-1',
@@ -50,7 +53,7 @@ const COMMUNITY_TOPICS = [
         id: 101,
         word: 'bring up',
         pronunciation: '/brɪŋ ʌp/',
-        meaning: 'mention a topic in conversation',
+        meaning: 'đề cập đến một chủ đề trong cuộc trò chuyện',
         pos: 'Phrasal verb',
         example: 'She brought up the travel plan during lunch.',
       },
@@ -58,7 +61,7 @@ const COMMUNITY_TOPICS = [
         id: 102,
         word: 'catch up',
         pronunciation: '/kætʃ ʌp/',
-        meaning: 'talk with someone to learn their latest news',
+        meaning: 'trò chuyện để cập nhật tin tức mới nhất của nhau',
         pos: 'Phrasal verb',
         example: "Let's grab coffee and catch up soon!",
       },
@@ -66,7 +69,7 @@ const COMMUNITY_TOPICS = [
         id: 103,
         word: 'hang out',
         pronunciation: '/hæŋ aʊt/',
-        meaning: 'spend time relaxing with friends',
+        meaning: 'dành thời gian thư giãn, đi chơi cùng bạn bè',
         pos: 'Phrasal verb',
         example: 'We usually hang out at the mall on weekends.',
       },
@@ -74,7 +77,7 @@ const COMMUNITY_TOPICS = [
         id: 104,
         word: 'figure out',
         pronunciation: '/ˈfɪɡjər aʊt/',
-        meaning: 'understand or solve something',
+        meaning: 'tìm ra cách giải quyết hoặc hiểu được điều gì đó',
         pos: 'Phrasal verb',
         example: 'I finally figured out how to solve this bug.',
       },
@@ -90,7 +93,7 @@ const COMMUNITY_TOPICS = [
         id: 201,
         word: 'carry out',
         pronunciation: '/ˈkæri aʊt/',
-        meaning: 'complete or perform a task',
+        meaning: 'tiến hành, thực hiện một nhiệm vụ hoặc kế hoạch',
         pos: 'Phrasal verb',
         example: 'The team will carry out the market survey next week.',
       },
@@ -98,7 +101,7 @@ const COMMUNITY_TOPICS = [
         id: 202,
         word: 'set up',
         pronunciation: '/set ʌp/',
-        meaning: 'arrange a meeting or establish something',
+        meaning: 'sắp xếp cuộc hẹn hoặc thiết lập, thành lập',
         pos: 'Phrasal verb',
         example: 'Can you set up an appointment with the client?',
       },
@@ -106,7 +109,7 @@ const COMMUNITY_TOPICS = [
         id: 203,
         word: 'deal with',
         pronunciation: '/diːl wɪð/',
-        meaning: 'handle or manage a problem',
+        meaning: 'xử lý, giải quyết một vấn đề hoặc tình huống',
         pos: 'Phrasal verb',
         example: 'She knows how to deal with difficult customers.',
       },
@@ -114,7 +117,7 @@ const COMMUNITY_TOPICS = [
         id: 204,
         word: 'take over',
         pronunciation: '/teɪk ˈəʊvər/',
-        meaning: 'assume control or responsibility',
+        meaning: 'tiếp quản quyền kiểm soát hoặc trách nhiệm',
         pos: 'Phrasal verb',
         example: 'He will take over the project starting Monday.',
       },
@@ -130,7 +133,7 @@ const COMMUNITY_TOPICS = [
         id: 301,
         word: 'check in',
         pronunciation: '/tʃek ɪn/',
-        meaning: 'register at an airport or hotel',
+        meaning: 'làm thủ tục đăng ký tại sân bay hoặc khách sạn',
         pos: 'Phrasal verb',
         example: 'Passengers should check in two hours before departure.',
       },
@@ -138,7 +141,7 @@ const COMMUNITY_TOPICS = [
         id: 302,
         word: 'take off',
         pronunciation: '/teɪk ɒf/',
-        meaning: 'leave the ground and begin to fly',
+        meaning: 'cất cánh, rời mặt đất và bắt đầu bay',
         pos: 'Phrasal verb',
         example: 'Our flight will take off at 7:30 AM.',
       },
@@ -146,7 +149,7 @@ const COMMUNITY_TOPICS = [
         id: 303,
         word: 'get away',
         pronunciation: '/ɡet əˈweɪ/',
-        meaning: 'go on a short vacation or break',
+        meaning: 'đi nghỉ ngắn ngày để thư giãn',
         pos: 'Phrasal verb',
         example: 'We need a short trip to get away from work.',
       },
@@ -154,7 +157,7 @@ const COMMUNITY_TOPICS = [
         id: 304,
         word: 'look around',
         pronunciation: '/lʊk əˈraʊnd/',
-        meaning: 'visit a place and look at the sights',
+        meaning: 'đi tham quan, ngắm cảnh xung quanh một địa điểm',
         pos: 'Phrasal verb',
         example: 'We spent the afternoon looking around the old town.',
       },
@@ -170,7 +173,7 @@ const COMMUNITY_TOPICS = [
         id: 401,
         word: 'clean up',
         pronunciation: '/kliːn ʌp/',
-        meaning: 'make a place tidy and clean',
+        meaning: 'dọn dẹp, làm cho nơi ở gọn gàng và sạch sẽ',
         pos: 'Phrasal verb',
         example: 'Please clean up the kitchen after dinner.',
       },
@@ -178,7 +181,7 @@ const COMMUNITY_TOPICS = [
         id: 402,
         word: 'put away',
         pronunciation: '/pʊt əˈweɪ/',
-        meaning: 'return something to its proper place',
+        meaning: 'cất đồ vật về đúng vị trí của nó',
         pos: 'Phrasal verb',
         example: 'Put away your books before going to bed.',
       },
@@ -186,7 +189,7 @@ const COMMUNITY_TOPICS = [
         id: 403,
         word: 'turn off',
         pronunciation: '/tɜːn ɒf/',
-        meaning: 'stop a machine or light from working',
+        meaning: 'tắt thiết bị điện hoặc đèn',
         pos: 'Phrasal verb',
         example: "Don't forget to turn off the lights.",
       },
@@ -194,7 +197,7 @@ const COMMUNITY_TOPICS = [
         id: 404,
         word: 'wake up',
         pronunciation: '/weɪk ʌp/',
-        meaning: 'stop sleeping',
+        meaning: 'thức dậy, ngừng ngủ',
         pos: 'Phrasal verb',
         example: 'I usually wake up at 6:30 every morning.',
       },
@@ -210,7 +213,7 @@ const COMMUNITY_TOPICS = [
         id: 501,
         word: 'eat out',
         pronunciation: '/iːt aʊt/',
-        meaning: 'have a meal at a restaurant',
+        meaning: 'đi ăn bên ngoài tại nhà hàng, quán ăn',
         pos: 'Phrasal verb',
         example: "Let's eat out tonight instead of cooking.",
       },
@@ -218,7 +221,7 @@ const COMMUNITY_TOPICS = [
         id: 502,
         word: 'cut down on',
         pronunciation: '/kʌt daʊn ɒn/',
-        meaning: 'reduce the amount of something consumed',
+        meaning: 'cắt giảm lượng tiêu thụ thứ gì đó',
         pos: 'Phrasal verb',
         example: 'I am trying to cut down on sugary drinks.',
       },
@@ -226,7 +229,7 @@ const COMMUNITY_TOPICS = [
         id: 503,
         word: 'warm up',
         pronunciation: '/wɔːm ʌp/',
-        meaning: 'reheat cooked food',
+        meaning: 'hâm nóng lại thức ăn đã nấu chín',
         pos: 'Phrasal verb',
         example: 'Can you warm up the soup in the microwave?',
       },
@@ -234,7 +237,7 @@ const COMMUNITY_TOPICS = [
         id: 504,
         word: 'run out of',
         pronunciation: '/rʌn aʊt əv/',
-        meaning: 'use up the entire supply of something',
+        meaning: 'dùng hết sạch nguồn dự trữ thứ gì đó',
         pos: 'Phrasal verb',
         example: 'We ran out of milk this morning.',
       },
@@ -250,7 +253,7 @@ const COMMUNITY_TOPICS = [
         id: 601,
         word: 'ship out',
         pronunciation: '/ʃɪp aʊt/',
-        meaning: 'dispatch goods from a warehouse',
+        meaning: 'xuất kho, gửi hàng hóa đi giao',
         pos: 'Phrasal verb',
         example: 'All online orders are shipped out within 24 hours.',
       },
@@ -258,7 +261,7 @@ const COMMUNITY_TOPICS = [
         id: 602,
         word: 'pick up',
         pronunciation: '/pɪk ʌp/',
-        meaning: 'collect goods or parcels',
+        meaning: 'lấy hàng hoặc nhận bưu kiện',
         pos: 'Phrasal verb',
         example: 'The courier will pick up the parcel at 2 PM.',
       },
@@ -266,7 +269,7 @@ const COMMUNITY_TOPICS = [
         id: 603,
         word: 'sort out',
         pronunciation: '/sɔːt aʊt/',
-        meaning: 'organize and classify shipments',
+        meaning: 'phân loại và sắp xếp các lô hàng',
         pos: 'Phrasal verb',
         example: 'Staff are sorting out packages by destination.',
       },
@@ -274,7 +277,7 @@ const COMMUNITY_TOPICS = [
         id: 604,
         word: 'drop off',
         pronunciation: '/drɒp ɒf/',
-        meaning: 'deliver goods to a destination',
+        meaning: 'giao hàng đến địa điểm nhận',
         pos: 'Phrasal verb',
         example: 'The driver dropped off the containers at the port.',
       },
@@ -285,67 +288,67 @@ const COMMUNITY_TOPICS = [
 const AUTO_DICTIONARY = {
   'bring up': {
     pos: 'Phrasal verb',
-    meaning: 'mention a topic in conversation',
+    meaning: 'đề cập đến một chủ đề trong cuộc trò chuyện',
     example: 'She brought up an interesting point during the meeting.',
   },
   'carry out': {
     pos: 'Phrasal verb',
-    meaning: 'complete or perform a task',
+    meaning: 'tiến hành, thực hiện một nhiệm vụ hoặc nghiên cứu',
     example: 'Researchers carried out a detailed study on language learning.',
   },
   'set up': {
     pos: 'Phrasal verb',
-    meaning: 'arrange or establish something',
+    meaning: 'sắp xếp cuộc hẹn hoặc thiết lập, thành lập',
     example: 'We need to set up an appointment for tomorrow.',
   },
   'deal with': {
     pos: 'Phrasal verb',
-    meaning: 'handle or manage a situation',
+    meaning: 'xử lý, giải quyết một tình huống hoặc vấn đề',
     example: 'Managers have to deal with unexpected challenges every day.',
   },
   'check in': {
     pos: 'Phrasal verb',
-    meaning: 'register at an airport or hotel',
+    meaning: 'làm thủ tục đăng ký tại sân bay hoặc khách sạn',
     example: 'Please check in at the front desk upon arrival.',
   },
   'take over': {
     pos: 'Phrasal verb',
-    meaning: 'assume control or responsibility',
+    meaning: 'tiếp quản quyền kiểm soát hoặc trách nhiệm',
     example: 'She will take over the marketing department next month.',
   },
   'look forward to': {
     pos: 'Phrasal verb',
-    meaning: 'feel excited about something that will happen',
+    meaning: 'mong đợi, hào hứng về điều gì đó sắp xảy ra',
     example: 'I look forward to hearing from you soon.',
   },
   'brush up on': {
     pos: 'Phrasal verb',
-    meaning: 'review and improve existing knowledge or skills',
+    meaning: 'ôn tập và cải thiện kiến thức hoặc kỹ năng sẵn có',
     example: 'I need to brush up on my English before the interview.',
   },
   'make up for': {
     pos: 'Phrasal verb',
-    meaning: 'compensate for something lost or missed',
+    meaning: 'bù đắp cho điều gì đó đã mất hoặc bỏ lỡ',
     example: 'Nothing can make up for the loss of a close friend.',
   },
   'take advantage of': {
     pos: 'Collocation',
-    meaning: 'make good use of an opportunity',
+    meaning: 'tận dụng tốt một cơ hội hoặc lợi thế',
     example: 'Students should take advantage of free online resources.',
   },
   'pay attention to': {
     pos: 'Collocation',
-    meaning: 'watch, listen to, or think about something carefully',
+    meaning: 'chú ý, lắng nghe hoặc suy nghĩ kỹ về điều gì đó',
     example: 'Please pay attention to the pronunciation of linked words.',
   },
   beneficial: {
     pos: 'Adjective',
-    meaning: 'having a good or helpful effect',
+    meaning: 'có lợi, mang lại tác động tốt hoặc hữu ích',
     example: 'Daily reading is highly beneficial for expanding vocabulary.',
   },
   accommodation: {
     pos: 'Noun',
-    meaning: 'a place to live or stay',
+    meaning: 'chỗ ở, nơi lưu trú',
     example: 'We booked affordable accommodation near the city center.',
   },
 };
@@ -489,7 +492,7 @@ async function parseXlsxRows7Cols(arrayBuffer) {
 
 function enrichWordDetails(
   rawWord1,
-  raWWord2 = '',
+  rawWord2 = '',
   customPron = '',
   customMeaning = '',
   customPos = '',
@@ -497,7 +500,7 @@ function enrichWordDetails(
   customExample = ''
 ) {
   const w1 = (rawWord1 || '').trim();
-  const w2 = (raWWord2 || '').trim();
+  const w2 = (rawWord2 || '').trim();
   const combinedWord = [w1, w2].filter(Boolean).join(' ').trim();
   const key = combinedWord.toLowerCase();
   const dictMatch = AUTO_DICTIONARY[key];
@@ -687,6 +690,11 @@ export default function App() {
   const [showHelpCenterModal, setShowHelpCenterModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
+  // Đồng bộ tài khoản giữa Máy tính & Điện thoại (Cloud Sync ID + Mã sao lưu/nhập tức thì)
+  const [syncCodeInput, setSyncCodeInput] = useState('');
+  const [syncStatusMsg, setSyncStatusMsg] = useState('');
+  const [isSyncingCloud, setIsSyncingCloud] = useState(false);
+
   // Chuông thông báo (Nhắc học hằng ngày + Lời mời lớp học)
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -780,6 +788,130 @@ export default function App() {
   const [loginHistoryDates, setLoginHistoryDates] = useState([]);
   const [weeklyMinutes, setWeeklyMinutes] = useState([0, 0, 0, 0, 0, 0, 0]);
   const [recentSessions, setRecentSessions] = useState([]);
+
+  // Hàm đóng gói toàn bộ dữ liệu tài khoản để đồng bộ PC <-> Mobile
+  const buildUserSyncPayload = (overrideCourses, overrideFolders) => {
+    const email = currentUserEmail;
+    return {
+      v: 1,
+      email,
+      fullName: currentUserFullName || email.split('@')[0],
+      level: userLevel || 'B1',
+      targetLevel: userTargetLevel || 'B2',
+      points,
+      themeColor,
+      canvasBg,
+      cardRadiusClass,
+      voiceOption,
+      speechRate,
+      courses: overrideCourses !== undefined ? overrideCourses : courses,
+      folders: overrideFolders !== undefined ? overrideFolders : folders,
+      loginHistoryDates,
+      weeklyMinutes,
+      dailyTasks,
+      updatedAt: Date.now(),
+    };
+  };
+
+  // Áp dụng dữ liệu đồng bộ từ thiết bị khác vào máy hiện tại
+  const applyUserSyncPayload = (data) => {
+    if (!data || !data.email) return false;
+    const targetEmail = data.email.trim().toLowerCase();
+    const targetName = data.fullName || targetEmail.split('@')[0];
+
+    setRegisteredUsers((prev) => {
+      const exists = prev.some((u) => u.email === targetEmail);
+      const next = exists
+        ? prev.map((u) => (u.email === targetEmail ? { ...u, fullName: targetName } : u))
+        : [...prev, { email: targetEmail, fullName: targetName }];
+      localStorage.setItem('4s_registered_users_v2', JSON.stringify(next));
+      return next;
+    });
+
+    setCurrentUserEmail(targetEmail);
+    setCurrentUserFullName(targetName);
+    localStorage.setItem('4s_current_user', targetEmail);
+    localStorage.setItem('4s_current_user_name', targetName);
+
+    if (data.level) {
+      setUserLevel(data.level);
+      localStorage.setItem(`4s_level_${targetEmail}`, data.level);
+    }
+    if (data.targetLevel) {
+      setUserTargetLevel(data.targetLevel);
+      localStorage.setItem(`4s_target_${targetEmail}`, data.targetLevel);
+    }
+    if (typeof data.points === 'number') setPoints(data.points);
+    if (data.themeColor) setThemeColor(data.themeColor);
+    if (data.canvasBg) setCanvasBg(data.canvasBg);
+    if (data.cardRadiusClass) setCardRadiusClass(data.cardRadiusClass);
+    if (data.voiceOption) setVoiceOption(data.voiceOption);
+    if (typeof data.speechRate === 'number') setSpeechRate(data.speechRate);
+
+    if (Array.isArray(data.courses)) {
+      setCourses(data.courses);
+      localStorage.setItem(`4s_courses_${targetEmail}`, JSON.stringify(data.courses));
+    }
+    if (Array.isArray(data.folders)) {
+      setFolders(data.folders);
+      localStorage.setItem(`4s_folders_${targetEmail}`, JSON.stringify(data.folders));
+    }
+    if (Array.isArray(data.loginHistoryDates)) {
+      setLoginHistoryDates(data.loginHistoryDates);
+      localStorage.setItem(`4s_login_dates_${targetEmail}`, JSON.stringify(data.loginHistoryDates));
+    }
+    if (Array.isArray(data.weeklyMinutes)) {
+      setWeeklyMinutes(data.weeklyMinutes);
+      localStorage.setItem(`4s_weekly_mins_${targetEmail}`, JSON.stringify(data.weeklyMinutes));
+    }
+    if (Array.isArray(data.dailyTasks)) {
+      setDailyTasks(data.dailyTasks);
+      localStorage.setItem(
+        `4s_daily_tasks_${targetEmail}_${getLocalDateStr()}`,
+        JSON.stringify(data.dailyTasks)
+      );
+    }
+
+    setShowOnboardingModal(false);
+    setIsLoggedIn(true);
+    return true;
+  };
+
+  // Tự động đẩy bản sao lưu lên Cloud Key theo email để đăng nhập trên điện thoại bằng cùng Email tự kéo về
+  const pushCloudAutoSync = async (emailToSync, payload) => {
+    if (!emailToSync) return;
+    try {
+      const safeKey =
+        '4sthecase_' +
+        btoa(unescape(encodeURIComponent(emailToSync)))
+          .replace(/[^a-zA-Z0-9]/g, '')
+          .slice(0, 32);
+      await fetch(`https://kvdb.io/A9x7kLmP2qR8vN4wZ6tB/${safeKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } catch (e) {
+      // Bỏ qua nếu offline
+    }
+  };
+
+  const pullCloudAutoSync = async (emailToFetch) => {
+    if (!emailToFetch) return null;
+    try {
+      const safeKey =
+        '4sthecase_' +
+        btoa(unescape(encodeURIComponent(emailToFetch)))
+          .replace(/[^a-zA-Z0-9]/g, '')
+          .slice(0, 32);
+      const res = await fetch(`https://kvdb.io/A9x7kLmP2qR8vN4wZ6tB/${safeKey}`);
+      if (!res.ok) return null;
+      const json = await res.json();
+      return json && json.email ? json : null;
+    } catch (e) {
+      return null;
+    }
+  };
 
   // Khởi tạo dữ liệu & Sinh thông báo nhắc học hằng ngày theo Họ Tên người dùng
   useEffect(() => {
@@ -892,6 +1024,7 @@ export default function App() {
     setCourses(updatedCourses);
     if (currentUserEmail) {
       localStorage.setItem(`4s_courses_${currentUserEmail}`, JSON.stringify(updatedCourses));
+      pushCloudAutoSync(currentUserEmail, buildUserSyncPayload(updatedCourses, undefined));
     }
   };
 
@@ -899,6 +1032,7 @@ export default function App() {
     setFolders(updatedFolders);
     if (currentUserEmail) {
       localStorage.setItem(`4s_folders_${currentUserEmail}`, JSON.stringify(updatedFolders));
+      pushCloudAutoSync(currentUserEmail, buildUserSyncPayload(undefined, updatedFolders));
     }
   };
 
@@ -984,7 +1118,6 @@ export default function App() {
   const todayDayNum = now.getDate();
   const monthLabel = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
   const daysInCurrentMonth = new Date(currentYear, currentMonthIndex + 1, 0).getDate();
-  const firstDayOffsetMonFirst = (new Date(currentYear, currentMonthIndex, 1).getDay() + 6) % 7;
 
   const chunkWordsIntoVocas = (wordList, chunkSize = 3) => {
     const chunks = [];
@@ -1129,7 +1262,7 @@ export default function App() {
     }
   };
 
-  // Đăng ký & Đăng nhập
+  // Đăng ký & Đăng nhập (Tự động kiểm tra và kéo dữ liệu đồng bộ Cloud theo Email nếu đăng nhập trên thiết bị mới)
   const handleRegisterSubmit = (e) => {
     e.preventDefault();
     const cleanEmail = emailInput.trim().toLowerCase();
@@ -1148,31 +1281,52 @@ export default function App() {
     setAuthModalMode('login');
   };
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     const cleanEmail = emailInput.trim().toLowerCase();
     if (!cleanEmail) return;
 
+    setIsSyncingCloud(true);
+    const cloudData = await pullCloudAutoSync(cleanEmail);
+    setIsSyncingCloud(false);
+
     const foundUser = registeredUsers.find((u) => u.email === cleanEmail);
 
-    if (!foundUser) {
-      setAuthError('Email này chưa được đăng ký tài khoản!');
+    if (!foundUser && !cloudData) {
+      setAuthError('Chưa đăng ký tài khoản (hoặc nhập Mã đồng bộ nếu mở trên thiết bị mới)');
       return;
     }
 
     localStorage.setItem('4s_device_type', deviceType);
-    setCurrentUserEmail(foundUser.email);
-    setCurrentUserFullName(foundUser.fullName);
-    localStorage.setItem('4s_current_user', foundUser.email);
-    localStorage.setItem('4s_current_user_name', foundUser.fullName);
 
-    const savedLvl = localStorage.getItem(`4s_level_${foundUser.email}`) || '';
-    if (!savedLvl) {
-      setOnboardingCurrentInput('B1');
-      setOnboardingTargetInput('B2');
-      setShowOnboardingModal(true);
+    if (cloudData) {
+      const localCourses = JSON.parse(localStorage.getItem(`4s_courses_${cleanEmail}`) || '[]');
+      if (
+        localCourses.length === 0 ||
+        (cloudData.courses && cloudData.courses.length >= localCourses.length)
+      ) {
+        applyUserSyncPayload(cloudData);
+      } else {
+        setCurrentUserEmail(foundUser.email);
+        setCurrentUserFullName(foundUser.fullName);
+        localStorage.setItem('4s_current_user', foundUser.email);
+        localStorage.setItem('4s_current_user_name', foundUser.fullName);
+        setIsLoggedIn(true);
+      }
+    } else {
+      setCurrentUserEmail(foundUser.email);
+      setCurrentUserFullName(foundUser.fullName);
+      localStorage.setItem('4s_current_user', foundUser.email);
+      localStorage.setItem('4s_current_user_name', foundUser.fullName);
+
+      const savedLvl = localStorage.getItem(`4s_level_${foundUser.email}`) || '';
+      if (!savedLvl) {
+        setOnboardingCurrentInput('B1');
+        setOnboardingTargetInput('B2');
+        setShowOnboardingModal(true);
+      }
+      setIsLoggedIn(true);
     }
-    setIsLoggedIn(true);
 
     setAuthModalMode(null);
     setAuthError('');
@@ -1281,6 +1435,9 @@ export default function App() {
     }
 
     saveCoursesToStorage(updatedCourses);
+    if (!selectedFolderId) {
+      setVocabFilterTab('all-courses');
+    }
     setNewWordForm({
       courseName: '',
       customListName: '',
@@ -1440,6 +1597,9 @@ export default function App() {
           },
         ];
         saveCoursesToStorage(updatedCourses);
+        if (!selectedFolderId) {
+          setVocabFilterTab('all-courses');
+        }
         setImportCourseName('');
         setImportError('');
         setAddModalStep(null);
@@ -1492,6 +1652,8 @@ export default function App() {
     ]);
     setCommunityError('');
     setCommunityConfirmTopic(null);
+    setSelectedFolderId(null);
+    setVocabFilterTab('all-courses');
     setVocabView('main');
   };
 
@@ -1839,7 +2001,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* MODAL ĐĂNG KÝ / ĐĂNG NHẬP */}
+        {/* MODAL ĐĂNG KÝ / ĐĂNG NHẬP + ĐỒNG BỘ THIẾT BỊ */}
         {authModalMode && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full relative shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -1939,11 +2101,56 @@ export default function App() {
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-xl bg-[#388E8B] hover:bg-[#2B706E] text-white font-bold text-sm transition cursor-pointer"
+                  disabled={isSyncingCloud}
+                  className="w-full py-3 rounded-xl bg-[#388E8B] hover:bg-[#2B706E] text-white font-bold text-sm transition cursor-pointer disabled:opacity-60"
                 >
-                  {authModalMode === 'register' ? 'Hoàn tất Đăng ký' : 'Đăng nhập ngay'}
+                  {isSyncingCloud
+                    ? 'Đang đồng bộ tài khoản...'
+                    : authModalMode === 'register'
+                    ? 'Hoàn tất Đăng ký'
+                    : 'Đăng nhập ngay'}
                 </button>
               </form>
+
+              {/* Khu vực nhập Mã đồng bộ nhanh nếu mở trên thiết bị mới không có mạng Cloud */}
+              {authModalMode === 'login' && (
+                <div className="mt-4 pt-4 border-t border-slate-100 space-y-2">
+                  <p className="text-[11px] font-bold text-slate-500">
+                    📲 Hoặc dán Mã đồng bộ từ Máy tính sang Điện thoại:
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Dán mã 4SYNC-... tại đây"
+                      value={syncCodeInput}
+                      onChange={(e) => setSyncCodeInput(e.target.value)}
+                      className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try {
+                          const raw = syncCodeInput.trim().replace(/^4SYNC-/, '');
+                          if (!raw) return;
+                          const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+                          if (applyUserSyncPayload(decoded)) {
+                            localStorage.setItem('4s_device_type', deviceType);
+                            setAuthModalMode(null);
+                            setSyncCodeInput('');
+                          } else {
+                            setAuthError('Mã đồng bộ không hợp lệ!');
+                          }
+                        } catch (err) {
+                          setAuthError('Mã đồng bộ bị lỗi hoặc thiếu ký tự!');
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      Đồng bộ
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="mt-5 text-center text-xs text-slate-500">
                 {authModalMode === 'register' ? (
@@ -2218,11 +2425,12 @@ export default function App() {
                     onClick={() => {
                       setShowProfileMenu(false);
                       setEditNameInput(currentUserFullName);
+                      setSyncStatusMsg('');
                       setShowProfileModal(true);
                     }}
                     className="w-full py-1.5 mb-2 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
                   >
-                    {isVI ? 'Chỉnh sửa hồ sơ' : 'Edit profile'}
+                    {isVI ? 'Hồ sơ & Đồng bộ thiết bị' : 'Profile & Device Sync'}
                   </button>
                   <button
                     onClick={() => {
@@ -2535,9 +2743,6 @@ export default function App() {
                       <span>Sun</span>
                     </div>
                     <div className="grid grid-cols-7 gap-1 text-center text-xs">
-                      {Array.from({ length: firstDayOffsetMonFirst }, (_, idx) => (
-                        <div key={`empty-${idx}`} className="py-1.5" />
-                      ))}
                       {Array.from({ length: daysInCurrentMonth }, (_, i) => i + 1).map((day) => {
                         const dateKey = `${currentYear}-${String(currentMonthIndex + 1).padStart(
                           2,
@@ -2670,7 +2875,7 @@ export default function App() {
                     })()}
                   </div>
 
-                  {/* Daily Tasks */}
+                  {/* Daily Tasks (Bấm chọn được + mascot chú cún đọc sách trang trí góc) */}
                   <div
                     className={`bg-white ${cardRadiusClass} p-5 border border-slate-100 shadow-xs flex flex-col justify-between relative overflow-hidden`}
                   >
@@ -2687,7 +2892,7 @@ export default function App() {
                         </span>
                       </div>
 
-                      <div className="space-y-2">
+                      <div className="space-y-2 pr-10">
                         {dailyTasks.map((task) => (
                           <div
                             key={task.id}
@@ -2721,7 +2926,13 @@ export default function App() {
                       </div>
                     </div>
 
-
+                    {/* Mascot nhỏ xinh góc phải dưới */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-2.5 right-3 text-3xl select-none pointer-events-none"
+                    >
+                      🐶📖
+                    </span>
                   </div>
                 </div>
               </>
@@ -2785,7 +2996,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Thanh chuyển tab gọn gàng: All Folder | All Courses (chứa tất cả file) + Search */}
+                    {/* Thanh chuyển tab gọn gàng: All Folders | All Courses (chứa tất cả file) + Search */}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <button
@@ -2802,7 +3013,7 @@ export default function App() {
                           }`}
                         >
                           <Folder className="w-3.5 h-3.5" />
-                          All Folder ({folders.length})
+                          All Folders ({folders.length})
                         </button>
 
                         <button
@@ -2840,166 +3051,223 @@ export default function App() {
                           type="text"
                           value={vocabSearchQuery}
                           onChange={(e) => setVocabSearchQuery(e.target.value)}
-                          placeholder={isVI ? 'Tìm tên file Voca...' : 'Search Voca file...'}
+                          placeholder={
+                            vocabFilterTab === 'all-folders' && selectedFolderId === null
+                              ? isVI
+                                ? 'Tìm tên thư mục...'
+                                : 'Search folder...'
+                              : isVI
+                              ? 'Tìm tên file Voca...'
+                              : 'Search Voca file...'
+                          }
                           className="w-full pl-3.5 pr-9 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-teal-600"
                         />
                         <Search className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
                       </div>
                     </div>
 
-                    {/* Hiển thị các Folder khi ở tab "All Folder" và chưa bấm vào Folder cụ thể */}
+                    {/* TAB 1: ALL FOLDERS — Chỉ hiển thị thư mục (trống khi chưa tạo folder) */}
                     {vocabFilterTab === 'all-folders' && selectedFolderId === null && (
                       <>
-                        {folders.length > 0 ? (
-                          <div
-                            className={`grid gap-3.5 ${
-                              isMobileUI
-                                ? 'grid-cols-1'
-                                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
-                            }`}
-                          >
-                            {folders.map((folder) => {
-                              const folderFiles = courses.filter((c) => c.folderId === folder.id);
-                              const totalWordsInFolder = folderFiles.reduce(
-                                (sum, c) => sum + c.words.length,
-                                0
-                              );
-                              const masteredInFolder = folderFiles.reduce(
-                                (sum, c) => sum + c.words.filter((w) => w.owned).length,
-                                0
-                              );
-                              const pct =
-                                totalWordsInFolder > 0
-                                  ? Math.round((masteredInFolder / totalWordsInFolder) * 100)
-                                  : 0;
+                        {(() => {
+                          const filteredFolders = folders.filter(
+                            (f) =>
+                              !vocabSearchQuery.trim() ||
+                              f.name.toLowerCase().includes(vocabSearchQuery.trim().toLowerCase())
+                          );
 
-                              return (
-                                <div
-                                  key={folder.id}
-                                  onClick={() => setSelectedFolderId(folder.id)}
-                                  className={`bg-white ${cardRadiusClass} p-4 border border-slate-200/80 shadow-2xs hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between`}
-                                >
-                                  <div className="flex items-center justify-between mb-2">
-                                    <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                                      <Folder className="w-4 h-4" />
-                                    </div>
-                                    <div className="flex items-center gap-1">
-                                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-                                        {folderFiles.length} files
-                                      </span>
-                                      <button
-                                        type="button"
-                                        title={isVI ? 'Gỡ Folder' : 'Ungroup Folder'}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          const nextFolders = folders.filter(
-                                            (f) => f.id !== folder.id
-                                          );
-                                          saveFoldersToStorage(nextFolders);
-                                          const unlinked = courses.map((c) =>
-                                            c.folderId === folder.id ? { ...c, folderId: null } : c
-                                          );
-                                          saveCoursesToStorage(unlinked);
-                                        }}
-                                        className="p-1 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 cursor-pointer"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    </div>
-                                  </div>
-                                  <h4 className="font-extrabold text-sm text-slate-900 mb-2 truncate">
-                                    {folder.name}
-                                  </h4>
-                                  <div className="w-full h-1.5 bg-slate-100 rounded-full mb-1 overflow-hidden">
-                                    <div
-                                      style={{ width: `${pct}%` }}
-                                      className="h-full bg-teal-500 rounded-full"
-                                    />
-                                  </div>
-                                  <div className="flex justify-between text-[10px] text-slate-400 font-semibold">
-                                    <span>{totalWordsInFolder} words</span>
-                                    <span>{pct}% mastered</span>
-                                  </div>
+                          if (folders.length === 0) {
+                            return (
+                              <div
+                                className={`bg-white ${cardRadiusClass} p-8 text-center border border-slate-100`}
+                              >
+                                <div className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center mx-auto mb-2.5">
+                                  <Folder className="w-5 h-5" />
                                 </div>
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          courses.length > 0 && (
-                            <p className="text-[11px] text-slate-400 bg-white/80 px-3.5 py-2 rounded-xl border border-slate-100">
-                              💡{' '}
-                              {isVI
-                                ? 'Chưa có Folder nào. Tick chọn từ 2 thẻ Voca trở lên rồi bấm "Add Folder" để gom nhóm.'
-                                : 'No folders yet. Check 2 or more Voca cards and click "Add Folder" to group them.'}
-                            </p>
-                          )
-                        )}
+                                <p className="text-sm font-bold text-slate-700 mb-1">
+                                  {isVI ? 'Chưa có thư mục nào' : 'No folders yet'}
+                                </p>
+                                <p className="text-xs text-slate-400 mb-4">
+                                  {isVI
+                                    ? 'Chuyển sang tab "All Courses", tick chọn từ 2 bộ từ trở lên rồi bấm "Add Folder" để tạo thư mục.'
+                                    : 'Switch to "All Courses", select 2 or more word sets, and click "Add Folder" to create one.'}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setVocabFilterTab('all-courses');
+                                    setSelectedFolderId(null);
+                                  }}
+                                  style={{ backgroundColor: themeColor }}
+                                  className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
+                                >
+                                  {isVI
+                                    ? `Xem All Courses (${courses.length})`
+                                    : `Go to All Courses (${courses.length})`}
+                                </button>
+                              </div>
+                            );
+                          }
+
+                          if (filteredFolders.length === 0) {
+                            return (
+                              <div
+                                className={`bg-white ${cardRadiusClass} p-6 text-center border border-slate-100 text-xs text-slate-500`}
+                              >
+                                {isVI
+                                  ? `Không tìm thấy thư mục nào khớp với "${vocabSearchQuery}".`
+                                  : `No folders found matching "${vocabSearchQuery}".`}
+                              </div>
+                            );
+                          }
+
+                          return (
+                            <div
+                              className={`grid gap-3.5 ${
+                                isMobileUI
+                                  ? 'grid-cols-1'
+                                  : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+                              }`}
+                            >
+                              {filteredFolders.map((folder) => {
+                                const folderFiles = courses.filter((c) => c.folderId === folder.id);
+                                const totalWordsInFolder = folderFiles.reduce(
+                                  (sum, c) => sum + c.words.length,
+                                  0
+                                );
+                                const masteredInFolder = folderFiles.reduce(
+                                  (sum, c) => sum + c.words.filter((w) => w.owned).length,
+                                  0
+                                );
+                                const pct =
+                                  totalWordsInFolder > 0
+                                    ? Math.round((masteredInFolder / totalWordsInFolder) * 100)
+                                    : 0;
+
+                                return (
+                                  <div
+                                    key={folder.id}
+                                    onClick={() => setSelectedFolderId(folder.id)}
+                                    className={`bg-white ${cardRadiusClass} p-4 border border-slate-200/80 shadow-2xs hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between`}
+                                  >
+                                    <div className="flex items-center justify-between mb-2">
+                                      <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                                        <Folder className="w-4 h-4" />
+                                      </div>
+                                      <div className="flex items-center gap-1">
+                                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                                          {folderFiles.length} files
+                                        </span>
+                                        <button
+                                          type="button"
+                                          title={isVI ? 'Gỡ Folder' : 'Ungroup Folder'}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            const nextFolders = folders.filter(
+                                              (f) => f.id !== folder.id
+                                            );
+                                            saveFoldersToStorage(nextFolders);
+                                            const unlinked = courses.map((c) =>
+                                              c.folderId === folder.id
+                                                ? { ...c, folderId: null }
+                                                : c
+                                            );
+                                            saveCoursesToStorage(unlinked);
+                                          }}
+                                          className="p-1 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      </div>
+                                    </div>
+                                    <h4 className="font-extrabold text-sm text-slate-900 mb-2 truncate">
+                                      {folder.name}
+                                    </h4>
+                                    <div className="w-full h-1.5 bg-slate-100 rounded-full mb-1 overflow-hidden">
+                                      <div
+                                        style={{ width: `${pct}%` }}
+                                        className="h-full bg-teal-500 rounded-full"
+                                      />
+                                    </div>
+                                    <div className="flex justify-between text-[10px] text-slate-400 font-semibold">
+                                      <span>{totalWordsInFolder} words</span>
+                                      <span>{pct}% mastered</span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
                       </>
                     )}
 
-                    {/* Danh sách các thẻ Voca */}
-                    {(() => {
-                      const visibleCourses = courses.filter((c) => {
-                        const matchFolder =
-                          vocabFilterTab === 'all-courses'
-                            ? true
-                            : selectedFolderId !== null
-                            ? c.folderId === selectedFolderId
-                            : !c.folderId;
-                        const matchSearch =
-                          !vocabSearchQuery.trim() ||
-                          c.title.toLowerCase().includes(vocabSearchQuery.trim().toLowerCase());
-                        return matchFolder && matchSearch;
-                      });
+                    {/* TAB 2: ALL COURSES (tất cả bộ từ/file) HOẶC các file bên trong 1 Folder đang mở */}
+                    {(vocabFilterTab === 'all-courses' || selectedFolderId !== null) &&
+                      (() => {
+                        const visibleCourses = courses.filter((c) => {
+                          const matchFolder =
+                            vocabFilterTab === 'all-courses'
+                              ? true
+                              : c.folderId === selectedFolderId;
+                          const matchSearch =
+                            !vocabSearchQuery.trim() ||
+                            c.title.toLowerCase().includes(vocabSearchQuery.trim().toLowerCase());
+                          return matchFolder && matchSearch;
+                        });
 
-                      if (courses.length === 0) {
-                        return (
-                          <div
-                            className={`bg-white ${cardRadiusClass} p-8 text-center border border-slate-100`}
-                          >
-                            <p className="text-sm font-bold text-slate-700 mb-1.5">
-                              {isVI
-                                ? 'Thư viện của bạn chưa có tệp Voca nào'
-                                : 'Your personal library is empty'}
-                            </p>
-                            <p className="text-xs text-slate-400 mb-4">
-                              {isVI
-                                ? 'Tải file Excel/CSV lên hoặc thêm từ mới để bắt đầu.'
-                                : 'Upload an Excel/CSV file or add words manually to get started.'}
-                            </p>
-                            <div className="flex justify-center gap-3">
-                              <button
-                                onClick={() => {
-                                  setImportError('');
-                                  setAddModalStep('choose');
-                                }}
-                                style={{ backgroundColor: themeColor }}
-                                className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
-                              >
-                                {isVI ? '+ Thêm từ vựng' : '+ Add Vocabulary'}
-                              </button>
-                              <button
-                                onClick={() => setVocabView('community')}
-                                className="px-4 py-2 rounded-xl bg-purple-100 text-purple-800 text-xs font-bold cursor-pointer"
-                              >
-                                Community
-                              </button>
+                        if (courses.length === 0) {
+                          return (
+                            <div
+                              className={`bg-white ${cardRadiusClass} p-8 text-center border border-slate-100`}
+                            >
+                              <p className="text-sm font-bold text-slate-700 mb-1.5">
+                                {isVI
+                                  ? 'Thư viện của bạn chưa có tệp Voca nào'
+                                  : 'Your personal library is empty'}
+                              </p>
+                              <p className="text-xs text-slate-400 mb-4">
+                                {isVI
+                                  ? 'Tải file Excel/CSV lên hoặc thêm từ mới để bắt đầu.'
+                                  : 'Upload an Excel/CSV file or add words manually to get started.'}
+                              </p>
+                              <div className="flex justify-center gap-3">
+                                <button
+                                  onClick={() => {
+                                    setImportError('');
+                                    setAddModalStep('choose');
+                                  }}
+                                  style={{ backgroundColor: themeColor }}
+                                  className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
+                                >
+                                  {isVI ? '+ Thêm từ vựng' : '+ Add Vocabulary'}
+                                </button>
+                                <button
+                                  onClick={() => setVocabView('community')}
+                                  className="px-4 py-2 rounded-xl bg-purple-100 text-purple-800 text-xs font-bold cursor-pointer"
+                                >
+                                  Community
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        );
-                      }
+                          );
+                        }
 
-                      if (visibleCourses.length === 0 && vocabFilterTab === 'all-courses') {
-                        return (
-                          <div
-                            className={`bg-white ${cardRadiusClass} p-6 text-center border border-slate-100 text-xs text-slate-500`}
-                          >
-                            {isVI
-                              ? `Không tìm thấy file nào khớp với "${vocabSearchQuery}".`
-                              : `No Voca files found matching "${vocabSearchQuery}".`}
-                          </div>
-                        );
-                      }
+                        if (visibleCourses.length === 0) {
+                          return (
+                            <div
+                              className={`bg-white ${cardRadiusClass} p-6 text-center border border-slate-100 text-xs text-slate-500`}
+                            >
+                              {vocabSearchQuery.trim()
+                                ? isVI
+                                  ? `Không tìm thấy file nào khớp với "${vocabSearchQuery}".`
+                                  : `No Voca files found matching "${vocabSearchQuery}".`
+                                : isVI
+                                ? 'Thư mục này chưa có bộ từ vựng nào.'
+                                : 'This folder has no Voca files yet.'}
+                            </div>
+                          );
+                        }
 
                       const badgeStyles = [
                         { bg: 'bg-amber-100 text-amber-600', icon: '★' },
@@ -3200,12 +3468,8 @@ export default function App() {
 
                                   <button
                                     type="button"
-                                    aria-label="Settings"
-                                    aria-disabled="true"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                    }}
+                                    title={isVI ? 'Cài đặt' : 'Settings'}
+                                    onClick={() => setShowSettingsModal(true)}
                                     className="p-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer"
                                   >
                                     <SettingsIcon className="w-3.5 h-3.5" />
@@ -3936,6 +4200,7 @@ export default function App() {
                           onClick={() => {
                             setWrongHighlightIds([]);
                             setSelectedVerbId(item.id);
+                            speakWord(item.word);
                           }}
                           className={`w-full p-3.5 rounded-2xl border text-center font-bold text-xs sm:text-sm transition cursor-pointer ${
                             isDone
@@ -4541,11 +4806,7 @@ export default function App() {
                         : 'Complete another day of learning to keep your streak going!'}
                     </p>
                   </div>
-                  <img
-                    src="data:image/png;base64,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"
-                    alt="Streak Trophy"
-                    className="w-14 h-14 object-contain shrink-0 drop-shadow-xs"
-                  />
+                  <Trophy className="w-12 h-12 text-amber-400 shrink-0" />
                 </div>
 
                 <div
@@ -5621,7 +5882,7 @@ export default function App() {
             </div>
           )}
 
-          {/* Modal User Profile */}
+          {/* Modal User Profile + ĐỒNG BỘ TÀI KHOẢN GIỮA MÁY TÍNH VÀ ĐIỆN THOẠI */}
           {showProfileModal && (
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
               <div className="bg-white rounded-3xl p-6 max-w-md w-full relative space-y-4 max-h-[90vh] overflow-y-auto">
@@ -5649,6 +5910,92 @@ export default function App() {
                     </div>
                     <p className="text-xs text-slate-500 truncate">{currentUserEmail}</p>
                   </div>
+                </div>
+
+                {/* Khu vực Đồng bộ tài khoản PC <-> Mobile */}
+                <div className="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2.5">
+                  <p className="text-xs font-extrabold text-teal-900">
+                    🔄{' '}
+                    {isVI
+                      ? 'Đồng bộ dữ liệu giữa Máy tính & Điện thoại'
+                      : 'Sync Account Across PC & Mobile'}
+                  </p>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    {isVI
+                      ? 'Bấm "Đẩy lên" trên máy tính, sau đó đăng nhập cùng Email trên điện thoại (hoặc sao chép Mã đồng bộ bên dưới).'
+                      : 'Click "Push" on PC, then log in with the same Email on Mobile (or copy the Sync Code below).'}
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setIsSyncingCloud(true);
+                        await pushCloudAutoSync(currentUserEmail, buildUserSyncPayload());
+                        setIsSyncingCloud(false);
+                        setSyncStatusMsg(
+                          isVI
+                            ? '✓ Đã đẩy toàn bộ kho từ vựng & Folder lên Cloud!'
+                            : '✓ Synced all courses & folders to Cloud!'
+                        );
+                      }}
+                      className="py-2 px-2 rounded-xl bg-teal-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <CloudUpload className="w-3.5 h-3.5" />
+                      {isVI ? 'Đẩy lên' : 'Push'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setIsSyncingCloud(true);
+                        const cloudData = await pullCloudAutoSync(currentUserEmail);
+                        setIsSyncingCloud(false);
+                        if (cloudData && applyUserSyncPayload(cloudData)) {
+                          setSyncStatusMsg(
+                            isVI
+                              ? '✓ Đã tải dữ liệu mới nhất từ thiết bị kia!'
+                              : '✓ Pulled latest data from other device!'
+                          );
+                        } else {
+                          setSyncStatusMsg(
+                            isVI
+                              ? 'Chưa thấy bản lưu trên Cloud. Hãy dùng nút Copy Mã bên cạnh!'
+                              : 'No Cloud backup found yet. Use Copy Code!'
+                          );
+                        }
+                      }}
+                      className="py-2 px-2 rounded-xl bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <CloudDownload className="w-3.5 h-3.5" />
+                      {isVI ? 'Tải về' : 'Pull'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const encoded =
+                          '4SYNC-' +
+                          btoa(unescape(encodeURIComponent(JSON.stringify(buildUserSyncPayload()))));
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                          navigator.clipboard.writeText(encoded);
+                        }
+                        setSyncCodeInput(encoded);
+                        setSyncStatusMsg(
+                          isVI
+                            ? '✓ Đã sao chép Mã đồng bộ! Dán vào màn hình Đăng nhập trên điện thoại.'
+                            : '✓ Sync Code copied! Paste it on the Mobile login screen.'
+                        );
+                      }}
+                      className="py-2 px-2 rounded-xl bg-slate-800 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      {isVI ? 'Copy Mã' : 'Copy Code'}
+                    </button>
+                  </div>
+
+                  {syncStatusMsg && (
+                    <p className="text-[11px] font-bold text-emerald-700">{syncStatusMsg}</p>
+                  )}
                 </div>
 
                 <div>
@@ -5718,6 +6065,7 @@ export default function App() {
                       setRegisteredUsers(updatedUsers);
                       localStorage.setItem('4s_registered_users_v2', JSON.stringify(updatedUsers));
                     }
+                    pushCloudAutoSync(currentUserEmail, buildUserSyncPayload());
                     setShowProfileModal(false);
                   }}
                   style={{ backgroundColor: themeColor }}
@@ -6293,6 +6641,7 @@ export default function App() {
                     if (currentUserEmail) {
                       localStorage.setItem(`4s_level_${currentUserEmail}`, onboardingCurrentInput);
                       localStorage.setItem(`4s_target_${currentUserEmail}`, onboardingTargetInput);
+                      pushCloudAutoSync(currentUserEmail, buildUserSyncPayload());
                     }
                     setShowOnboardingModal(false);
                   }}
