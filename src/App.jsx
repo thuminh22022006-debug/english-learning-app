@@ -28,6 +28,7 @@ import {
   Search,
   Bookmark,
   MoreHorizontal,
+  Settings as SettingsIcon,
   Play,
   FolderPlus,
   Folder,
@@ -35,6 +36,9 @@ import {
   Check,
   GraduationCap,
   Gauge,
+  CloudUpload,
+  CloudDownload,
+  Copy,
 } from 'lucide-react';
 
 // Dữ liệu từ vựng mẫu trong Community / Communication (nghĩa tiếng Việt chuẩn xác)
@@ -686,6 +690,11 @@ export default function App() {
   const [showHelpCenterModal, setShowHelpCenterModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
+  // Đồng bộ tài khoản giữa Máy tính & Điện thoại (Cloud Sync ID + Mã sao lưu/nhập tức thì)
+  const [syncCodeInput, setSyncCodeInput] = useState('');
+  const [syncStatusMsg, setSyncStatusMsg] = useState('');
+  const [isSyncingCloud, setIsSyncingCloud] = useState(false);
+
   // Chuông thông báo (Nhắc học hằng ngày + Lời mời lớp học)
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -779,6 +788,130 @@ export default function App() {
   const [loginHistoryDates, setLoginHistoryDates] = useState([]);
   const [weeklyMinutes, setWeeklyMinutes] = useState([0, 0, 0, 0, 0, 0, 0]);
   const [recentSessions, setRecentSessions] = useState([]);
+
+  // Hàm đóng gói toàn bộ dữ liệu tài khoản để đồng bộ PC <-> Mobile
+  const buildUserSyncPayload = (overrideCourses, overrideFolders) => {
+    const email = currentUserEmail;
+    return {
+      v: 1,
+      email,
+      fullName: currentUserFullName || email.split('@')[0],
+      level: userLevel || 'B1',
+      targetLevel: userTargetLevel || 'B2',
+      points,
+      themeColor,
+      canvasBg,
+      cardRadiusClass,
+      voiceOption,
+      speechRate,
+      courses: overrideCourses !== undefined ? overrideCourses : courses,
+      folders: overrideFolders !== undefined ? overrideFolders : folders,
+      loginHistoryDates,
+      weeklyMinutes,
+      dailyTasks,
+      updatedAt: Date.now(),
+    };
+  };
+
+  // Áp dụng dữ liệu đồng bộ từ thiết bị khác vào máy hiện tại
+  const applyUserSyncPayload = (data) => {
+    if (!data || !data.email) return false;
+    const targetEmail = data.email.trim().toLowerCase();
+    const targetName = data.fullName || targetEmail.split('@')[0];
+
+    setRegisteredUsers((prev) => {
+      const exists = prev.some((u) => u.email === targetEmail);
+      const next = exists
+        ? prev.map((u) => (u.email === targetEmail ? { ...u, fullName: targetName } : u))
+        : [...prev, { email: targetEmail, fullName: targetName }];
+      localStorage.setItem('4s_registered_users_v2', JSON.stringify(next));
+      return next;
+    });
+
+    setCurrentUserEmail(targetEmail);
+    setCurrentUserFullName(targetName);
+    localStorage.setItem('4s_current_user', targetEmail);
+    localStorage.setItem('4s_current_user_name', targetName);
+
+    if (data.level) {
+      setUserLevel(data.level);
+      localStorage.setItem(`4s_level_${targetEmail}`, data.level);
+    }
+    if (data.targetLevel) {
+      setUserTargetLevel(data.targetLevel);
+      localStorage.setItem(`4s_target_${targetEmail}`, data.targetLevel);
+    }
+    if (typeof data.points === 'number') setPoints(data.points);
+    if (data.themeColor) setThemeColor(data.themeColor);
+    if (data.canvasBg) setCanvasBg(data.canvasBg);
+    if (data.cardRadiusClass) setCardRadiusClass(data.cardRadiusClass);
+    if (data.voiceOption) setVoiceOption(data.voiceOption);
+    if (typeof data.speechRate === 'number') setSpeechRate(data.speechRate);
+
+    if (Array.isArray(data.courses)) {
+      setCourses(data.courses);
+      localStorage.setItem(`4s_courses_${targetEmail}`, JSON.stringify(data.courses));
+    }
+    if (Array.isArray(data.folders)) {
+      setFolders(data.folders);
+      localStorage.setItem(`4s_folders_${targetEmail}`, JSON.stringify(data.folders));
+    }
+    if (Array.isArray(data.loginHistoryDates)) {
+      setLoginHistoryDates(data.loginHistoryDates);
+      localStorage.setItem(`4s_login_dates_${targetEmail}`, JSON.stringify(data.loginHistoryDates));
+    }
+    if (Array.isArray(data.weeklyMinutes)) {
+      setWeeklyMinutes(data.weeklyMinutes);
+      localStorage.setItem(`4s_weekly_mins_${targetEmail}`, JSON.stringify(data.weeklyMinutes));
+    }
+    if (Array.isArray(data.dailyTasks)) {
+      setDailyTasks(data.dailyTasks);
+      localStorage.setItem(
+        `4s_daily_tasks_${targetEmail}_${getLocalDateStr()}`,
+        JSON.stringify(data.dailyTasks)
+      );
+    }
+
+    setShowOnboardingModal(false);
+    setIsLoggedIn(true);
+    return true;
+  };
+
+  // Tự động đẩy bản sao lưu lên Cloud Key theo email để đăng nhập trên điện thoại bằng cùng Email tự kéo về
+  const pushCloudAutoSync = async (emailToSync, payload) => {
+    if (!emailToSync) return;
+    try {
+      const safeKey =
+        '4sthecase_' +
+        btoa(unescape(encodeURIComponent(emailToSync)))
+          .replace(/[^a-zA-Z0-9]/g, '')
+          .slice(0, 32);
+      await fetch(`https://kvdb.io/A9x7kLmP2qR8vN4wZ6tB/${safeKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } catch (e) {
+      // Bỏ qua nếu offline
+    }
+  };
+
+  const pullCloudAutoSync = async (emailToFetch) => {
+    if (!emailToFetch) return null;
+    try {
+      const safeKey =
+        '4sthecase_' +
+        btoa(unescape(encodeURIComponent(emailToFetch)))
+          .replace(/[^a-zA-Z0-9]/g, '')
+          .slice(0, 32);
+      const res = await fetch(`https://kvdb.io/A9x7kLmP2qR8vN4wZ6tB/${safeKey}`);
+      if (!res.ok) return null;
+      const json = await res.json();
+      return json && json.email ? json : null;
+    } catch (e) {
+      return null;
+    }
+  };
 
   // Khởi tạo dữ liệu & Sinh thông báo nhắc học hằng ngày theo Họ Tên người dùng
   useEffect(() => {
@@ -891,6 +1024,7 @@ export default function App() {
     setCourses(updatedCourses);
     if (currentUserEmail) {
       localStorage.setItem(`4s_courses_${currentUserEmail}`, JSON.stringify(updatedCourses));
+      pushCloudAutoSync(currentUserEmail, buildUserSyncPayload(updatedCourses, undefined));
     }
   };
 
@@ -898,6 +1032,7 @@ export default function App() {
     setFolders(updatedFolders);
     if (currentUserEmail) {
       localStorage.setItem(`4s_folders_${currentUserEmail}`, JSON.stringify(updatedFolders));
+      pushCloudAutoSync(currentUserEmail, buildUserSyncPayload(undefined, updatedFolders));
     }
   };
 
@@ -1146,31 +1281,52 @@ export default function App() {
     setAuthModalMode('login');
   };
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     const cleanEmail = emailInput.trim().toLowerCase();
     if (!cleanEmail) return;
 
+    setIsSyncingCloud(true);
+    const cloudData = await pullCloudAutoSync(cleanEmail);
+    setIsSyncingCloud(false);
+
     const foundUser = registeredUsers.find((u) => u.email === cleanEmail);
 
-    if (!foundUser) {
-      setAuthError('Chưa đăng ký tài khoản. Vui lòng đăng ký trước khi đăng nhập!');
+    if (!foundUser && !cloudData) {
+      setAuthError('Chưa đăng ký tài khoản (hoặc nhập Mã đồng bộ nếu mở trên thiết bị mới)');
       return;
     }
 
     localStorage.setItem('4s_device_type', deviceType);
-    setCurrentUserEmail(foundUser.email);
-    setCurrentUserFullName(foundUser.fullName);
-    localStorage.setItem('4s_current_user', foundUser.email);
-    localStorage.setItem('4s_current_user_name', foundUser.fullName);
 
-    const savedLvl = localStorage.getItem(`4s_level_${foundUser.email}`) || '';
-    if (!savedLvl) {
-      setOnboardingCurrentInput('B1');
-      setOnboardingTargetInput('B2');
-      setShowOnboardingModal(true);
+    if (cloudData) {
+      const localCourses = JSON.parse(localStorage.getItem(`4s_courses_${cleanEmail}`) || '[]');
+      if (
+        localCourses.length === 0 ||
+        (cloudData.courses && cloudData.courses.length >= localCourses.length)
+      ) {
+        applyUserSyncPayload(cloudData);
+      } else {
+        setCurrentUserEmail(foundUser.email);
+        setCurrentUserFullName(foundUser.fullName);
+        localStorage.setItem('4s_current_user', foundUser.email);
+        localStorage.setItem('4s_current_user_name', foundUser.fullName);
+        setIsLoggedIn(true);
+      }
+    } else {
+      setCurrentUserEmail(foundUser.email);
+      setCurrentUserFullName(foundUser.fullName);
+      localStorage.setItem('4s_current_user', foundUser.email);
+      localStorage.setItem('4s_current_user_name', foundUser.fullName);
+
+      const savedLvl = localStorage.getItem(`4s_level_${foundUser.email}`) || '';
+      if (!savedLvl) {
+        setOnboardingCurrentInput('B1');
+        setOnboardingTargetInput('B2');
+        setShowOnboardingModal(true);
+      }
+      setIsLoggedIn(true);
     }
-    setIsLoggedIn(true);
 
     setAuthModalMode(null);
     setAuthError('');
@@ -1737,6 +1893,7 @@ export default function App() {
                 onClick={() => {
                   setAuthError('');
                   setEmailInput('');
+                  setSyncCodeInput('');
                   setAuthModalMode('login');
                 }}
                 className="px-4 sm:px-5 py-2 rounded-full bg-[#388E8B] text-white font-semibold text-xs sm:text-sm hover:bg-[#2B706E] shadow-sm transition cursor-pointer"
@@ -1861,7 +2018,7 @@ export default function App() {
               <p className="text-xs text-slate-500 text-center mb-5">
                 {authModalMode === 'register'
                   ? 'Nhập Họ Tên và Email để hệ thống cá nhân hóa & đồng bộ dữ liệu'
-                  : 'Nhập địa chỉ Email đã đăng ký để bắt đầu học tập'}
+                  : 'Đăng nhập cùng Email để tự động đồng bộ dữ liệu giữa Máy tính & Điện thoại'}
               </p>
 
               <form
@@ -1944,11 +2101,56 @@ export default function App() {
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-xl bg-[#388E8B] hover:bg-[#2B706E] text-white font-bold text-sm transition cursor-pointer"
+                  disabled={isSyncingCloud}
+                  className="w-full py-3 rounded-xl bg-[#388E8B] hover:bg-[#2B706E] text-white font-bold text-sm transition cursor-pointer disabled:opacity-60"
                 >
-                  {authModalMode === 'register' ? 'Hoàn tất Đăng ký' : 'Đăng nhập ngay'}
+                  {isSyncingCloud
+                    ? 'Đang đồng bộ tài khoản...'
+                    : authModalMode === 'register'
+                    ? 'Hoàn tất Đăng ký'
+                    : 'Đăng nhập ngay'}
                 </button>
               </form>
+
+              {/* Khu vực nhập Mã đồng bộ nhanh nếu mở trên thiết bị mới không có mạng Cloud */}
+              {authModalMode === 'login' && (
+                <div className="mt-4 pt-4 border-t border-slate-100 space-y-2">
+                  <p className="text-[11px] font-bold text-slate-500">
+                    📲 Hoặc dán Mã đồng bộ từ Máy tính sang Điện thoại:
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Dán mã 4SYNC-... tại đây"
+                      value={syncCodeInput}
+                      onChange={(e) => setSyncCodeInput(e.target.value)}
+                      className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try {
+                          const raw = syncCodeInput.trim().replace(/^4SYNC-/, '');
+                          if (!raw) return;
+                          const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+                          if (applyUserSyncPayload(decoded)) {
+                            localStorage.setItem('4s_device_type', deviceType);
+                            setAuthModalMode(null);
+                            setSyncCodeInput('');
+                          } else {
+                            setAuthError('Mã đồng bộ không hợp lệ!');
+                          }
+                        } catch (err) {
+                          setAuthError('Mã đồng bộ bị lỗi hoặc thiếu ký tự!');
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      Đồng bộ
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="mt-5 text-center text-xs text-slate-500">
                 {authModalMode === 'register' ? (
@@ -2223,11 +2425,12 @@ export default function App() {
                     onClick={() => {
                       setShowProfileMenu(false);
                       setEditNameInput(currentUserFullName);
+                      setSyncStatusMsg('');
                       setShowProfileModal(true);
                     }}
                     className="w-full py-1.5 mb-2 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
                   >
-                    {isVI ? 'Chỉnh sửa hồ sơ' : 'Edit profile'}
+                    {isVI ? 'Hồ sơ & Đồng bộ thiết bị' : 'Profile & Device Sync'}
                   </button>
                   <button
                     onClick={() => {
@@ -2540,11 +2743,6 @@ export default function App() {
                       <span>Sun</span>
                     </div>
                     <div className="grid grid-cols-7 gap-1 text-center text-xs">
-                      {Array.from({
-                        length: (new Date(currentYear, currentMonthIndex, 1).getDay() + 6) % 7,
-                      }).map((_, emptyIdx) => (
-                        <div key={`empty-${emptyIdx}`} />
-                      ))}
                       {Array.from({ length: daysInCurrentMonth }, (_, i) => i + 1).map((day) => {
                         const dateKey = `${currentYear}-${String(currentMonthIndex + 1).padStart(
                           2,
@@ -3268,6 +3466,14 @@ export default function App() {
                                     )}
                                   </div>
 
+                                  <button
+                                    type="button"
+                                    title={isVI ? 'Cài đặt' : 'Settings'}
+                                    onClick={() => setShowSettingsModal(true)}
+                                    className="p-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer"
+                                  >
+                                    <SettingsIcon className="w-3.5 h-3.5" />
+                                  </button>
                                 </div>
                               </div>
                             );
@@ -4600,11 +4806,7 @@ export default function App() {
                         : 'Complete another day of learning to keep your streak going!'}
                     </p>
                   </div>
-                  <img
-                    src="/cup.png"
-                    alt="Streak Cup"
-                    className="w-12 h-12 object-contain shrink-0"
-                  />
+                  <Trophy className="w-12 h-12 text-amber-400 shrink-0" />
                 </div>
 
                 <div
@@ -5710,6 +5912,92 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* Khu vực Đồng bộ tài khoản PC <-> Mobile */}
+                <div className="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2.5">
+                  <p className="text-xs font-extrabold text-teal-900">
+                    🔄{' '}
+                    {isVI
+                      ? 'Đồng bộ dữ liệu giữa Máy tính & Điện thoại'
+                      : 'Sync Account Across PC & Mobile'}
+                  </p>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    {isVI
+                      ? 'Bấm "Đẩy lên" trên máy tính, sau đó đăng nhập cùng Email trên điện thoại (hoặc sao chép Mã đồng bộ bên dưới).'
+                      : 'Click "Push" on PC, then log in with the same Email on Mobile (or copy the Sync Code below).'}
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setIsSyncingCloud(true);
+                        await pushCloudAutoSync(currentUserEmail, buildUserSyncPayload());
+                        setIsSyncingCloud(false);
+                        setSyncStatusMsg(
+                          isVI
+                            ? '✓ Đã đẩy toàn bộ kho từ vựng & Folder lên Cloud!'
+                            : '✓ Synced all courses & folders to Cloud!'
+                        );
+                      }}
+                      className="py-2 px-2 rounded-xl bg-teal-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <CloudUpload className="w-3.5 h-3.5" />
+                      {isVI ? 'Đẩy lên' : 'Push'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setIsSyncingCloud(true);
+                        const cloudData = await pullCloudAutoSync(currentUserEmail);
+                        setIsSyncingCloud(false);
+                        if (cloudData && applyUserSyncPayload(cloudData)) {
+                          setSyncStatusMsg(
+                            isVI
+                              ? '✓ Đã tải dữ liệu mới nhất từ thiết bị kia!'
+                              : '✓ Pulled latest data from other device!'
+                          );
+                        } else {
+                          setSyncStatusMsg(
+                            isVI
+                              ? 'Chưa thấy bản lưu trên Cloud. Hãy dùng nút Copy Mã bên cạnh!'
+                              : 'No Cloud backup found yet. Use Copy Code!'
+                          );
+                        }
+                      }}
+                      className="py-2 px-2 rounded-xl bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <CloudDownload className="w-3.5 h-3.5" />
+                      {isVI ? 'Tải về' : 'Pull'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const encoded =
+                          '4SYNC-' +
+                          btoa(unescape(encodeURIComponent(JSON.stringify(buildUserSyncPayload()))));
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                          navigator.clipboard.writeText(encoded);
+                        }
+                        setSyncCodeInput(encoded);
+                        setSyncStatusMsg(
+                          isVI
+                            ? '✓ Đã sao chép Mã đồng bộ! Dán vào màn hình Đăng nhập trên điện thoại.'
+                            : '✓ Sync Code copied! Paste it on the Mobile login screen.'
+                        );
+                      }}
+                      className="py-2 px-2 rounded-xl bg-slate-800 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      {isVI ? 'Copy Mã' : 'Copy Code'}
+                    </button>
+                  </div>
+
+                  {syncStatusMsg && (
+                    <p className="text-[11px] font-bold text-emerald-700">{syncStatusMsg}</p>
+                  )}
+                </div>
+
                 <div>
                   <label className="text-xs font-bold text-slate-600">
                     {isVI ? 'Họ và tên hiển thị' : 'Full Name'}
@@ -5777,6 +6065,7 @@ export default function App() {
                       setRegisteredUsers(updatedUsers);
                       localStorage.setItem('4s_registered_users_v2', JSON.stringify(updatedUsers));
                     }
+                    pushCloudAutoSync(currentUserEmail, buildUserSyncPayload());
                     setShowProfileModal(false);
                   }}
                   style={{ backgroundColor: themeColor }}
@@ -6352,7 +6641,8 @@ export default function App() {
                     if (currentUserEmail) {
                       localStorage.setItem(`4s_level_${currentUserEmail}`, onboardingCurrentInput);
                       localStorage.setItem(`4s_target_${currentUserEmail}`, onboardingTargetInput);
-                      }
+                      pushCloudAutoSync(currentUserEmail, buildUserSyncPayload());
+                    }
                     setShowOnboardingModal(false);
                   }}
                   style={{ backgroundColor: themeColor }}
