@@ -2926,13 +2926,6 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Mascot nhỏ xinh góc phải dưới */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-2.5 right-3 text-3xl select-none pointer-events-none"
-                    >
-                      🐶📖
-                    </span>
                   </div>
                 </div>
               </>
@@ -3906,7 +3899,14 @@ export default function App() {
                         </div>
                       </div>
                       <div className="mt-5 flex items-center justify-between">
-                        <span className="text-xs text-slate-400">🏆 Best record: 42s</span>
+                        <span className="text-xs text-slate-400 inline-flex items-center gap-1.5">
+                          <img
+                            src="/cup.png"
+                            alt="Cup"
+                            className="w-5 h-5 object-contain shrink-0"
+                          />
+                          Best record: 42s
+                        </span>
                         <button
                           onClick={() => {
                             if (courses.length === 0) {
