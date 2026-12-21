@@ -669,28 +669,6 @@ export default function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Bộ đếm giây trực tiếp (00:00) cho Word Matching
-  useEffect(() => {
-    if (activeTab !== 'games' || activeGameMode !== 'matching') return;
-    const timer = setInterval(() => {
-      setMatchElapsedSec((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [activeTab, activeGameMode]);
-
-  // Phím [Space] lật thẻ trong Flashcards
-  useEffect(() => {
-    if (activeTab !== 'games' || activeGameMode !== 'flashcards') return;
-    const handleKeyDown = (e) => {
-      if (e.code === 'Space' && document.activeElement?.tagName !== 'INPUT') {
-        e.preventDefault();
-        setIsCardFlipped((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeTab, activeGameMode]);
-
   const isMobileUI = deviceType === 'mobile' || isScreenSmall;
 
   const [isLoggedIn, setIsLoggedIn] = useState(!!currentUserEmail);
@@ -1001,6 +979,19 @@ export default function App() {
   const [spellingPrepInput, setSpellingPrepInput] = useState('');
   const [revealedLetterCount, setRevealedLetterCount] = useState(0);
   const [answerFeedback, setAnswerFeedback] = useState(null);
+
+  // Phím [Space] lật thẻ trong Flashcards
+  useEffect(() => {
+    if (activeTab !== 'games' || activeGameMode !== 'flashcards') return;
+    const handleKeyDown = (e) => {
+      if (e.code === 'Space' && document.activeElement?.tagName !== 'INPUT') {
+        e.preventDefault();
+        setIsCardFlipped((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTab, activeGameMode]);
 
   const allUserWords = courses.flatMap((c) => c.words);
   const masteredCount = allUserWords.filter((w) => w.owned).length;
@@ -4203,9 +4194,7 @@ export default function App() {
 
                     <div className="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 inline-flex items-center gap-1.5 shadow-2xs">
                       <Clock className="w-4 h-4 text-slate-500" />
-                      <span>
-                        {timerMins}:{timerSecs}
-                      </span>
+                      <span>00:21</span>
                     </div>
                   </div>
 
