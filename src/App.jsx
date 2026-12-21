@@ -669,6 +669,28 @@ export default function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Bộ đếm giây trực tiếp (00:00) cho Word Matching
+  useEffect(() => {
+    if (activeTab !== 'games' || activeGameMode !== 'matching') return;
+    const timer = setInterval(() => {
+      setMatchElapsedSec((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [activeTab, activeGameMode]);
+
+  // Phím [Space] lật thẻ trong Flashcards
+  useEffect(() => {
+    if (activeTab !== 'games' || activeGameMode !== 'flashcards') return;
+    const handleKeyDown = (e) => {
+      if (e.code === 'Space' && document.activeElement?.tagName !== 'INPUT') {
+        e.preventDefault();
+        setIsCardFlipped((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTab, activeGameMode]);
+
   const isMobileUI = deviceType === 'mobile' || isScreenSmall;
 
   const [isLoggedIn, setIsLoggedIn] = useState(!!currentUserEmail);
@@ -966,13 +988,18 @@ export default function App() {
   const [sessionMasteredIds, setSessionMasteredIds] = useState([]);
 
   const [matchBatchIndex, setMatchBatchIndex] = useState(0);
+  const [matchSubMode, setMatchSubMode] = useState('verb-prep-meaning'); // 'verb-prep-meaning' | 'en-vn' | 'vn-en'
   const [selectedVerbId, setSelectedVerbId] = useState(null);
   const [selectedPrepId, setSelectedPrepId] = useState(null);
   const [wrongHighlightIds, setWrongHighlightIds] = useState([]);
   const [matchedRowIds, setMatchedRowIds] = useState([]);
+  const [matchElapsedSec, setMatchElapsedSec] = useState(0);
 
   const [gameQuestionIndex, setGameQuestionIndex] = useState(0);
   const [userTypedAnswer, setUserTypedAnswer] = useState('');
+  const [spellingVerbInput, setSpellingVerbInput] = useState('');
+  const [spellingPrepInput, setSpellingPrepInput] = useState('');
+  const [revealedLetterCount, setRevealedLetterCount] = useState(0);
   const [answerFeedback, setAnswerFeedback] = useState(null);
 
   const allUserWords = courses.flatMap((c) => c.words);
@@ -1610,9 +1637,13 @@ export default function App() {
     setSelectedPrepId(null);
     setWrongHighlightIds([]);
     setMatchedRowIds([]);
+    setMatchElapsedSec(0);
 
     setGameQuestionIndex(0);
     setUserTypedAnswer('');
+    setSpellingVerbInput('');
+    setSpellingPrepInput('');
+    setRevealedLetterCount(0);
     setAnswerFeedback(null);
   };
 
@@ -2045,24 +2076,43 @@ export default function App() {
                 />
               )}
               <div className="truncate">
-                <h2
-                  className={`font-extrabold text-slate-900 truncate flex items-center gap-1.5 ${
-                    isMobileUI ? 'text-sm' : 'text-xl'
-                  }`}
-                >
-                  <span>👋</span>
-                  <span>
-                    {isVI
-                      ? `CHÀO ${userDisplayName.toUpperCase()}`
-                      : `WELCOME BACK, ${userDisplayName.toUpperCase()}`}
-                  </span>
-                </h2>
-                {!isMobileUI && (
-                  <p className="text-xs text-slate-400">
-                    {isVI
-                      ? 'Mở khóa thế giới tiếng Anh cùng nền tảng mới'
-                      : 'Unlock the world with new platform'}
-                  </p>
+                {activeTab === 'games' && activeGameMode ? (
+                  <h2
+                    className={`font-extrabold text-slate-900 uppercase tracking-wide truncate ${
+                      isMobileUI ? 'text-sm' : 'text-lg'
+                    }`}
+                  >
+                    GAMES /{' '}
+                    {activeGameMode === 'matching'
+                      ? 'WORD MATCHING'
+                      : activeGameMode === 'dictation'
+                      ? 'CONNECTED SPEECH'
+                      : activeGameMode === 'spelling'
+                      ? 'SPELLING'
+                      : 'FLASHCARDS'}
+                  </h2>
+                ) : (
+                  <>
+                    <h2
+                      className={`font-extrabold text-slate-900 truncate flex items-center gap-1.5 ${
+                        isMobileUI ? 'text-sm' : 'text-xl'
+                      }`}
+                    >
+                      <span>👋</span>
+                      <span>
+                        {isVI
+                          ? `CHÀO ${userDisplayName.toUpperCase()}`
+                          : `WELCOME BACK, ${userDisplayName.toUpperCase()}`}
+                      </span>
+                    </h2>
+                    {!isMobileUI && (
+                      <p className="text-xs text-slate-400">
+                        {isVI
+                          ? 'Mở khóa thế giới tiếng Anh cùng nền tảng mới'
+                          : 'Unlock the world with new platform'}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -3824,400 +3874,1155 @@ export default function App() {
             )}
 
             {/* CÁC MÀN HÌNH CHƠI GAME & TỔNG KẾT THEO TỪNG VOCA */}
-            {activeTab === 'games' && activeGameMode === 'flashcards' && gameWords.length > 0 && (
-              <div className="max-w-2xl mx-auto space-y-5">
-                <div className="flex items-center justify-between">
-                  <button
-                    onClick={() => setActiveGameMode(null)}
-                    className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
-                  >
-                    ← {isVI ? 'Thoát' : 'Exit'}
-                  </button>
-                  <span className="text-xs font-bold text-slate-500">
-                    Word {cardIndex + 1} of {gameWords.length} • {activeGameScope?.title}
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                    🔥 +{sessionMasteredIds.length * 10} pts
-                  </span>
-                </div>
-
-                <div
-                  onClick={() => setIsCardFlipped(!isCardFlipped)}
-                  className={`bg-white ${cardRadiusClass} p-8 sm:p-10 border border-slate-100 shadow-md text-center cursor-pointer min-h-[280px] flex flex-col justify-between`}
-                >
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                        {gameWords[cardIndex].pos}
-                      </span>
-                      {gameWords[cardIndex]._sourceCourseTitle && (
-                        <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
-                          {gameWords[cardIndex]._sourceCourseTitle}
-                        </span>
-                      )}
+            {activeTab === 'games' && activeGameMode === 'flashcards' && gameWords.length > 0 && (() => {
+              const currentCard = gameWords[cardIndex];
+              const progressPct = Math.round(((cardIndex + 1) / gameWords.length) * 100);
+              return (
+                <div className="max-w-5xl mx-auto space-y-5">
+                  {/* Thanh Course / Folder selector góc trên bên phải */}
+                  <div className="flex justify-end">
+                    <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border border-slate-200/90 shadow-2xs text-xs">
+                      <span className="text-slate-400 font-semibold">Course:</span>
+                      <select
+                        value={
+                          activeGameScope?.type === 'all'
+                            ? 'all'
+                            : activeGameScope?.type === 'folder'
+                            ? `folder:${activeGameScope.id}`
+                            : `course:${activeGameScope?.id}`
+                        }
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val === 'all') {
+                            beginGameSession(
+                              { type: 'all', id: 'all', title: 'All Courses' },
+                              'flashcards'
+                            );
+                          } else if (val.startsWith('folder:')) {
+                            const fid = Number(val.split(':')[1]);
+                            const fObj = folders.find((f) => f.id === fid);
+                            if (fObj) {
+                              beginGameSession(
+                                { type: 'folder', id: fObj.id, title: fObj.name },
+                                'flashcards'
+                              );
+                            }
+                          } else if (val.startsWith('course:')) {
+                            const cid = Number(val.split(':')[1]);
+                            const cObj = courses.find((c) => c.id === cid);
+                            if (cObj) {
+                              beginGameSession(
+                                { type: 'course', id: cObj.id, title: cObj.title },
+                                'flashcards'
+                              );
+                            }
+                          }
+                        }}
+                        className="font-extrabold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+                      >
+                        {folders.map((f) => {
+                          const cnt = courses.filter((c) => c.folderId === f.id).length;
+                          return (
+                            <option key={`f-${f.id}`} value={`folder:${f.id}`}>
+                              📁 {f.name} ({cnt} lists)
+                            </option>
+                          );
+                        })}
+                        {courses.map((c) => (
+                          <option key={`c-${c.id}`} value={`course:${c.id}`}>
+                            📘 {c.title} ({c.words.length} words)
+                          </option>
+                        ))}
+                        <option value="all">🗂️ All Courses ({courses.length} lists)</option>
+                      </select>
                     </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        speakWord(gameWords[cardIndex].word);
-                      }}
-                      className="p-2 rounded-full bg-slate-100 hover:bg-teal-50 text-teal-700 cursor-pointer"
-                    >
-                      <Volume2 className="w-5 h-5" />
-                    </button>
                   </div>
 
-                  {!isCardFlipped ? (
-                    <div className="my-6">
-                      <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
-                        {gameWords[cardIndex].word}
-                      </h2>
-                      <p className="text-slate-400 mt-2">{gameWords[cardIndex].pronunciation}</p>
+                  {/* Hàng điều hướng Exit | Progress Bar | +pts */}
+                  <div className="flex items-center justify-between gap-4">
+                    <button
+                      onClick={() => setActiveGameMode(null)}
+                      className="px-5 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0 shadow-2xs"
+                    >
+                      ← {isVI ? 'Thoát' : 'Exit'}
+                    </button>
+
+                    <div className="flex-1 max-w-xl mx-auto space-y-1.5 text-center">
+                      <p className="text-xs font-extrabold text-slate-600">
+                        Word {cardIndex + 1} of {gameWords.length} •{' '}
+                        {String(activeGameScope?.title || '').replace(/^📁\s*/, '')}
+                      </p>
+                      <div className="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div
+                          style={{ width: `${progressPct}%`, backgroundColor: themeColor }}
+                          className="h-full rounded-full transition-all duration-300"
+                        />
+                      </div>
+                    </div>
+
+                    <span className="px-4 py-2 rounded-2xl bg-amber-100/90 text-amber-800 text-xs font-extrabold shrink-0">
+                      🔥 +{sessionMasteredIds.length * 10} pts
+                    </span>
+                  </div>
+
+                  {/* Khung thẻ Flashcard lớn */}
+                  <div className="max-w-3xl mx-auto pt-1">
+                    <div
+                      onClick={() => setIsCardFlipped(!isCardFlipped)}
+                      className="bg-white rounded-3xl p-8 sm:p-12 border-2 border-slate-200/80 shadow-lg text-center cursor-pointer min-h-[390px] flex flex-col justify-between transition hover:border-teal-500/50"
+                    >
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs font-bold px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700">
+                          {currentCard.pos}
+                          {currentCard._sourceCourseTitle
+                            ? ` • ${currentCard._sourceCourseTitle}`
+                            : ''}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            speakWord(currentCard.word);
+                          }}
+                          className="w-11 h-11 rounded-full bg-slate-100 hover:bg-teal-50 text-teal-700 flex items-center justify-center cursor-pointer transition"
+                          title="Listen pronunciation"
+                        >
+                          <Volume2 className="w-5 h-5" />
+                        </button>
+                      </div>
+
+                      <div className="my-6 space-y-4">
+                        <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+                          {currentCard.word}
+                        </h2>
+                        {currentCard.pronunciation && (
+                          <p className="text-base sm:text-lg text-slate-400 font-medium">
+                            {currentCard.pronunciation}
+                          </p>
+                        )}
+
+                        {isCardFlipped && (
+                          <div className="pt-5 mt-5 border-t border-dashed border-slate-200 space-y-4 animate-fadeIn">
+                            <h3
+                              style={{ color: themeColor }}
+                              className="text-2xl sm:text-3xl font-extrabold"
+                            >
+                              {currentCard.meaning}
+                            </h3>
+                            {currentCard.example && (
+                              <div className="bg-slate-50 p-4 sm:p-5 rounded-2xl text-xs sm:text-sm text-slate-700 max-w-xl mx-auto border border-slate-100">
+                                <p className="font-semibold">"{currentCard.example}"</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <p className="text-xs text-slate-400 font-medium">
+                        {isVI
+                          ? 'Nhấn vào thẻ hoặc phím [Space] để lật nghĩa & ví dụ'
+                          : 'Click card or press [Space] to flip'}
+                      </p>
+                    </div>
+
+                    {/* 3 nút đánh giá lớn bên dưới */}
+                    <div className="grid grid-cols-3 gap-4 mt-6">
+                      <button
+                        onClick={() => {
+                          const nextUnmastered = [...sessionUnmastered, currentCard];
+                          if (cardIndex + 1 >= gameWords.length) {
+                            finishGameSession(
+                              activeGameScope,
+                              gameWords,
+                              sessionMasteredIds,
+                              nextUnmastered
+                            );
+                          } else {
+                            setSessionUnmastered(nextUnmastered);
+                            setIsCardFlipped(false);
+                            setCardIndex(cardIndex + 1);
+                          }
+                        }}
+                        className="py-4 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-100 text-red-600 font-extrabold text-sm cursor-pointer transition"
+                      >
+                        ✕ Still Learning
+                      </button>
+                      <button
+                        onClick={() => {
+                          const nextUnmastered = [...sessionUnmastered, currentCard];
+                          if (cardIndex + 1 >= gameWords.length) {
+                            finishGameSession(
+                              activeGameScope,
+                              gameWords,
+                              sessionMasteredIds,
+                              nextUnmastered
+                            );
+                          } else {
+                            setSessionUnmastered(nextUnmastered);
+                            setIsCardFlipped(false);
+                            setCardIndex(cardIndex + 1);
+                          }
+                        }}
+                        className="py-4 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-extrabold text-sm cursor-pointer transition"
+                      >
+                        Skip
+                      </button>
+                      <button
+                        onClick={() => {
+                          const nextMastered = [...sessionMasteredIds, currentCard.id];
+                          if (cardIndex + 1 >= gameWords.length) {
+                            finishGameSession(
+                              activeGameScope,
+                              gameWords,
+                              nextMastered,
+                              sessionUnmastered
+                            );
+                          } else {
+                            setSessionMasteredIds(nextMastered);
+                            setIsCardFlipped(false);
+                            setCardIndex(cardIndex + 1);
+                          }
+                        }}
+                        style={{ backgroundColor: themeColor }}
+                        className="py-4 rounded-2xl text-white font-extrabold text-sm cursor-pointer hover:opacity-90 transition shadow-sm"
+                      >
+                        ✓ Mastered
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {activeTab === 'games' && activeGameMode === 'matching' && (() => {
+              const timerMins = String(Math.floor(matchElapsedSec / 60)).padStart(2, '0');
+              const timerSecs = String(matchElapsedSec % 60).padStart(2, '0');
+              const cleanScopeTitle = String(activeGameScope?.title || '').replace(/^📁\s*/, '');
+              const isTwoCol = matchSubMode === 'en-vn' || matchSubMode === 'vn-en';
+
+              return (
+                <div className="max-w-6xl mx-auto space-y-5">
+                  {/* Thanh Course / Folder selector góc trên bên phải */}
+                  <div className="flex justify-end">
+                    <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border border-slate-200/90 shadow-2xs text-xs">
+                      <span className="text-slate-400 font-semibold">Course:</span>
+                      <select
+                        value={
+                          activeGameScope?.type === 'all'
+                            ? 'all'
+                            : activeGameScope?.type === 'folder'
+                            ? `folder:${activeGameScope.id}`
+                            : `course:${activeGameScope?.id}`
+                        }
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val === 'all') {
+                            beginGameSession(
+                              { type: 'all', id: 'all', title: 'All Courses' },
+                              'matching'
+                            );
+                          } else if (val.startsWith('folder:')) {
+                            const fid = Number(val.split(':')[1]);
+                            const fObj = folders.find((f) => f.id === fid);
+                            if (fObj) {
+                              beginGameSession(
+                                { type: 'folder', id: fObj.id, title: fObj.name },
+                                'matching'
+                              );
+                            }
+                          } else if (val.startsWith('course:')) {
+                            const cid = Number(val.split(':')[1]);
+                            const cObj = courses.find((c) => c.id === cid);
+                            if (cObj) {
+                              beginGameSession(
+                                { type: 'course', id: cObj.id, title: cObj.title },
+                                'matching'
+                              );
+                            }
+                          }
+                        }}
+                        className="font-extrabold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+                      >
+                        {folders.map((f) => {
+                          const cnt = courses.filter((c) => c.folderId === f.id).length;
+                          return (
+                            <option key={`f-${f.id}`} value={`folder:${f.id}`}>
+                              📁 {f.name} ({cnt} lists)
+                            </option>
+                          );
+                        })}
+                        {courses.map((c) => (
+                          <option key={`c-${c.id}`} value={`course:${c.id}`}>
+                            📘 {c.title} ({c.words.length} words)
+                          </option>
+                        ))}
+                        <option value="all">🗂️ All Courses ({courses.length} lists)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Hàng điều khiển: Exit | Sub-mode switcher (Verb-Prep-Meaning / EN-VN / VN-EN) | Đồng hồ đếm giây 00:00 */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <button
+                      onClick={() => setActiveGameMode(null)}
+                      className="px-5 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                    >
+                      ← {isVI ? 'Thoát' : 'Exit'}
+                    </button>
+
+                    <div className="inline-flex flex-wrap items-center bg-slate-200/70 p-1.5 rounded-2xl gap-1">
+                      {[
+                        { id: 'verb-prep-meaning', label: 'Verb - Preposition - Meaning' },
+                        { id: 'en-vn', label: 'EN - VN' },
+                        { id: 'vn-en', label: 'VN - EN' },
+                      ].map((tab) => {
+                        const active = matchSubMode === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => {
+                              setMatchSubMode(tab.id);
+                              setSelectedVerbId(null);
+                              setSelectedPrepId(null);
+                              setWrongHighlightIds([]);
+                              setMatchedRowIds([]);
+                            }}
+                            style={active ? { backgroundColor: themeColor } : {}}
+                            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                              active
+                                ? 'text-white shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 inline-flex items-center gap-1.5 shadow-2xs">
+                      <Clock className="w-4 h-4 text-slate-500" />
+                      <span>
+                        {timerMins}:{timerSecs}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Dòng hướng dẫn phụ */}
+                  <p className="text-center text-xs sm:text-sm text-slate-500 font-medium">
+                    {matchSubMode === 'verb-prep-meaning'
+                      ? `Match the Verb, Preposition & Vietnamese Meaning from ${cleanScopeTitle}`
+                      : matchSubMode === 'en-vn'
+                      ? `Match the English Phrase & Vietnamese Meaning from ${cleanScopeTitle}`
+                      : `Match the Vietnamese Meaning & English Phrase from ${cleanScopeTitle}`}{' '}
+                    <span className="text-slate-400">
+                      (Batch {matchBatchIndex + 1}/{matchBatches.length})
+                    </span>
+                  </p>
+
+                  {/* Bảng ghép từ (Đã tắt hoàn toàn phát âm khi bấm vào từ) */}
+                  {!isTwoCol ? (
+                    <div className="grid grid-cols-3 gap-4 sm:gap-7 pt-1">
+                      {/* CỘT 1: 1. VERB */}
+                      <div className="space-y-3.5">
+                        <p className="text-xs font-extrabold text-slate-500 text-center uppercase tracking-wider">
+                          1. VERB
+                        </p>
+                        {currentMatchBatch.map((item) => {
+                          const verbPart = item.word1 || item.word.split(/\s+/)[0] || item.word;
+                          const isDone = matchedRowIds.includes(item.id);
+                          const isSelected = selectedVerbId === item.id;
+                          const isWrong = wrongHighlightIds.includes(`v-${item.id}`);
+                          return (
+                            <button
+                              key={item.id}
+                              disabled={isDone}
+                              onClick={() => {
+                                setWrongHighlightIds([]);
+                                setSelectedVerbId(item.id);
+                              }}
+                              style={
+                                isSelected && !isDone && !isWrong
+                                  ? { backgroundColor: themeColor, borderColor: themeColor }
+                                  : {}
+                              }
+                              className={`w-full min-h-[76px] px-4 py-5 rounded-2xl border-2 text-center font-extrabold text-sm sm:text-lg transition cursor-pointer shadow-2xs ${
+                                isDone
+                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-600'
+                                  : isWrong
+                                  ? 'bg-red-50 border-red-500 text-red-600'
+                                  : isSelected
+                                  ? 'text-white shadow-md'
+                                  : 'bg-white border-slate-200/80 text-slate-800 hover:border-teal-500'
+                              }`}
+                            >
+                              {isDone ? `✓ ${verbPart}` : verbPart}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* CỘT 2: 2. PREPOSITION */}
+                      <div className="space-y-3.5">
+                        <p className="text-xs font-extrabold text-slate-500 text-center uppercase tracking-wider">
+                          2. PREPOSITION
+                        </p>
+                        {shuffledPreps.map((item) => {
+                          const parts = item.word.split(/\s+/);
+                          const prepPart =
+                            item.word2 || (parts.length > 1 ? parts.slice(1).join(' ') : '(word)');
+                          const isDone = matchedRowIds.includes(item.id);
+                          const isSelected = selectedPrepId === item.id;
+                          const isWrong = wrongHighlightIds.includes(`p-${item.id}`);
+                          return (
+                            <button
+                              key={item.id}
+                              disabled={isDone}
+                              onClick={() => {
+                                if (!selectedVerbId) return;
+                                if (selectedVerbId === item.id) {
+                                  setWrongHighlightIds([]);
+                                  setSelectedPrepId(item.id);
+                                } else {
+                                  setWrongHighlightIds([`v-${selectedVerbId}`, `p-${item.id}`]);
+                                  setSelectedVerbId(null);
+                                  setSelectedPrepId(null);
+                                }
+                              }}
+                              style={
+                                isSelected && !isDone && !isWrong
+                                  ? { backgroundColor: themeColor, borderColor: themeColor }
+                                  : {}
+                              }
+                              className={`w-full min-h-[76px] px-4 py-5 rounded-2xl border-2 text-center font-extrabold text-sm sm:text-lg transition cursor-pointer shadow-2xs ${
+                                isDone
+                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-600'
+                                  : isWrong
+                                  ? 'bg-red-50 border-red-500 text-red-600'
+                                  : isSelected
+                                  ? 'text-white shadow-md'
+                                  : 'bg-white border-slate-200/80 text-slate-800 hover:border-teal-500'
+                              }`}
+                            >
+                              {isDone ? `✓ ${prepPart}` : prepPart}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* CỘT 3: 3. VIETNAMESE MEANING */}
+                      <div className="space-y-3.5">
+                        <p className="text-xs font-extrabold text-slate-500 text-center uppercase tracking-wider">
+                          3. VIETNAMESE MEANING
+                        </p>
+                        {shuffledMeanings.map((item) => {
+                          const isDone = matchedRowIds.includes(item.id);
+                          const isWrong = wrongHighlightIds.includes(`m-${item.id}`);
+                          return (
+                            <button
+                              key={item.id}
+                              disabled={isDone}
+                              onClick={() => {
+                                if (!selectedVerbId || !selectedPrepId) return;
+                                if (selectedVerbId === item.id && selectedPrepId === item.id) {
+                                  const nextMatched = [...matchedRowIds, item.id];
+                                  setMatchedRowIds(nextMatched);
+                                  setSelectedVerbId(null);
+                                  setSelectedPrepId(null);
+                                  setWrongHighlightIds([]);
+
+                                  if (nextMatched.length === currentMatchBatch.length) {
+                                    if (matchBatchIndex + 1 < matchBatches.length) {
+                                      setTimeout(() => {
+                                        setMatchBatchIndex(matchBatchIndex + 1);
+                                        setMatchedRowIds([]);
+                                      }, 400);
+                                    } else {
+                                      finishGameSession(
+                                        activeGameScope,
+                                        gameWords,
+                                        gameWords.map((w) => w.id),
+                                        []
+                                      );
+                                    }
+                                  }
+                                } else {
+                                  setWrongHighlightIds([
+                                    `v-${selectedVerbId}`,
+                                    `p-${selectedPrepId}`,
+                                    `m-${item.id}`,
+                                  ]);
+                                  setSelectedVerbId(null);
+                                  setSelectedPrepId(null);
+                                }
+                              }}
+                              className={`w-full min-h-[76px] px-4 py-5 rounded-2xl border-2 text-center font-bold text-xs sm:text-base transition cursor-pointer shadow-2xs ${
+                                isDone
+                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-600'
+                                  : isWrong
+                                  ? 'bg-red-50 border-red-500 text-red-600'
+                                  : 'bg-white border-slate-200/80 text-slate-800 hover:border-teal-500'
+                              }`}
+                            >
+                              {isDone ? `✓ ${item.meaning}` : item.meaning}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   ) : (
-                    <div className="my-6 space-y-3">
-                      <h3 className="text-2xl font-bold text-teal-800">
-                        {gameWords[cardIndex].meaning}
-                      </h3>
-                      <div className="bg-slate-50 p-4 rounded-2xl text-xs text-slate-600">
-                        <p className="font-semibold">"{gameWords[cardIndex].example}"</p>
+                    /* Chế độ 2 cột: EN - VN hoặc VN - EN */
+                    <div className="grid grid-cols-2 gap-5 sm:gap-8 max-w-4xl mx-auto pt-1">
+                      <div className="space-y-3.5">
+                        <p className="text-xs font-extrabold text-slate-500 text-center uppercase tracking-wider">
+                          {matchSubMode === 'en-vn' ? '1. ENGLISH PHRASE' : '1. VIETNAMESE MEANING'}
+                        </p>
+                        {currentMatchBatch.map((item) => {
+                          const label = matchSubMode === 'en-vn' ? item.word : item.meaning;
+                          const isDone = matchedRowIds.includes(item.id);
+                          const isSelected = selectedVerbId === item.id;
+                          const isWrong = wrongHighlightIds.includes(`v-${item.id}`);
+                          return (
+                            <button
+                              key={item.id}
+                              disabled={isDone}
+                              onClick={() => {
+                                setWrongHighlightIds([]);
+                                setSelectedVerbId(item.id);
+                              }}
+                              style={
+                                isSelected && !isDone && !isWrong
+                                  ? { backgroundColor: themeColor, borderColor: themeColor }
+                                  : {}
+                              }
+                              className={`w-full min-h-[78px] px-5 py-5 rounded-2xl border-2 text-center font-extrabold text-sm sm:text-lg transition cursor-pointer shadow-2xs ${
+                                isDone
+                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-600'
+                                  : isWrong
+                                  ? 'bg-red-50 border-red-500 text-red-600'
+                                  : isSelected
+                                  ? 'text-white shadow-md'
+                                  : 'bg-white border-slate-200/80 text-slate-800 hover:border-teal-500'
+                              }`}
+                            >
+                              {isDone ? `✓ ${label}` : label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="space-y-3.5">
+                        <p className="text-xs font-extrabold text-slate-500 text-center uppercase tracking-wider">
+                          {matchSubMode === 'en-vn' ? '2. VIETNAMESE MEANING' : '2. ENGLISH PHRASE'}
+                        </p>
+                        {shuffledMeanings.map((item) => {
+                          const label = matchSubMode === 'en-vn' ? item.meaning : item.word;
+                          const isDone = matchedRowIds.includes(item.id);
+                          const isWrong = wrongHighlightIds.includes(`m-${item.id}`);
+                          return (
+                            <button
+                              key={item.id}
+                              disabled={isDone}
+                              onClick={() => {
+                                if (!selectedVerbId) return;
+                                if (selectedVerbId === item.id) {
+                                  const nextMatched = [...matchedRowIds, item.id];
+                                  setMatchedRowIds(nextMatched);
+                                  setSelectedVerbId(null);
+                                  setWrongHighlightIds([]);
+
+                                  if (nextMatched.length === currentMatchBatch.length) {
+                                    if (matchBatchIndex + 1 < matchBatches.length) {
+                                      setTimeout(() => {
+                                        setMatchBatchIndex(matchBatchIndex + 1);
+                                        setMatchedRowIds([]);
+                                      }, 400);
+                                    } else {
+                                      finishGameSession(
+                                        activeGameScope,
+                                        gameWords,
+                                        gameWords.map((w) => w.id),
+                                        []
+                                      );
+                                    }
+                                  }
+                                } else {
+                                  setWrongHighlightIds([`v-${selectedVerbId}`, `m-${item.id}`]);
+                                  setSelectedVerbId(null);
+                                }
+                              }}
+                              className={`w-full min-h-[78px] px-5 py-5 rounded-2xl border-2 text-center font-bold text-sm sm:text-lg transition cursor-pointer shadow-2xs ${
+                                isDone
+                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-600'
+                                  : isWrong
+                                  ? 'bg-red-50 border-red-500 text-red-600'
+                                  : 'bg-white border-slate-200/80 text-slate-800 hover:border-teal-500'
+                              }`}
+                            >
+                              {isDone ? `✓ ${label}` : label}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
-
-                  <p className="text-[11px] text-slate-400">
-                    {isVI ? 'Nhấn vào thẻ để lật' : 'Click card to flip'}
-                  </p>
                 </div>
+              );
+            })()}
 
-                <div className="grid grid-cols-3 gap-3">
-                  <button
-                    onClick={() => {
-                      const currentWord = gameWords[cardIndex];
-                      const nextUnmastered = [...sessionUnmastered, currentWord];
-                      if (cardIndex + 1 >= gameWords.length) {
-                        finishGameSession(
-                          activeGameScope,
-                          gameWords,
-                          sessionMasteredIds,
-                          nextUnmastered
-                        );
-                      } else {
-                        setSessionUnmastered(nextUnmastered);
-                        setIsCardFlipped(false);
-                        setCardIndex(cardIndex + 1);
-                      }
-                    }}
-                    className="py-3 rounded-xl bg-red-50 text-red-600 font-bold text-xs cursor-pointer"
-                  >
-                    ✕ Still Learning
-                  </button>
-                  <button
-                    onClick={() => {
-                      const currentWord = gameWords[cardIndex];
-                      const nextUnmastered = [...sessionUnmastered, currentWord];
-                      if (cardIndex + 1 >= gameWords.length) {
-                        finishGameSession(
-                          activeGameScope,
-                          gameWords,
-                          sessionMasteredIds,
-                          nextUnmastered
-                        );
-                      } else {
-                        setSessionUnmastered(nextUnmastered);
-                        setIsCardFlipped(false);
-                        setCardIndex(cardIndex + 1);
-                      }
-                    }}
-                    className="py-3 rounded-xl bg-slate-200/70 text-slate-600 font-bold text-xs cursor-pointer"
-                  >
-                    Skip
-                  </button>
-                  <button
-                    onClick={() => {
-                      const currentWord = gameWords[cardIndex];
-                      const nextMastered = [...sessionMasteredIds, currentWord.id];
-                      if (cardIndex + 1 >= gameWords.length) {
-                        finishGameSession(
-                          activeGameScope,
-                          gameWords,
-                          nextMastered,
-                          sessionUnmastered
-                        );
-                      } else {
-                        setSessionMasteredIds(nextMastered);
-                        setIsCardFlipped(false);
-                        setCardIndex(cardIndex + 1);
-                      }
-                    }}
-                    style={{ backgroundColor: themeColor }}
-                    className="py-3 rounded-xl text-white font-bold text-xs cursor-pointer"
-                  >
-                    ✓ Mastered
-                  </button>
-                </div>
-              </div>
-            )}
+            {activeTab === 'games' && activeGameMode === 'dictation' && gameWords.length > 0 && (() => {
+              const currentWord = gameWords[gameQuestionIndex];
+              const progressPct = Math.round(((gameQuestionIndex + 1) / gameWords.length) * 100);
+              const waveBars = [18, 30, 42, 24, 48, 34, 22, 44, 36, 20, 32, 26];
 
-            {activeTab === 'games' && activeGameMode === 'matching' && (
-              <div className="max-w-4xl mx-auto space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <button
-                    onClick={() => setActiveGameMode(null)}
-                    className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
-                  >
-                    ← {isVI ? 'Thoát' : 'Exit'}
-                  </button>
-                  <span className="px-3 py-1 rounded-full bg-teal-700 text-white text-xs font-bold">
-                    Verb - Preposition - Meaning
-                  </span>
-                  <span className="text-xs font-bold text-slate-500">
-                    Batch {matchBatchIndex + 1}/{matchBatches.length} • {activeGameScope?.title}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
-                  <div className="space-y-2.5">
-                    <p className="text-[11px] font-extrabold text-slate-400 text-center uppercase">
-                      1. VERB
-                    </p>
-                    {currentMatchBatch.map((item) => {
-                      const verbPart = item.word1 || item.word.split(/\s+/)[0] || item.word;
-                      const isDone = matchedRowIds.includes(item.id);
-                      const isSelected = selectedVerbId === item.id;
-                      const isWrong = wrongHighlightIds.includes(`v-${item.id}`);
-                      return (
-                        <button
-                          key={item.id}
-                          disabled={isDone}
-                          onClick={() => {
-                            setWrongHighlightIds([]);
-                            setSelectedVerbId(item.id);
-                            speakWord(item.word);
-                          }}
-                          className={`w-full p-3.5 rounded-2xl border text-center font-bold text-xs sm:text-sm transition cursor-pointer ${
-                            isDone
-                              ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
-                              : isWrong
-                              ? 'bg-red-50 border-red-500 text-red-600'
-                              : isSelected
-                              ? 'bg-teal-700 border-teal-700 text-white'
-                              : 'bg-white border-slate-200 text-slate-800 hover:border-teal-400'
-                          }`}
-                        >
-                          {isDone ? `✓ ${verbPart}` : verbPart}
-                        </button>
-                      );
-                    })}
+              return (
+                <div className="max-w-5xl mx-auto space-y-5">
+                  {/* Thanh Course / Folder selector góc trên bên phải */}
+                  <div className="flex justify-end">
+                    <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border border-slate-200/90 shadow-2xs text-xs">
+                      <span className="text-slate-400 font-semibold">Course:</span>
+                      <select
+                        value={
+                          activeGameScope?.type === 'all'
+                            ? 'all'
+                            : activeGameScope?.type === 'folder'
+                            ? `folder:${activeGameScope.id}`
+                            : `course:${activeGameScope?.id}`
+                        }
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val === 'all') {
+                            beginGameSession(
+                              { type: 'all', id: 'all', title: 'All Courses' },
+                              'dictation'
+                            );
+                          } else if (val.startsWith('folder:')) {
+                            const fid = Number(val.split(':')[1]);
+                            const fObj = folders.find((f) => f.id === fid);
+                            if (fObj) {
+                              beginGameSession(
+                                { type: 'folder', id: fObj.id, title: fObj.name },
+                                'dictation'
+                              );
+                            }
+                          } else if (val.startsWith('course:')) {
+                            const cid = Number(val.split(':')[1]);
+                            const cObj = courses.find((c) => c.id === cid);
+                            if (cObj) {
+                              beginGameSession(
+                                { type: 'course', id: cObj.id, title: cObj.title },
+                                'dictation'
+                              );
+                            }
+                          }
+                        }}
+                        className="font-extrabold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+                      >
+                        {folders.map((f) => {
+                          const cnt = courses.filter((c) => c.folderId === f.id).length;
+                          return (
+                            <option key={`f-${f.id}`} value={`folder:${f.id}`}>
+                              📁 {f.name} ({cnt} lists)
+                            </option>
+                          );
+                        })}
+                        {courses.map((c) => (
+                          <option key={`c-${c.id}`} value={`course:${c.id}`}>
+                            📘 {c.title} ({c.words.length} words)
+                          </option>
+                        ))}
+                        <option value="all">🗂️ All Courses ({courses.length} lists)</option>
+                      </select>
+                    </div>
                   </div>
 
-                  <div className="space-y-2.5">
-                    <p className="text-[11px] font-extrabold text-slate-400 text-center uppercase">
-                      2. PREPOSITION
-                    </p>
-                    {shuffledPreps.map((item) => {
-                      const parts = item.word.split(/\s+/);
-                      const prepPart =
-                        item.word2 || (parts.length > 1 ? parts.slice(1).join(' ') : '(word)');
-                      const isDone = matchedRowIds.includes(item.id);
-                      const isSelected = selectedPrepId === item.id;
-                      const isWrong = wrongHighlightIds.includes(`p-${item.id}`);
-                      return (
+                  {/* Hàng điều hướng Exit | Progress Bar | pts */}
+                  <div className="flex items-center justify-between gap-4">
+                    <button
+                      onClick={() => setActiveGameMode(null)}
+                      className="px-5 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0 shadow-2xs"
+                    >
+                      ← {isVI ? 'Thoát' : 'Exit'}
+                    </button>
+
+                    <div className="flex-1 max-w-xl mx-auto space-y-1.5 text-center">
+                      <p className="text-xs font-extrabold text-slate-600">
+                        Question {gameQuestionIndex + 1} of {gameWords.length} •{' '}
+                        {String(activeGameScope?.title || '').replace(/^📁\s*/, '')}
+                      </p>
+                      <div className="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div
+                          style={{ width: `${progressPct}%` }}
+                          className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                        />
+                      </div>
+                    </div>
+
+                    <span className="px-4 py-2 rounded-2xl bg-blue-50 text-blue-700 text-xs font-extrabold shrink-0 inline-flex items-center gap-1.5">
+                      <Headphones className="w-3.5 h-3.5" />
+                      {sessionMasteredIds.length * 10} pts
+                    </span>
+                  </div>
+
+                  {/* Khung bài nghe lớn giống hình mẫu */}
+                  <div className="max-w-3xl mx-auto bg-white rounded-3xl p-8 sm:p-12 border border-slate-200/80 shadow-md text-center space-y-6">
+                    <div>
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                        Listen carefully and type the linked phrase
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
+                        Notice how the verb links smoothly into the preposition and noun
+                      </p>
+                    </div>
+
+                    {/* Thanh Audio Player với nút Play tròn, sóng âm và 1.0x / 0.75x */}
+                    <div className="bg-blue-50/70 border border-blue-100 rounded-2xl px-5 py-4 flex items-center justify-between gap-4 max-w-lg mx-auto">
+                      <button
+                        type="button"
+                        onClick={() => speakWord(currentWord.word)}
+                        className="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm hover:bg-blue-700 cursor-pointer shrink-0 transition"
+                      >
+                        <Play className="w-5 h-5 fill-white ml-0.5" />
+                      </button>
+
+                      {/* Sóng âm trực quan */}
+                      <div
+                        onClick={() => speakWord(currentWord.word)}
+                        className="flex items-center justify-center gap-1.5 h-11 flex-1 cursor-pointer"
+                        title="Click to play audio"
+                      >
+                        {waveBars.map((h, idx) => (
+                          <span
+                            key={idx}
+                            style={{ height: `${h}px` }}
+                            className={`w-1 rounded-full transition-all ${
+                              idx < 7 ? 'bg-blue-500' : 'bg-blue-300'
+                            }`}
+                          />
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
-                          key={item.id}
-                          disabled={isDone}
+                          type="button"
+                          onClick={() => speakWord(currentWord.word, 1.0)}
+                          className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer transition"
+                        >
+                          1.0x
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => speakWord(currentWord.word, 0.75)}
+                          className="px-3.5 py-2 rounded-xl bg-white border border-blue-200 hover:bg-blue-50 text-blue-700 text-xs font-extrabold cursor-pointer transition"
+                        >
+                          🐢 0.75x
+                        </button>
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      placeholder="Type what you hear..."
+                      value={userTypedAnswer}
+                      onChange={(e) => {
+                        setUserTypedAnswer(e.target.value);
+                        setAnswerFeedback(null);
+                      }}
+                      className={`w-full max-w-lg mx-auto px-5 py-4 rounded-2xl border-2 text-center font-extrabold text-lg sm:text-xl focus:outline-none transition ${
+                        answerFeedback === 'correct'
+                          ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                          : answerFeedback === 'wrong'
+                          ? 'border-red-500 bg-red-50 text-red-700'
+                          : 'border-blue-500 text-slate-900'
+                      }`}
+                    />
+
+                    <div>
+                      <span className="inline-block px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600">
+                        Linking hint: {currentWord.pronunciation} ({currentWord.meaning})
+                      </span>
+                    </div>
+
+                    {answerFeedback === 'wrong' && (
+                      <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-left text-xs space-y-1 max-w-lg mx-auto">
+                        <p className="font-extrabold text-red-700">
+                          ❌ {isVI ? 'Chưa chính xác! Đáp án đúng là:' : 'Not quite! Correct answer:'}{' '}
+                          <span className="underline text-emerald-700">{currentWord.word}</span>{' '}
+                          <span className="text-slate-500 font-normal">
+                            ({currentWord.pronunciation})
+                          </span>
+                        </p>
+                        <p className="text-slate-700">
+                          <strong>{isVI ? 'Nghĩa:' : 'Meaning:'}</strong> {currentWord.meaning}
+                        </p>
+                        <p className="text-slate-600 italic">
+                          <strong>{isVI ? 'Ngữ cảnh:' : 'Example:'}</strong> "
+                          {currentWord.example}"
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-center gap-3 pt-1">
+                      {answerFeedback === 'wrong' && (
+                        <button
+                          type="button"
                           onClick={() => {
-                            if (!selectedVerbId) return;
-                            if (selectedVerbId === item.id) {
-                              setWrongHighlightIds([]);
-                              setSelectedPrepId(item.id);
+                            const nextUnmastered = [...sessionUnmastered, currentWord];
+                            if (gameQuestionIndex + 1 >= gameWords.length) {
+                              finishGameSession(
+                                activeGameScope,
+                                gameWords,
+                                sessionMasteredIds,
+                                nextUnmastered
+                              );
                             } else {
-                              setWrongHighlightIds([`v-${selectedVerbId}`, `p-${item.id}`]);
-                              setSelectedVerbId(null);
-                              setSelectedPrepId(null);
+                              setSessionUnmastered(nextUnmastered);
+                              setGameQuestionIndex(gameQuestionIndex + 1);
+                              setUserTypedAnswer('');
+                              setAnswerFeedback(null);
                             }
                           }}
-                          className={`w-full p-3.5 rounded-2xl border text-center font-bold text-xs sm:text-sm transition cursor-pointer ${
-                            isDone
-                              ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
-                              : isWrong
-                              ? 'bg-red-50 border-red-500 text-red-600'
-                              : isSelected
-                              ? 'bg-teal-700 border-teal-700 text-white'
-                              : 'bg-white border-slate-200 text-slate-800 hover:border-teal-400'
-                          }`}
+                          className="px-6 py-3.5 rounded-2xl bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
                         >
-                          {isDone ? `✓ ${prepPart}` : prepPart}
+                          {isVI ? 'Bỏ qua câu này →' : 'Skip →'}
                         </button>
-                      );
-                    })}
-                  </div>
+                      )}
 
-                  <div className="space-y-2.5">
-                    <p className="text-[11px] font-extrabold text-slate-400 text-center uppercase">
-                      3. MEANING
-                    </p>
-                    {shuffledMeanings.map((item) => {
-                      const isDone = matchedRowIds.includes(item.id);
-                      const isWrong = wrongHighlightIds.includes(`m-${item.id}`);
-                      return (
-                        <button
-                          key={item.id}
-                          disabled={isDone}
-                          onClick={() => {
-                            if (!selectedVerbId || !selectedPrepId) return;
-                            if (selectedVerbId === item.id && selectedPrepId === item.id) {
-                              const nextMatched = [...matchedRowIds, item.id];
-                              setMatchedRowIds(nextMatched);
-                              setSelectedVerbId(null);
-                              setSelectedPrepId(null);
-                              setWrongHighlightIds([]);
-
-                              if (nextMatched.length === currentMatchBatch.length) {
-                                if (matchBatchIndex + 1 < matchBatches.length) {
-                                  setTimeout(() => {
-                                    setMatchBatchIndex(matchBatchIndex + 1);
-                                    setMatchedRowIds([]);
-                                  }, 400);
-                                } else {
-                                  finishGameSession(
-                                    activeGameScope,
-                                    gameWords,
-                                    gameWords.map((w) => w.id),
-                                    []
-                                  );
-                                }
+                      <button
+                        onClick={() => {
+                          const target = currentWord.word.toLowerCase().trim();
+                          const typed = userTypedAnswer.toLowerCase().trim();
+                          if (typed === target) {
+                            setAnswerFeedback('correct');
+                            const nextMastered = [...sessionMasteredIds, currentWord.id];
+                            setTimeout(() => {
+                              if (gameQuestionIndex + 1 >= gameWords.length) {
+                                finishGameSession(
+                                  activeGameScope,
+                                  gameWords,
+                                  nextMastered,
+                                  sessionUnmastered
+                                );
+                              } else {
+                                setSessionMasteredIds(nextMastered);
+                                setGameQuestionIndex(gameQuestionIndex + 1);
+                                setUserTypedAnswer('');
+                                setAnswerFeedback(null);
                               }
-                            } else {
-                              setWrongHighlightIds([
-                                `v-${selectedVerbId}`,
-                                `p-${selectedPrepId}`,
-                                `m-${item.id}`,
-                              ]);
-                              setSelectedVerbId(null);
-                              setSelectedPrepId(null);
-                            }
-                          }}
-                          className={`w-full p-3.5 rounded-2xl border text-center font-semibold text-xs transition cursor-pointer ${
-                            isDone
-                              ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
-                              : isWrong
-                              ? 'bg-red-50 border-red-500 text-red-600'
-                              : 'bg-white border-slate-200 text-slate-700 hover:border-teal-400'
-                          }`}
-                        >
-                          {isDone ? `✓ ${item.meaning}` : item.meaning}
-                        </button>
+                            }, 500);
+                          } else {
+                            setAnswerFeedback('wrong');
+                          }
+                        }}
+                        className="px-12 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm cursor-pointer shadow-sm transition"
+                      >
+                        Check Answer
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {activeTab === 'games' && activeGameMode === 'spelling' && gameWords.length > 0 && (() => {
+              const currentWord = gameWords[gameQuestionIndex];
+              const progressPct = Math.round(((gameQuestionIndex + 1) / gameWords.length) * 100);
+              const parts = currentWord.word.trim().split(/\s+/);
+              const targetVerb = currentWord.word1 || parts[0] || '';
+              const targetPrep =
+                currentWord.word2 || (parts.length > 1 ? parts.slice(1).join(' ') : '');
+              const hasSecondPart = Boolean(targetPrep);
+
+              // Gợi ý chữ cái khi bấm Reveal 1 Letter
+              const verbHintLetters = targetVerb
+                .split('')
+                .map((ch, i) => (i < revealedLetterCount ? ch : '_'))
+                .join(' ');
+              const prepHintCount = Math.max(0, revealedLetterCount - targetVerb.length);
+              const prepHintLetters = targetPrep
+                .split('')
+                .map((ch, i) => (i < prepHintCount ? ch : '_'))
+                .join(' ');
+
+              const handleSubmitSpelling = () => {
+                const fullTarget = currentWord.word.toLowerCase().trim();
+                const fullTyped = hasSecondPart
+                  ? `${spellingVerbInput.trim()} ${spellingPrepInput.trim()}`
+                      .toLowerCase()
+                      .trim()
+                  : spellingVerbInput.toLowerCase().trim();
+
+                if (fullTyped === fullTarget) {
+                  setAnswerFeedback('correct');
+                  const nextMastered = [...sessionMasteredIds, currentWord.id];
+                  setTimeout(() => {
+                    if (gameQuestionIndex + 1 >= gameWords.length) {
+                      finishGameSession(
+                        activeGameScope,
+                        gameWords,
+                        nextMastered,
+                        sessionUnmastered
                       );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'games' && activeGameMode === 'dictation' && gameWords.length > 0 && (
-              <div className="max-w-2xl mx-auto space-y-5">
-                <div className="flex items-center justify-between">
-                  <button
-                    onClick={() => setActiveGameMode(null)}
-                    className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
-                  >
-                    ← {isVI ? 'Thoát' : 'Exit'}
-                  </button>
-                  <span className="text-xs font-bold text-slate-500">
-                    Question {gameQuestionIndex + 1} of {gameWords.length} • {activeGameScope?.title}
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
-                    {sessionMasteredIds.length * 10} pts
-                  </span>
-                </div>
-
-                <div
-                  className={`bg-white ${cardRadiusClass} p-7 sm:p-10 border border-slate-100 shadow-sm text-center space-y-5`}
-                >
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
-                      Listen carefully and type the linked phrase
-                    </h3>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Notice how the verb links smoothly into the preposition
-                    </p>
-                  </div>
-
-                  <div className="bg-blue-50/70 rounded-2xl p-4 flex items-center justify-center gap-3 max-w-md mx-auto">
-                    <button
-                      onClick={() => speakWord(gameWords[gameQuestionIndex].word)}
-                      className="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm hover:bg-blue-700 cursor-pointer"
-                    >
-                      <Volume2 className="w-5 h-5" />
-                    </button>
-                    <button
-                      onClick={() => speakWord(gameWords[gameQuestionIndex].word, 1.0)}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer"
-                    >
-                      1.0x
-                    </button>
-                    <button
-                      onClick={() => speakWord(gameWords[gameQuestionIndex].word, 0.75)}
-                      className="px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-blue-700 text-xs font-bold cursor-pointer"
-                    >
-                      🐢 0.75x
-                    </button>
-                  </div>
-
-                  <input
-                    type="text"
-                    placeholder="Type what you hear..."
-                    value={userTypedAnswer}
-                    onChange={(e) => {
-                      setUserTypedAnswer(e.target.value);
+                    } else {
+                      setSessionMasteredIds(nextMastered);
+                      setGameQuestionIndex(gameQuestionIndex + 1);
+                      setSpellingVerbInput('');
+                      setSpellingPrepInput('');
+                      setRevealedLetterCount(0);
                       setAnswerFeedback(null);
-                    }}
-                    className={`w-full max-w-md mx-auto px-4 py-3.5 rounded-2xl border-2 text-center font-bold text-base focus:outline-none ${
-                      answerFeedback === 'correct'
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-                        : answerFeedback === 'wrong'
-                        ? 'border-red-500 bg-red-50 text-red-700'
-                        : 'border-blue-300'
-                    }`}
-                  />
+                    }
+                  }, 500);
+                } else {
+                  setAnswerFeedback('wrong');
+                }
+              };
 
-                  <div className="inline-block px-3.5 py-1.5 rounded-lg bg-slate-100 text-xs text-slate-500">
-                    Hint: {gameWords[gameQuestionIndex].pronunciation} (
-                    {gameWords[gameQuestionIndex].meaning})
+              return (
+                <div className="max-w-5xl mx-auto space-y-5">
+                  {/* Thanh Course / Folder selector góc trên bên phải */}
+                  <div className="flex justify-end">
+                    <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border border-slate-200/90 shadow-2xs text-xs">
+                      <span className="text-slate-400 font-semibold">Course:</span>
+                      <select
+                        value={
+                          activeGameScope?.type === 'all'
+                            ? 'all'
+                            : activeGameScope?.type === 'folder'
+                            ? `folder:${activeGameScope.id}`
+                            : `course:${activeGameScope?.id}`
+                        }
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val === 'all') {
+                            beginGameSession(
+                              { type: 'all', id: 'all', title: 'All Courses' },
+                              'spelling'
+                            );
+                          } else if (val.startsWith('folder:')) {
+                            const fid = Number(val.split(':')[1]);
+                            const fObj = folders.find((f) => f.id === fid);
+                            if (fObj) {
+                              beginGameSession(
+                                { type: 'folder', id: fObj.id, title: fObj.name },
+                                'spelling'
+                              );
+                            }
+                          } else if (val.startsWith('course:')) {
+                            const cid = Number(val.split(':')[1]);
+                            const cObj = courses.find((c) => c.id === cid);
+                            if (cObj) {
+                              beginGameSession(
+                                { type: 'course', id: cObj.id, title: cObj.title },
+                                'spelling'
+                              );
+                            }
+                          }
+                        }}
+                        className="font-extrabold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+                      >
+                        {folders.map((f) => {
+                          const cnt = courses.filter((c) => c.folderId === f.id).length;
+                          return (
+                            <option key={`f-${f.id}`} value={`folder:${f.id}`}>
+                              📁 {f.name} ({cnt} lists)
+                            </option>
+                          );
+                        })}
+                        {courses.map((c) => (
+                          <option key={`c-${c.id}`} value={`course:${c.id}`}>
+                            📘 {c.title} ({c.words.length} words)
+                          </option>
+                        ))}
+                        <option value="all">🗂️ All Courses ({courses.length} lists)</option>
+                      </select>
+                    </div>
                   </div>
 
-                  {answerFeedback === 'wrong' && (
-                    <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-left text-xs space-y-1 max-w-md mx-auto">
-                      <p className="font-extrabold text-red-700">
-                        ❌ {isVI ? 'Chưa chính xác! Đáp án đúng là:' : 'Not quite! Correct answer:'}{' '}
-                        <span className="underline text-emerald-700">
-                          {gameWords[gameQuestionIndex].word}
-                        </span>{' '}
-                        <span className="text-slate-500 font-normal">
-                          ({gameWords[gameQuestionIndex].pronunciation})
-                        </span>
+                  {/* Hàng điều hướng Exit | Progress Bar | pts */}
+                  <div className="flex items-center justify-between gap-4">
+                    <button
+                      onClick={() => setActiveGameMode(null)}
+                      className="px-5 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0 shadow-2xs"
+                    >
+                      ← {isVI ? 'Thoát' : 'Exit'}
+                    </button>
+
+                    <div className="flex-1 max-w-xl mx-auto space-y-1.5 text-center">
+                      <p className="text-xs font-extrabold text-slate-600">
+                        Question {gameQuestionIndex + 1} of {gameWords.length} •{' '}
+                        {String(activeGameScope?.title || '').replace(/^📁\s*/, '')}
                       </p>
-                      <p className="text-slate-700">
-                        <strong>{isVI ? 'Nghĩa:' : 'Meaning:'}</strong>{' '}
-                        {gameWords[gameQuestionIndex].meaning}
-                      </p>
-                      <p className="text-slate-600 italic">
-                        <strong>{isVI ? 'Ngữ cảnh:' : 'Example:'}</strong> "
-                        {gameWords[gameQuestionIndex].example}"
+                      <div className="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div
+                          style={{ width: `${progressPct}%` }}
+                          className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+                        />
+                      </div>
+                    </div>
+
+                    <span className="px-4 py-2 rounded-2xl bg-emerald-50 text-emerald-700 text-xs font-extrabold shrink-0">
+                      ✍️ {sessionMasteredIds.length * 10} pts
+                    </span>
+                  </div>
+
+                  {/* Khung Spelling lớn với 2 ô VERB + PREPOSITION giống hình mẫu */}
+                  <div className="max-w-3xl mx-auto bg-white rounded-3xl p-8 sm:p-11 border border-slate-200/80 shadow-md text-center space-y-6">
+                    {/* Hộp Meaning & Context */}
+                    <div className="p-6 rounded-2xl border border-slate-200/80 bg-slate-50/40 space-y-2.5">
+                      <span className="inline-block px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold uppercase tracking-wider">
+                        {(
+                          currentWord._sourceCourseTitle ||
+                          activeGameScope?.title ||
+                          'VOCABULARY'
+                        ).toUpperCase()}{' '}
+                        • MEANING
+                      </span>
+                      <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                        {currentWord.meaning}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-500">
+                        Context: "
+                        {currentWord.example.replace(
+                          new RegExp(escapeRegExp(currentWord.word), 'gi'),
+                          hasSecondPart ? '____ ____' : '______'
+                        )}
+                        "
                       </p>
                     </div>
-                  )}
 
-                  <div className="flex items-center justify-center gap-3">
-                    {answerFeedback === 'wrong' && (
+                    {/* 2 ô nhập VERB + PREPOSITION */}
+                    {hasSecondPart ? (
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-xl mx-auto">
+                        <div className="flex-1 w-full space-y-2">
+                          <p className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                            VERB ({targetVerb.length} LETTERS)
+                          </p>
+                          <input
+                            type="text"
+                            placeholder={verbHintLetters}
+                            value={spellingVerbInput}
+                            onChange={(e) => {
+                              setSpellingVerbInput(e.target.value);
+                              setAnswerFeedback(null);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleSubmitSpelling();
+                            }}
+                            className={`w-full px-4 py-4 rounded-2xl border-2 text-center font-extrabold text-xl focus:outline-none transition ${
+                              answerFeedback === 'correct'
+                                ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                                : answerFeedback === 'wrong'
+                                ? 'border-red-500 bg-red-50 text-red-700'
+                                : 'border-emerald-600 bg-white text-slate-900'
+                            }`}
+                          />
+                        </div>
+
+                        <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-extrabold flex items-center justify-center sm:mt-6 shrink-0">
+                          +
+                        </div>
+
+                        <div className="flex-1 w-full space-y-2">
+                          <p className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                            PREPOSITION ({targetPrep.replace(/\s+/g, '').length} LETTERS)
+                          </p>
+                          <input
+                            type="text"
+                            placeholder={prepHintLetters}
+                            value={spellingPrepInput}
+                            onChange={(e) => {
+                              setSpellingPrepInput(e.target.value);
+                              setAnswerFeedback(null);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleSubmitSpelling();
+                            }}
+                            className={`w-full px-4 py-4 rounded-2xl border-2 text-center font-extrabold text-xl focus:outline-none transition ${
+                              answerFeedback === 'correct'
+                                ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                                : answerFeedback === 'wrong'
+                                ? 'border-red-500 bg-red-50 text-red-700'
+                                : 'border-slate-200 bg-slate-50/70 focus:bg-white focus:border-emerald-600 text-slate-900'
+                            }`}
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="max-w-md mx-auto space-y-2">
+                        <p className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                          WORD ({targetVerb.length} LETTERS)
+                        </p>
+                        <input
+                          type="text"
+                          placeholder={verbHintLetters}
+                          value={spellingVerbInput}
+                          onChange={(e) => {
+                            setSpellingVerbInput(e.target.value);
+                            setAnswerFeedback(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSubmitSpelling();
+                          }}
+                          className={`w-full px-4 py-4 rounded-2xl border-2 text-center font-extrabold text-xl focus:outline-none transition ${
+                            answerFeedback === 'correct'
+                              ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                              : answerFeedback === 'wrong'
+                              ? 'border-red-500 bg-red-50 text-red-700'
+                              : 'border-emerald-600 bg-white text-slate-900'
+                          }`}
+                        />
+                      </div>
+                    )}
+
+                    {/* 2 nút hỗ trợ: Reveal 1 Letter (-5 pts) & Hear Pronunciation */}
+                    <div className="flex flex-wrap items-center justify-center gap-3">
                       <button
                         type="button"
                         onClick={() => {
-                          const nextUnmastered = [
-                            ...sessionUnmastered,
-                            gameWords[gameQuestionIndex],
-                          ];
+                          const totalLen = targetVerb.length + targetPrep.length;
+                          if (revealedLetterCount >= totalLen) return;
+                          setRevealedLetterCount((c) => c + 1);
+                          setPoints((p) => Math.max(0, p - 5));
+                        }}
+                        className="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-extrabold cursor-pointer transition"
+                      >
+                        💡 Reveal 1 Letter (-5 pts)
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => speakWord(currentWord.word)}
+                        className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition"
+                      >
+                        <Volume2 className="w-4 h-4 text-slate-600" />
+                        Hear Pronunciation
+                      </button>
+                    </div>
+
+                    {answerFeedback === 'wrong' && (
+                      <div className="max-w-lg mx-auto p-4 rounded-2xl bg-red-50 border border-red-200 text-left text-xs space-y-1.5">
+                        <p className="font-extrabold text-red-700">
+                          ❌ {isVI ? 'Chưa đúng! Đáp án đúng là:' : 'Incorrect! Correct answer:'}{' '}
+                          <span className="text-emerald-700 underline text-sm">
+                            {currentWord.word}
+                          </span>
+                        </p>
+                        <p className="text-slate-700">
+                          <strong>{isVI ? 'Nghĩa:' : 'Meaning:'}</strong> {currentWord.meaning}
+                        </p>
+                        <p className="text-slate-600 italic">
+                          <strong>{isVI ? 'Ví dụ:' : 'Example:'}</strong> "{currentWord.example}"
+                        </p>
+                      </div>
+                    )}
+
+                    {/* 2 nút chính bên dưới: Skip & Submit Spelling -> */}
+                    <div className="flex items-center justify-center gap-4 pt-1 max-w-lg mx-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextUnmastered = [...sessionUnmastered, currentWord];
                           if (gameQuestionIndex + 1 >= gameWords.length) {
                             finishGameSession(
                               activeGameScope,
@@ -4228,189 +5033,29 @@ export default function App() {
                           } else {
                             setSessionUnmastered(nextUnmastered);
                             setGameQuestionIndex(gameQuestionIndex + 1);
-                            setUserTypedAnswer('');
+                            setSpellingVerbInput('');
+                            setSpellingPrepInput('');
+                            setRevealedLetterCount(0);
                             setAnswerFeedback(null);
                           }
                         }}
-                        className="px-5 py-3 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                        className="w-36 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-extrabold text-sm cursor-pointer transition"
                       >
-                        {isVI ? 'Bỏ qua câu này →' : 'Skip →'}
+                        Skip
                       </button>
-                    )}
 
-                    <button
-                      onClick={() => {
-                        const target = gameWords[gameQuestionIndex].word.toLowerCase().trim();
-                        const typed = userTypedAnswer.toLowerCase().trim();
-                        if (typed === target) {
-                          setAnswerFeedback('correct');
-                          const nextMastered = [
-                            ...sessionMasteredIds,
-                            gameWords[gameQuestionIndex].id,
-                          ];
-                          setTimeout(() => {
-                            if (gameQuestionIndex + 1 >= gameWords.length) {
-                              finishGameSession(
-                                activeGameScope,
-                                gameWords,
-                                nextMastered,
-                                sessionUnmastered
-                              );
-                            } else {
-                              setSessionMasteredIds(nextMastered);
-                              setGameQuestionIndex(gameQuestionIndex + 1);
-                              setUserTypedAnswer('');
-                              setAnswerFeedback(null);
-                            }
-                          }, 500);
-                        } else {
-                          setAnswerFeedback('wrong');
-                        }
-                      }}
-                      className="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm cursor-pointer"
-                    >
-                      Check Answer
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'games' && activeGameMode === 'spelling' && gameWords.length > 0 && (
-              <div className="max-w-2xl mx-auto space-y-5">
-                <div className="flex items-center justify-between">
-                  <button
-                    onClick={() => setActiveGameMode(null)}
-                    className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"
-                  >
-                    ← {isVI ? 'Thoát' : 'Exit'}
-                  </button>
-                  <span className="text-xs font-bold text-slate-500">
-                    Word {gameQuestionIndex + 1} of {gameWords.length} • {activeGameScope?.title}
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
-                    {sessionMasteredIds.length * 10} pts
-                  </span>
-                </div>
-
-                <div
-                  className={`bg-white ${cardRadiusClass} p-7 sm:p-10 border border-slate-100 shadow-sm text-center space-y-5`}
-                >
-                  <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
-                    {gameWords[gameQuestionIndex].pos}
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                    {gameWords[gameQuestionIndex].meaning}
-                  </h3>
-                  <p className="text-xs text-slate-500 italic">
-                    Context: "{gameWords[gameQuestionIndex].example.replace(
-                      new RegExp(escapeRegExp(gameWords[gameQuestionIndex].word), 'gi'),
-                      '______'
-                    )}"
-                  </p>
-
-                  <input
-                    type="text"
-                    placeholder={`Starts with "${gameWords[gameQuestionIndex].word.charAt(0)}..."`}
-                    value={userTypedAnswer}
-                    onChange={(e) => {
-                      setUserTypedAnswer(e.target.value);
-                      setAnswerFeedback(null);
-                    }}
-                    className={`w-full max-w-md mx-auto px-4 py-3.5 rounded-2xl border-2 text-center font-bold text-base focus:outline-none ${
-                      answerFeedback === 'correct'
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-                        : answerFeedback === 'wrong'
-                        ? 'border-red-500 bg-red-50 text-red-700'
-                        : 'border-emerald-300'
-                    }`}
-                  />
-
-                  {answerFeedback === 'wrong' && (
-                    <div className="max-w-md mx-auto p-4 rounded-2xl bg-red-50 border border-red-200 text-left text-xs space-y-1.5">
-                      <p className="font-extrabold text-red-700">
-                        ❌ {isVI ? 'Chưa đúng! Đáp án đúng là:' : 'Incorrect! Correct answer:'}{' '}
-                        <span className="text-emerald-700 underline text-sm">
-                          {gameWords[gameQuestionIndex].word}
-                        </span>
-                      </p>
-                      <p className="text-slate-700">
-                        <strong>{isVI ? 'Nghĩa:' : 'Meaning:'}</strong>{' '}
-                        {gameWords[gameQuestionIndex].meaning}
-                      </p>
-                      <p className="text-slate-600 italic">
-                        <strong>{isVI ? 'Ví dụ:' : 'Example:'}</strong> "
-                        {gameWords[gameQuestionIndex].example}"
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-center gap-3">
-                    {answerFeedback === 'wrong' && (
                       <button
                         type="button"
-                        onClick={() => {
-                          const nextUnmastered = [
-                            ...sessionUnmastered,
-                            gameWords[gameQuestionIndex],
-                          ];
-                          if (gameQuestionIndex + 1 >= gameWords.length) {
-                            finishGameSession(
-                              activeGameScope,
-                              gameWords,
-                              sessionMasteredIds,
-                              nextUnmastered
-                            );
-                          } else {
-                            setSessionUnmastered(nextUnmastered);
-                            setGameQuestionIndex(gameQuestionIndex + 1);
-                            setUserTypedAnswer('');
-                            setAnswerFeedback(null);
-                          }
-                        }}
-                        className="px-5 py-3 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                        onClick={handleSubmitSpelling}
+                        className="flex-1 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm cursor-pointer shadow-sm transition"
                       >
-                        {isVI ? 'Bỏ qua từ này →' : 'Skip →'}
+                        Submit Spelling →
                       </button>
-                    )}
-
-                    <button
-                      onClick={() => {
-                        const target = gameWords[gameQuestionIndex].word.toLowerCase().trim();
-                        const typed = userTypedAnswer.toLowerCase().trim();
-                        if (typed === target) {
-                          setAnswerFeedback('correct');
-                          const nextMastered = [
-                            ...sessionMasteredIds,
-                            gameWords[gameQuestionIndex].id,
-                          ];
-                          setTimeout(() => {
-                            if (gameQuestionIndex + 1 >= gameWords.length) {
-                              finishGameSession(
-                                activeGameScope,
-                                gameWords,
-                                nextMastered,
-                                sessionUnmastered
-                              );
-                            } else {
-                              setSessionMasteredIds(nextMastered);
-                              setGameQuestionIndex(gameQuestionIndex + 1);
-                              setUserTypedAnswer('');
-                              setAnswerFeedback(null);
-                            }
-                          }, 500);
-                        } else {
-                          setAnswerFeedback('wrong');
-                        }
-                      }}
-                      className="px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer"
-                    >
-                      Check Spelling
-                    </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* MÀN HÌNH TỔNG KẾT SESSION COMPLETED: Thống kê kết quả theo từng Voca */}
             {activeTab === 'games' && sessionSummary && (
