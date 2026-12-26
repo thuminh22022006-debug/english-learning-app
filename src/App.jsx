@@ -38,12 +38,253 @@ import {
   Gauge,
 } from 'lucide-react';
 
-// Dữ liệu từ vựng mẫu trong Community / Communication (nghĩa tiếng Việt chuẩn xác)
+// Dữ liệu từ vựng trong Community:
+// - 2 bộ demo đề xuất từ bộ từ điển chuẩn Oxford (Cooking & Travel) -> author: '4sTheCase Official'
+// - 6 bộ từ vựng do người dùng cộng đồng tải lên chia sẻ -> author: Huyền, Đạt Phúc, Ashley, Thanh Hà, Minh Anh, Anna
 const COMMUNITY_TOPICS = [
+  {
+    id: 'dict-cooking',
+    title: 'Cooking',
+    icon: '🍳',
+    iconBg: 'bg-amber-50 text-amber-600',
+    sourceType: 'official',
+    author: '4sTheCase Official',
+    dictionarySource: 'Oxford Standard Dictionary',
+    downloads: 128,
+    subtitle: '7 word lists • Recommended by level',
+    words: [
+      {
+        id: 701,
+        word: 'cook a meal',
+        word1: 'cook',
+        word2: 'a meal',
+        pronunciation: '/kʊk ə miːl/',
+        meaning: 'nấu một bữa ăn',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'I usually cook a meal for my family.',
+      },
+      {
+        id: 702,
+        word: 'prepare ingredients',
+        word1: 'prepare',
+        word2: 'ingredients',
+        pronunciation: '/prɪˈpeər ɪnˈɡriː.di.ənts/',
+        meaning: 'chuẩn bị nguyên liệu',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'She prepares the ingredients before cooking.',
+      },
+      {
+        id: 703,
+        word: 'chop vegetables',
+        word1: 'chop',
+        word2: 'vegetables',
+        pronunciation: '/tʃɒp ˈvedʒ.tə.bəlz/',
+        meaning: 'thái rau củ',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'He chops vegetables for the soup.',
+      },
+      {
+        id: 704,
+        word: 'cut up',
+        word1: 'cut',
+        word2: 'up',
+        pronunciation: '/kʌt ʌp/',
+        meaning: 'cắt nhỏ',
+        pos: 'verb',
+        category: 'Phrasal Verb',
+        example: 'Cut up the carrots into small pieces.',
+      },
+      {
+        id: 705,
+        word: 'chop up',
+        word1: 'chop',
+        word2: 'up',
+        pronunciation: '/tʃɒp ʌp/',
+        meaning: 'băm, thái nhỏ',
+        pos: 'verb',
+        category: 'Phrasal Verb',
+        example: 'Chop up the garlic before cooking.',
+      },
+      {
+        id: 706,
+        word: 'heat up',
+        word1: 'heat',
+        word2: 'up',
+        pronunciation: '/hiːt ʌp/',
+        meaning: 'hâm nóng',
+        pos: 'verb',
+        category: 'Phrasal Verb',
+        example: 'Can you heat up the soup?',
+      },
+      {
+        id: 707,
+        word: 'warm up',
+        word1: 'warm',
+        word2: 'up',
+        pronunciation: '/wɔːm ʌp/',
+        meaning: 'làm ấm, hâm nóng',
+        pos: 'verb',
+        category: 'Phrasal Verb',
+        example: 'I warmed up the leftover food.',
+      },
+    ],
+  },
+  {
+    id: 'dict-travel',
+    title: 'Travel',
+    icon: '✈️',
+    iconBg: 'bg-sky-50 text-sky-600',
+    sourceType: 'official',
+    author: '4sTheCase Official',
+    dictionarySource: 'Oxford Standard Dictionary',
+    downloads: 154,
+    subtitle: '12 word lists • Recommended by level',
+    words: [
+      {
+        id: 801,
+        word: 'book a flight',
+        word1: 'book',
+        word2: 'a flight',
+        pronunciation: '/bʊk ə flaɪt/',
+        meaning: 'đặt vé máy bay',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'I booked a flight to Bangkok for my holiday.',
+      },
+      {
+        id: 802,
+        word: 'book accommodation',
+        word1: 'book',
+        word2: 'accommodation',
+        pronunciation: '/bʊk əˌkɒməˈdeɪʃən/',
+        meaning: 'đặt chỗ ở',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'We booked accommodation near the city centre.',
+      },
+      {
+        id: 803,
+        word: 'buy a ticket',
+        word1: 'buy',
+        word2: 'a ticket',
+        pronunciation: '/baɪ ə ˈtɪkɪt/',
+        meaning: 'mua vé',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'You should buy a ticket before boarding the train.',
+      },
+      {
+        id: 804,
+        word: 'catch a bus',
+        word1: 'catch',
+        word2: 'a bus',
+        pronunciation: '/kætʃ ə bʌs/',
+        meaning: 'đón/bắt xe buýt',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'We caught a bus to the beach.',
+      },
+      {
+        id: 805,
+        word: 'miss a flight',
+        word1: 'miss',
+        word2: 'a flight',
+        pronunciation: '/mɪs ə flaɪt/',
+        meaning: 'lỡ chuyến bay',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'He missed his flight because he arrived late.',
+      },
+      {
+        id: 806,
+        word: 'pack your luggage',
+        word1: 'pack',
+        word2: 'your luggage',
+        pronunciation: '/pæk jɔː ˈlʌɡɪdʒ/',
+        meaning: 'đóng gói hành lý',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'I packed my luggage the night before the trip.',
+      },
+      {
+        id: 807,
+        word: 'travel abroad',
+        word1: 'travel',
+        word2: 'abroad',
+        pronunciation: '/ˈtrævəl əˈbrɔːd/',
+        meaning: 'đi du lịch nước ngoài',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'My family hopes to travel abroad next year.',
+      },
+      {
+        id: 808,
+        word: 'go sightseeing',
+        word1: 'go',
+        word2: 'sightseeing',
+        pronunciation: '/ɡəʊ ˈsaɪtˌsiːɪŋ/',
+        meaning: 'đi tham quan',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'We went sightseeing around the old town.',
+      },
+      {
+        id: 809,
+        word: 'take a trip',
+        word1: 'take',
+        word2: 'a trip',
+        pronunciation: '/teɪk ə trɪp/',
+        meaning: 'đi một chuyến',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'They are taking a trip to Da Lat this weekend.',
+      },
+      {
+        id: 810,
+        word: 'make a reservation',
+        word1: 'make',
+        word2: 'a reservation',
+        pronunciation: '/meɪk ə ˌrezəˈveɪʃən/',
+        meaning: 'đặt chỗ trước',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'I made a reservation at a hotel near the station.',
+      },
+      {
+        id: 811,
+        word: 'rent a car',
+        word1: 'rent',
+        word2: 'a car',
+        pronunciation: '/rent ə kɑːr/',
+        meaning: 'thuê xe ô tô',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'We rented a car to explore the countryside.',
+      },
+      {
+        id: 812,
+        word: 'exchange currency',
+        word1: 'exchange',
+        word2: 'currency',
+        pronunciation: '/ɪksˈtʃeɪndʒ ˈkʌrənsi/',
+        meaning: 'đổi ngoại tệ',
+        pos: 'verb',
+        category: 'Collocation',
+        example: 'You can exchange currency at the airport.',
+      },
+    ],
+  },
   {
     id: 'comm-1',
     title: 'Daily Communication',
     icon: '🌍',
+    iconBg: 'bg-teal-50 text-teal-600',
+    sourceType: 'user',
+    author: 'Huyền',
+    downloads: 18,
     subtitle: '5 word lists • Everyday spoken phrases',
     words: [
       {
@@ -84,6 +325,10 @@ const COMMUNITY_TOPICS = [
     id: 'comm-2',
     title: 'Business English',
     icon: '💼',
+    iconBg: 'bg-emerald-50 text-emerald-700',
+    sourceType: 'user',
+    author: 'Đạt Phúc',
+    downloads: 14,
     subtitle: '20 word lists • Workplace & meetings',
     words: [
       {
@@ -123,7 +368,11 @@ const COMMUNITY_TOPICS = [
   {
     id: 'comm-3',
     title: 'Travel & Tourism',
-    icon: '✈️',
+    icon: '🧳',
+    iconBg: 'bg-indigo-50 text-indigo-600',
+    sourceType: 'user',
+    author: 'Ashley',
+    downloads: 22,
     subtitle: '8 word lists • Airport & hotel phrases',
     words: [
       {
@@ -164,7 +413,11 @@ const COMMUNITY_TOPICS = [
     id: 'comm-4',
     title: 'At home',
     icon: '🏠',
-    subtitle: 'Daily Communication • 32 lists',
+    iconBg: 'bg-rose-50 text-rose-600',
+    sourceType: 'user',
+    author: 'Thanh Hà',
+    downloads: 11,
+    subtitle: '32 word lists • Daily Communication',
     words: [
       {
         id: 401,
@@ -204,7 +457,11 @@ const COMMUNITY_TOPICS = [
     id: 'comm-5',
     title: 'Food & Drinks',
     icon: '🍽️',
-    subtitle: 'Daily Communication • 4 lists',
+    iconBg: 'bg-purple-50 text-purple-600',
+    sourceType: 'user',
+    author: 'Minh Anh',
+    downloads: 9,
+    subtitle: '4 word lists • Daily Communication',
     words: [
       {
         id: 501,
@@ -244,7 +501,11 @@ const COMMUNITY_TOPICS = [
     id: 'comm-6',
     title: 'Logistics terms',
     icon: '📦',
-    subtitle: 'Business English • 2 added lists',
+    iconBg: 'bg-orange-50 text-orange-600',
+    sourceType: 'user',
+    author: 'Anna',
+    downloads: 16,
+    subtitle: '2 word lists • Business English',
     words: [
       {
         id: 601,
@@ -3499,11 +3760,11 @@ export default function App() {
 
                 {/* Community */}
                 {vocabView === 'community' && (
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <button
                         onClick={() => setVocabView('main')}
-                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer hover:bg-teal-50/60 transition"
                       >
                         <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;
                         Community
@@ -3511,42 +3772,149 @@ export default function App() {
 
                       <button
                         onClick={handleDownloadTemplateCSV}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold hover:bg-teal-100 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold hover:bg-teal-100 cursor-pointer transition"
                       >
                         <Download className="w-3.5 h-3.5" />
                         {isVI ? 'Tải File mẫu gốc (7 cột chuẩn)' : 'Download 7-Col CSV Template'}
                       </button>
                     </div>
 
-                    <p className="text-xs text-slate-500">
-                      {isVI
-                        ? 'Nhấn vào chủ đề mẫu để thêm vào thư viện của bạn (không cho phép trùng tên).'
-                        : 'Click a sample topic to add to your library (duplicate names are blocked).'}
-                    </p>
-                    <div
-                      className={`grid gap-4 ${
-                        isMobileUI ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'
-                      }`}
-                    >
-                      {COMMUNITY_TOPICS.map((topic) => (
-                        <div
-                          key={topic.id}
-                          onClick={() => {
-                            setCommunityError('');
-                            setCommunityConfirmTopic(topic);
-                          }}
-                          className={`bg-white p-5 ${cardRadiusClass} border border-slate-100 hover:border-purple-400 shadow-xs cursor-pointer transition`}
-                        >
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-2xl">{topic.icon}</span>
-                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700">
-                              {topic.words.length} sample words
+                    {/* PHẦN 1: ĐỀ XUẤT TỪ BỘ TỪ ĐIỂN CHUẨN OXFORD (DEMO 2 CHỦ ĐỀ: COOKING & TRAVEL) */}
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                              Oxford Dictionary • Level {userLevel || 'B1'}
                             </span>
+                            <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                              {isVI
+                                ? 'Chủ đề đề xuất từ Từ điển chuẩn (Demo)'
+                                : 'Recommended Topics from Standard Dictionary (Demo)'}
+                            </h3>
                           </div>
-                          <h4 className="font-bold text-slate-900">{topic.title}</h4>
-                          <p className="text-xs text-slate-400 mt-1">{topic.subtitle}</p>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            {isVI
+                              ? `Hệ thống trích xuất từ bộ từ điển chuẩn Oxford phù hợp trình độ ${userLevel || 'B1'} (bản demo gồm 2 chủ đề mẫu Cooking & Travel).`
+                              : `Curated from Oxford standard dictionary matching your ${userLevel || 'B1'} level (Demo: Cooking & Travel).`}
+                          </p>
                         </div>
-                      ))}
+                      </div>
+
+                      <div
+                        className={`grid gap-4 ${
+                          isMobileUI ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                        }`}
+                      >
+                        {COMMUNITY_TOPICS.filter((t) => t.sourceType === 'official').map((topic) => (
+                          <div
+                            key={topic.id}
+                            onClick={() => {
+                              setCommunityError('');
+                              setCommunityConfirmTopic(topic);
+                            }}
+                            className={`bg-white p-5 ${cardRadiusClass} border border-teal-200/80 hover:border-teal-600 shadow-xs hover:shadow-md cursor-pointer transition flex flex-col justify-between min-h-[168px]`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div
+                                className={`w-10 h-10 rounded-xl ${
+                                  topic.iconBg || 'bg-teal-50 text-teal-700'
+                                } flex items-center justify-center text-lg`}
+                              >
+                                {topic.icon}
+                              </div>
+                              <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-bold">
+                                Oxford Dict
+                              </span>
+                            </div>
+
+                            <h4 className="font-extrabold text-base sm:text-lg text-slate-900 text-center my-4">
+                              {topic.title}
+                            </h4>
+
+                            <div className="flex items-center justify-between text-xs pt-1">
+                              <span className="text-slate-400 font-medium">
+                                {topic.words.length} word lists
+                              </span>
+                              <span className="inline-flex items-center gap-1.5 text-teal-700 font-extrabold">
+                                <Download className="w-3.5 h-3.5 text-teal-600" />
+                                <span className="text-[11px] text-slate-700 font-bold">
+                                  {topic.downloads}
+                                </span>
+                                <span>{topic.author}</span>
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* PHẦN 2: BỘ TỪ VỰNG DO NGƯỜI DÙNG TẢI LÊN CHIA SẺ CỘNG ĐỒNG */}
+                    <div className="space-y-3 pt-1">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold uppercase tracking-wider">
+                            Community Shared
+                          </span>
+                          <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                            {isVI
+                              ? 'Bộ từ vựng do người dùng tải lên chia sẻ'
+                              : 'User-Uploaded Public Word Lists'}
+                          </h3>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {isVI
+                            ? 'Các bộ từ vựng do thành viên cộng đồng đóng góp để mọi người cùng tải về học (nhấn vào thẻ để thêm vào kho cá nhân).'
+                            : 'Public word sets uploaded by learners for everyone to use (click a card to add to your library).'}
+                        </p>
+                      </div>
+
+                      <div
+                        className={`grid gap-4 ${
+                          isMobileUI ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                        }`}
+                      >
+                        {COMMUNITY_TOPICS.filter((t) => t.sourceType !== 'official').map((topic) => (
+                          <div
+                            key={topic.id}
+                            onClick={() => {
+                              setCommunityError('');
+                              setCommunityConfirmTopic(topic);
+                            }}
+                            className={`bg-white p-5 ${cardRadiusClass} border border-slate-100 hover:border-purple-400 shadow-xs hover:shadow-md cursor-pointer transition flex flex-col justify-between min-h-[168px]`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div
+                                className={`w-10 h-10 rounded-xl ${
+                                  topic.iconBg || 'bg-emerald-50 text-emerald-700'
+                                } flex items-center justify-center text-lg`}
+                              >
+                                {topic.icon}
+                              </div>
+                              <span className="px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold">
+                                Public
+                              </span>
+                            </div>
+
+                            <h4 className="font-extrabold text-base sm:text-lg text-slate-900 text-center my-4">
+                              {topic.title}
+                            </h4>
+
+                            <div className="flex items-center justify-between text-xs pt-1">
+                              <span className="text-slate-400 font-medium">
+                                {topic.words.length} word lists
+                              </span>
+                              <span className="inline-flex items-center gap-1.5 text-slate-500 font-semibold">
+                                <Download className="w-3.5 h-3.5 text-slate-600" />
+                                <span className="text-[11px] text-slate-700 font-bold">
+                                  {topic.downloads}
+                                </span>
+                                <span>{topic.author}</span>
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -5902,10 +6270,10 @@ export default function App() {
           {/* Modal Help Center */}
           {showHelpCenterModal && (
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-4">
+              <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full relative shadow-2xl space-y-4">
                 <button
                   onClick={() => setShowHelpCenterModal(false)}
-                  className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
+                  className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -5913,40 +6281,28 @@ export default function App() {
                 <h3 className="text-lg font-extrabold text-slate-900">
                   🛠️ {isVI ? 'Trung tâm hỗ trợ kỹ thuật' : 'Help Center • Technical Support'}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   {isVI
-                    ? 'Nếu gặp sự cố trong quá trình sử dụng, vui lòng liên hệ trực tiếp kỹ thuật viên:'
-                    : 'For technical support or assistance, please contact our technicians:'}
+                    ? 'Để được hỗ trợ kỹ thuật, giải đáp thắc mắc hoặc báo lỗi trong quá trình sử dụng hệ thống, vui lòng liên hệ qua địa chỉ email:'
+                    : 'For technical support, inquiries, or bug reports while using the platform, please contact us via email:'}
                 </p>
 
-                <div className="space-y-3">
-                  <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-100 flex items-center justify-between">
-                    <div>
-                      <p className="font-extrabold text-sm text-slate-900">Nguyễn Đức Phúc</p>
-                      <p className="text-xs text-teal-700 font-bold mt-0.5">0866546387</p>
-                    </div>
-                    <a
-                      href="tel:0866546387"
-                      style={{ backgroundColor: themeColor }}
-                      className="p-2.5 rounded-xl text-white hover:opacity-90"
-                    >
-                      <Phone className="w-4 h-4" />
-                    </a>
+                <div className="p-4 rounded-2xl bg-teal-50/80 border border-teal-200 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                      {isVI ? 'Email hỗ trợ chính thức' : 'Official Support Email'}
+                    </p>
+                    <p className="font-extrabold text-sm sm:text-base text-slate-900 mt-0.5 truncate">
+                      4sTheCase@gmail.com
+                    </p>
                   </div>
-
-                  <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
-                    <div>
-                      <p className="font-extrabold text-sm text-slate-900">Nguyễn Thị Minh Thư</p>
-                      <p className="text-xs text-sky-700 font-bold mt-0.5">0358220594</p>
-                    </div>
-                    <a
-                      href="tel:0358220594"
-                      style={{ backgroundColor: themeColor }}
-                      className="p-2.5 rounded-xl text-white hover:opacity-90"
-                    >
-                      <Phone className="w-4 h-4" />
-                    </a>
-                  </div>
+                  <a
+                    href="mailto:4sTheCase@gmail.com"
+                    style={{ backgroundColor: themeColor }}
+                    className="px-4 py-2.5 rounded-xl text-white text-xs font-bold hover:opacity-90 shrink-0 transition"
+                  >
+                    {isVI ? 'Gửi Email' : 'Send Email'}
+                  </a>
                 </div>
               </div>
             </div>
@@ -5961,7 +6317,9 @@ export default function App() {
                   Add "{communityConfirmTopic.title}" to your vocabulary?
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Gồm {communityConfirmTopic.words.length} cụm từ mẫu.
+                  {communityConfirmTopic.sourceType === 'official'
+                    ? `Bộ từ vựng đề xuất từ từ điển chuẩn Oxford • ${communityConfirmTopic.words.length} cụm từ (${communityConfirmTopic.author})`
+                    : `Chia sẻ bởi ${communityConfirmTopic.author} • ${communityConfirmTopic.words.length} cụm từ`}
                 </p>
 
                 {communityError && (
