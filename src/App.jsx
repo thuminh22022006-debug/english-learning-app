@@ -3942,25 +3942,7 @@ export default function App() {
                       </button>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDictDemoStep(1);
-                            setShowDictDemoModal(true);
-                          }}
-                          style={{ backgroundColor: themeColor }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-white text-xs font-bold hover:opacity-90 cursor-pointer transition shadow-2xs"
-                        >
-                          <BookOpen className="w-3.5 h-3.5" />
-                          {isVI ? '+ Lấy từ từ Từ điển (Demo 2 cấp)' : '+ Fetch from Dictionary (2-Step Demo)'}
-                        </button>
-                        <button
-                          onClick={handleDownloadTemplateCSV}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold hover:bg-teal-100 cursor-pointer transition"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          {isVI ? 'Tải File mẫu gốc (7 cột chuẩn)' : 'Download 7-Col CSV Template'}
-                        </button>
+
                       </div>
                     </div>
 
