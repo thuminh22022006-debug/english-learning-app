@@ -3781,24 +3781,10 @@ export default function App() {
 
                     {/* PHẦN 1: ĐỀ XUẤT TỪ BỘ TỪ ĐIỂN CHUẨN OXFORD (DEMO 2 CHỦ ĐỀ: COOKING & TRAVEL) */}
                     <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-extrabold uppercase tracking-wider">
-                              Oxford Dictionary • Level {userLevel || 'B1'}
-                            </span>
-                            <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
-                              {isVI
-                                ? 'Chủ đề đề xuất từ Từ điển chuẩn (Demo)'
-                                : 'Recommended Topics from Standard Dictionary (Demo)'}
-                            </h3>
-                          </div>
-                          <p className="text-xs text-slate-500 mt-0.5">
-                            {isVI
-                              ? `Hệ thống trích xuất từ bộ từ điển chuẩn Oxford phù hợp trình độ ${userLevel || 'B1'} (bản demo gồm 2 chủ đề mẫu Cooking & Travel).`
-                              : `Curated from Oxford standard dictionary matching your ${userLevel || 'B1'} level (Demo: Cooking & Travel).`}
-                          </p>
-                        </div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                          Oxford Dictionary • Level {userLevel || 'B1'}
+                        </span>
                       </div>
 
                       <div
@@ -3851,22 +3837,10 @@ export default function App() {
 
                     {/* PHẦN 2: BỘ TỪ VỰNG DO NGƯỜI DÙNG TẢI LÊN CHIA SẺ CỘNG ĐỒNG */}
                     <div className="space-y-3 pt-1">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold uppercase tracking-wider">
-                            Community Shared
-                          </span>
-                          <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
-                            {isVI
-                              ? 'Bộ từ vựng do người dùng tải lên chia sẻ'
-                              : 'User-Uploaded Public Word Lists'}
-                          </h3>
-                        </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          {isVI
-                            ? 'Các bộ từ vựng do thành viên cộng đồng đóng góp để mọi người cùng tải về học (nhấn vào thẻ để thêm vào kho cá nhân).'
-                            : 'Public word sets uploaded by learners for everyone to use (click a card to add to your library).'}
-                        </p>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold uppercase tracking-wider">
+                          Community Shared
+                        </span>
                       </div>
 
                       <div
@@ -6279,7 +6253,7 @@ export default function App() {
                 </button>
 
                 <h3 className="text-lg font-extrabold text-slate-900">
-                  🛠️ {isVI ? 'Trung tâm hỗ trợ kỹ thuật' : 'Help Center • Technical Support'}
+                  🛠️ {isVI ? 'Trung tâm hỗ trợ' : 'Help Center'}
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {isVI
