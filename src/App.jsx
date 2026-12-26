@@ -36,6 +36,10 @@ import {
   Check,
   GraduationCap,
   Gauge,
+  CheckSquare,
+  Square,
+  Sparkles,
+  ArrowRight,
 } from 'lucide-react';
 
 // Dữ liệu từ vựng trong Community:
@@ -610,6 +614,153 @@ const AUTO_DICTIONARY = {
     example: 'We booked affordable accommodation near the city center.',
   },
 };
+
+
+// Dữ liệu từ điển mẫu để mô phỏng quy trình 2 cấp (Chọn từ điển -> Chọn file/chủ đề -> Chọn từ)
+const MOCK_DICTIONARY_SOURCES = [
+  {
+    id: 'oxford',
+    name: "Oxford Learner's Dictionaries",
+    badge: 'Chuẩn Anh - Anh / B1-C1',
+    files: [
+      {
+        id: 'ox-comm-1',
+        fileName: 'Oxford_Communication_Workplace_B1_B2.json',
+        topic: 'Workplace & Meetings (Giao tiếp công sở)',
+        level: 'B1 - B2',
+        words: [
+          {
+            id: 'w1',
+            word: 'touch base',
+            ipa: '/tʌtʃ beɪs/',
+            meaning: 'liên lạc nhanh, trao đổi ngắn gọn',
+            pos: 'Phrasal verb',
+            example: 'Let’s touch base next week to review the project.',
+          },
+          {
+            id: 'w2',
+            word: 'on the same page',
+            ipa: '/ɒn ðə seɪm peɪdʒ/',
+            meaning: 'cùng chung quan điểm, hiểu thống nhất',
+            pos: 'Phrase / Idiom',
+            example: 'We need to make sure everyone is on the same page.',
+          },
+          {
+            id: 'w3',
+            word: 'wrap up',
+            ipa: '/ræp ʌp/',
+            meaning: 'kết thúc, hoàn tất cuộc họp/công việc',
+            pos: 'Phrasal verb',
+            example: 'Let’s wrap up the meeting before 5 PM.',
+          },
+          {
+            id: 'w4',
+            word: 'follow up on',
+            ipa: '/ˈfɒləʊ ʌp ɒn/',
+            meaning: 'theo dõi tiếp, cập nhật tiến độ',
+            pos: 'Phrasal verb',
+            example: 'I will follow up on your request tomorrow.',
+          },
+          {
+            id: 'w5',
+            word: 'bring up',
+            ipa: '/brɪŋ ʌp/',
+            meaning: 'đề cập đến một vấn đề',
+            pos: 'Phrasal verb',
+            example: 'She brought up an important point during the call.',
+          },
+        ],
+      },
+      {
+        id: 'ox-comm-2',
+        fileName: 'Oxford_Daily_Socializing_B1.json',
+        topic: 'Daily Socializing & Small Talk (Giao tiếp hằng ngày)',
+        level: 'B1',
+        words: [
+          {
+            id: 'w6',
+            word: 'catch up with',
+            ipa: '/kætʃ ʌp wɪð/',
+            meaning: 'gặp gỡ, hàn huyên sau thời gian dài',
+            pos: 'Phrasal verb',
+            example: 'It was great to catch up with you over coffee.',
+          },
+          {
+            id: 'w7',
+            word: 'hang out',
+            ipa: '/hæŋ aʊt/',
+            meaning: 'đi chơi, tụ tập thư giãn',
+            pos: 'Phrasal verb',
+            example: 'Do you want to hang out this weekend?',
+          },
+          {
+            id: 'w8',
+            word: 'run into',
+            ipa: '/rʌn ˈɪntuː/',
+            meaning: 'tình cờ gặp ai đó',
+            pos: 'Phrasal verb',
+            example: 'I ran into my old classmate at the supermarket.',
+          },
+          {
+            id: 'w9',
+            word: 'make up for',
+            ipa: '/meɪk ʌp fɔː/',
+            meaning: 'bù đắp cho',
+            pos: 'Phrasal verb',
+            example: 'Let me buy you lunch to make up for being late.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cambridge',
+    name: 'Cambridge English Dictionary',
+    badge: 'Collocations & Phrasal Verbs',
+    files: [
+      {
+        id: 'cam-comm-1',
+        fileName: 'Cambridge_Negotiation_Persuasion_B2.json',
+        topic: 'Negotiation & Opinions (Thương lượng & Bày tỏ ý kiến)',
+        level: 'B2',
+        words: [
+          {
+            id: 'w10',
+            word: 'meet halfway',
+            ipa: '/miːt ˌhɑːfˈweɪ/',
+            meaning: 'nhượng bộ lẫn nhau để đạt thỏa thuận',
+            pos: 'Phrase / Idiom',
+            example: 'We are willing to meet you halfway on the price.',
+          },
+          {
+            id: 'w11',
+            word: 'point out',
+            ipa: '/pɔɪnt aʊt/',
+            meaning: 'chỉ ra, lưu ý điều gì',
+            pos: 'Phrasal verb',
+            example: 'He pointed out several flaws in the proposal.',
+          },
+          {
+            id: 'w12',
+            word: 'back up',
+            ipa: '/bæk ʌp/',
+            meaning: 'ủng hộ, đưa bằng chứng hỗ trợ',
+            pos: 'Phrasal verb',
+            example: 'Can you back up your claim with data?',
+          },
+          {
+            id: 'w13',
+            word: 'rule out',
+            ipa: '/ruːl aʊt/',
+            meaning: 'loại trừ khả năng',
+            pos: 'Phrasal verb',
+            example: 'We cannot rule out the possibility of delays.',
+          },
+        ],
+      },
+    ],
+  },
+];
 
 // Hàm xáo trộn Fisher-Yates chuẩn để mỗi lần chơi lại trình tự hoàn toàn khác nhau
 function shuffleArray(list) {
@@ -1193,6 +1344,15 @@ export default function App() {
   const [addModalStep, setAddModalStep] = useState(null);
   const [communityConfirmTopic, setCommunityConfirmTopic] = useState(null);
   const [communityError, setCommunityError] = useState('');
+
+  // Modal Demo Lấy bộ từ 2 cấp từ Từ điển (Oxford / Cambridge)
+  const [showDictDemoModal, setShowDictDemoModal] = useState(false);
+  const [dictDemoStep, setDictDemoStep] = useState(1);
+  const [dictSelectedId, setDictSelectedId] = useState('oxford');
+  const [dictCustomTopicInput, setDictCustomTopicInput] = useState('');
+  const [dictSelectedLevel, setDictSelectedLevel] = useState('B1 - B2');
+  const [dictSelectedFileId, setDictSelectedFileId] = useState('ox-comm-1');
+  const [dictSelectedWordIds, setDictSelectedWordIds] = useState(['w1', 'w2', 'w3', 'w4', 'w5']);
 
   // Modal xác nhận XÓA CHỦ ĐỀ
   const [courseToDelete, setCourseToDelete] = useState(null);
@@ -3076,6 +3236,17 @@ export default function App() {
                         </button>
                         <button
                           type="button"
+                          onClick={() => {
+                            setDictDemoStep(1);
+                            setShowDictDemoModal(true);
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 font-bold text-xs cursor-pointer transition inline-flex items-center gap-1.5"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          {isVI ? 'Lấy từ Từ điển' : 'Dictionary Import'}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setVocabView('community')}
                           className="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200/80 text-purple-800 font-bold text-xs cursor-pointer transition"
                         >
@@ -3770,13 +3941,27 @@ export default function App() {
                         Community
                       </button>
 
-                      <button
-                        onClick={handleDownloadTemplateCSV}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold hover:bg-teal-100 cursor-pointer transition"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        {isVI ? 'Tải File mẫu gốc (7 cột chuẩn)' : 'Download 7-Col CSV Template'}
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDictDemoStep(1);
+                            setShowDictDemoModal(true);
+                          }}
+                          style={{ backgroundColor: themeColor }}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-white text-xs font-bold hover:opacity-90 cursor-pointer transition shadow-2xs"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          {isVI ? '+ Lấy từ từ Từ điển (Demo 2 cấp)' : '+ Fetch from Dictionary (2-Step Demo)'}
+                        </button>
+                        <button
+                          onClick={handleDownloadTemplateCSV}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold hover:bg-teal-100 cursor-pointer transition"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          {isVI ? 'Tải File mẫu gốc (7 cột chuẩn)' : 'Download 7-Col CSV Template'}
+                        </button>
+                      </div>
                     </div>
 
                     {/* PHẦN 1: ĐỀ XUẤT TỪ BỘ TỪ ĐIỂN CHUẨN OXFORD (DEMO 2 CHỦ ĐỀ: COOKING & TRAVEL) */}
@@ -7324,6 +7509,367 @@ export default function App() {
               </div>
             </div>
           )}
+
+          {/* Modal Demo Lấy bộ từ 2 cấp từ Từ điển (Oxford / Cambridge) */}
+          {showDictDemoModal && (() => {
+            const currentDict =
+              MOCK_DICTIONARY_SOURCES.find((d) => d.id === dictSelectedId) ||
+              MOCK_DICTIONARY_SOURCES[0];
+            const currentFile =
+              currentDict.files.find((f) => f.id === dictSelectedFileId) || currentDict.files[0];
+
+            return (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+                <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+                  {/* Header */}
+                  <div
+                    style={{ backgroundColor: themeColor }}
+                    className="flex items-center justify-between px-6 py-4 text-white"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <BookOpen className="w-5 h-5 shrink-0" />
+                      <div>
+                        <h3 className="font-bold text-sm sm:text-base">
+                          {isVI
+                            ? 'Khám phá & Lấy bộ từ từ Từ điển (Demo Mô phỏng)'
+                            : 'Explore & Fetch Word Sets from Dictionary (Demo)'}
+                        </h3>
+                        <p className="text-xs text-white/85">
+                          {isVI
+                            ? 'Luồng 2 cấp: Chọn nguồn từ điển & chủ đề → Chọn từ đóng gói thành bộ học'
+                            : '2-Step Flow: Select dictionary & topic → Pick words to pack into a study set'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowDictDemoModal(false)}
+                      className="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  {/* Stepper Indicator */}
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 px-6 py-3 bg-slate-50 border-b border-slate-200 text-xs font-semibold">
+                    <span
+                      className={`px-2.5 py-1 rounded-full ${
+                        dictDemoStep === 1
+                          ? 'bg-teal-600 text-white'
+                          : 'bg-teal-100 text-teal-800'
+                      }`}
+                    >
+                      {isVI
+                        ? 'Cấp 1: Chọn Từ điển & Chủ đề / File'
+                        : 'Step 1: Select Dictionary & Topic / File'}
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-slate-400" />
+                    <span
+                      className={`px-2.5 py-1 rounded-full ${
+                        dictDemoStep === 2
+                          ? 'bg-teal-600 text-white'
+                          : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {isVI
+                        ? `Cấp 2: Duyệt & Chọn từ vựng (${dictSelectedWordIds.length} từ)`
+                        : `Step 2: Review & Select Words (${dictSelectedWordIds.length} words)`}
+                    </span>
+                  </div>
+
+                  {/* Body */}
+                  <div className="p-6 max-h-[65vh] overflow-y-auto space-y-5">
+                    {dictDemoStep === 1 ? (
+                      <>
+                        {/* 1. Chọn nguồn từ điển */}
+                        <div>
+                          <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-2">
+                            {isVI
+                              ? '1. Chọn nguồn Từ điển liên kết (API Source)'
+                              : '1. Select Linked Dictionary Source (API)'}
+                          </label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {MOCK_DICTIONARY_SOURCES.map((dict) => (
+                              <button
+                                key={dict.id}
+                                type="button"
+                                onClick={() => {
+                                  setDictSelectedId(dict.id);
+                                  if (dict.files && dict.files.length > 0) {
+                                    const firstFile = dict.files[0];
+                                    setDictSelectedFileId(firstFile.id);
+                                    setDictSelectedWordIds(firstFile.words.map((w) => w.id));
+                                  }
+                                }}
+                                className={`p-3.5 rounded-xl border text-left transition cursor-pointer ${
+                                  dictSelectedId === dict.id
+                                    ? 'border-teal-600 bg-teal-50/70 ring-2 ring-teal-500/20'
+                                    : 'border-slate-200 hover:border-teal-300'
+                                }`}
+                              >
+                                <div className="font-bold text-slate-800 text-sm">{dict.name}</div>
+                                <div className="text-xs text-teal-700 mt-1">{dict.badge}</div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* 2. Nhập chủ đề mong muốn & trình độ */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div className="sm:col-span-2">
+                            <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                              {isVI
+                                ? '2. Nhập chủ đề giao tiếp bạn muốn tìm'
+                                : '2. Enter communication topic'}
+                            </label>
+                            <div className="relative">
+                              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                              <input
+                                type="text"
+                                value={dictCustomTopicInput}
+                                onChange={(e) => setDictCustomTopicInput(e.target.value)}
+                                placeholder="VD: Job Interview, Ordering Food, Meeting..."
+                                className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-teal-600"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                              {isVI ? 'Trình độ mục tiêu' : 'Target Level'}
+                            </label>
+                            <select
+                              value={dictSelectedLevel}
+                              onChange={(e) => setDictSelectedLevel(e.target.value)}
+                              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-teal-600"
+                            >
+                              <option value="A2 - B1">A2 - B1 (Cơ bản)</option>
+                              <option value="B1 - B2">B1 - B2 (Trung cấp)</option>
+                              <option value="B2 - C1">B2 - C1 (Nâng cao)</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* 3. Chọn gói dữ liệu (File từ điển gợi ý) */}
+                        <div>
+                          <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-2">
+                            {isVI
+                              ? `3. Gói dữ liệu chuẩn từ ${currentDict.name} (Chọn 1 gói để xem từ)`
+                              : `3. Standard datasets from ${currentDict.name} (Pick 1 to preview)`}
+                          </label>
+                          <div className="space-y-2">
+                            {currentDict.files.map((file) => (
+                              <div
+                                key={file.id}
+                                onClick={() => {
+                                  setDictSelectedFileId(file.id);
+                                  setDictSelectedWordIds(file.words.map((w) => w.id));
+                                }}
+                                className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition ${
+                                  dictSelectedFileId === file.id
+                                    ? 'border-teal-600 bg-teal-50'
+                                    : 'border-slate-200 hover:bg-slate-50'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <Layers className="w-4 h-4 text-teal-600 shrink-0" />
+                                  <div className="min-w-0">
+                                    <div className="text-xs sm:text-sm font-bold text-slate-800 truncate">
+                                      {file.topic}
+                                    </div>
+                                    <div className="text-[11px] text-slate-500 font-mono truncate">
+                                      {file.fileName}
+                                    </div>
+                                  </div>
+                                </div>
+                                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shrink-0 ml-2">
+                                  {file.words.length} {isVI ? 'mục từ' : 'items'}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* Cấp 2: Danh sách từ vựng trong file để tick chọn */}
+                        <div className="flex items-center justify-between bg-teal-50 border border-teal-200 rounded-xl px-4 py-2.5 gap-2">
+                          <div className="min-w-0">
+                            <div className="text-xs text-teal-700 font-semibold">
+                              {isVI ? 'Nguồn:' : 'Source:'} {currentDict.name}
+                            </div>
+                            <div className="text-sm font-bold text-slate-800 truncate">
+                              {dictCustomTopicInput.trim()
+                                ? `${isVI ? 'Chủ đề:' : 'Topic:'} "${dictCustomTopicInput.trim()}"`
+                                : currentFile.topic}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (dictSelectedWordIds.length === currentFile.words.length) {
+                                setDictSelectedWordIds([]);
+                              } else {
+                                setDictSelectedWordIds(currentFile.words.map((w) => w.id));
+                              }
+                            }}
+                            className="text-xs font-bold text-teal-700 hover:underline shrink-0 cursor-pointer"
+                          >
+                            {dictSelectedWordIds.length === currentFile.words.length
+                              ? isVI
+                                ? 'Bỏ chọn tất cả'
+                                : 'Deselect all'
+                              : isVI
+                              ? 'Chọn tất cả'
+                              : 'Select all'}
+                          </button>
+                        </div>
+
+                        <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                          {currentFile.words.map((item) => {
+                            const checked = dictSelectedWordIds.includes(item.id);
+                            return (
+                              <div
+                                key={item.id}
+                                onClick={() => {
+                                  setDictSelectedWordIds((prev) =>
+                                    prev.includes(item.id)
+                                      ? prev.filter((id) => id !== item.id)
+                                      : [...prev, item.id]
+                                  );
+                                }}
+                                className={`flex items-start gap-3 p-3.5 cursor-pointer transition ${
+                                  checked ? 'bg-teal-50/40' : 'bg-white hover:bg-slate-50'
+                                }`}
+                              >
+                                <div className="mt-0.5 text-teal-600 shrink-0">
+                                  {checked ? (
+                                    <CheckSquare className="w-5 h-5" />
+                                  ) : (
+                                    <Square className="w-5 h-5 text-slate-400" />
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="font-bold text-slate-800 text-sm">
+                                      {item.word}
+                                    </span>
+                                    <span className="text-xs text-slate-500 font-mono">
+                                      {item.ipa}
+                                    </span>
+                                    <span className="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">
+                                      {dictSelectedLevel}
+                                    </span>
+                                  </div>
+                                  <div className="text-xs sm:text-sm text-teal-800 font-semibold mt-0.5">
+                                    {item.meaning}
+                                  </div>
+                                  <div className="text-xs text-slate-500 italic mt-1">
+                                    "{item.example}"
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Footer */}
+                  <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-200 gap-2">
+                    {dictDemoStep === 1 ? (
+                      <>
+                        <span className="text-xs text-slate-500 flex items-center gap-1">
+                          <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          {isVI
+                            ? 'Chế độ Demo giao diện phục vụ báo cáo'
+                            : 'Interactive Dictionary Demo Mode'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setDictDemoStep(2)}
+                          style={{ backgroundColor: themeColor }}
+                          className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-bold hover:opacity-90 transition cursor-pointer"
+                        >
+                          {isVI ? 'Tiếp tục: Chọn từ vựng' : 'Next: Select Words'}
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setDictDemoStep(1)}
+                          className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+                        >
+                          <ArrowLeft className="w-4 h-4" />
+                          {isVI ? 'Quay lại Cấp 1' : 'Back to Step 1'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={dictSelectedWordIds.length === 0}
+                          onClick={() => {
+                            const chosenWords = currentFile.words.filter((w) =>
+                              dictSelectedWordIds.includes(w.id)
+                            );
+                            if (chosenWords.length === 0) return;
+
+                            const baseTopic = dictCustomTopicInput.trim()
+                              ? `${dictCustomTopicInput.trim()} (${currentDict.name.split(' ')[0]})`
+                              : currentFile.topic;
+
+                            const formattedWords = chosenWords.map((item, idx) => {
+                              const parts = item.word.trim().split(/\s+/);
+                              return {
+                                id: Date.now() + idx + Math.random(),
+                                word: item.word,
+                                word1: parts[0] || item.word,
+                                word2: parts.slice(1).join(' '),
+                                pronunciation: item.ipa,
+                                meaning: item.meaning,
+                                pos: item.pos || 'Phrasal verb',
+                                category: 'Communication',
+                                example: item.example,
+                                owned: false,
+                              };
+                            });
+
+                            const newCourseObj = {
+                              id: Date.now(),
+                              title: baseTopic,
+                              description: `${currentDict.name} • ${dictSelectedLevel}`,
+                              fileName: currentFile.fileName,
+                              bookmarked: false,
+                              folderId: selectedFolderId || null,
+                              words: formattedWords,
+                            };
+
+                            saveCoursesToStorage([...courses, newCourseObj]);
+                            setDictDemoStep(1);
+                            setDictCustomTopicInput('');
+                            setShowDictDemoModal(false);
+                            setActiveTab('vocabulary');
+                            setVocabView('main');
+                            if (!selectedFolderId) {
+                              setVocabFilterTab('all-courses');
+                            }
+                          }}
+                          style={{ backgroundColor: themeColor }}
+                          className="flex items-center gap-1.5 px-5 py-2 rounded-xl disabled:opacity-50 text-white text-xs sm:text-sm font-bold hover:opacity-90 transition cursor-pointer"
+                        >
+                          <FolderPlus className="w-4 h-4" />
+                          {isVI
+                            ? `Tạo bộ từ (${dictSelectedWordIds.length} từ)`
+                            : `Create Word Set (${dictSelectedWordIds.length} words)`}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
         </div>
       </div>
     </div>
