@@ -38,26 +38,24 @@ import {
   Gauge,
 } from 'lucide-react';
 
-// Dữ liệu từ vựng trong Community:
-// - 2 bộ demo đề xuất từ bộ từ điển chuẩn Oxford (Cooking & Travel) -> author: '4sTheCase Official'
-// - 6 bộ từ vựng do người dùng cộng đồng tải lên chia sẻ -> author: Huyền, Đạt Phúc, Ashley, Thanh Hà, Minh Anh, Anna
+// Dữ liệu từ vựng trong Community (gộp chung file do Admin đăng tải và file do User chia sẻ):
+// - File do Admin đăng tải có gắn band CEFR để hệ thống tự động gợi ý các từ thuộc band mục tiêu (userTargetLevel)
 const COMMUNITY_TOPICS = [
   {
-    id: 'dict-cooking',
+    id: 'admin-cooking',
     title: 'Cooking',
     icon: '🍳',
     iconBg: 'bg-amber-50 text-amber-600',
-    sourceType: 'official',
-    author: '4sTheCase Official',
-    dictionarySource: 'Oxford Standard Dictionary',
+    sourceType: 'admin',
+    author: 'Admin',
     downloads: 128,
-    subtitle: '7 word lists • Recommended by level',
     words: [
       {
         id: 701,
         word: 'cook a meal',
         word1: 'cook',
         word2: 'a meal',
+        level: 'A2',
         pronunciation: '/kʊk ə miːl/',
         meaning: 'nấu một bữa ăn',
         pos: 'verb',
@@ -66,20 +64,10 @@ const COMMUNITY_TOPICS = [
       },
       {
         id: 702,
-        word: 'prepare ingredients',
-        word1: 'prepare',
-        word2: 'ingredients',
-        pronunciation: '/prɪˈpeər ɪnˈɡriː.di.ənts/',
-        meaning: 'chuẩn bị nguyên liệu',
-        pos: 'verb',
-        category: 'Collocation',
-        example: 'She prepares the ingredients before cooking.',
-      },
-      {
-        id: 703,
         word: 'chop vegetables',
         word1: 'chop',
         word2: 'vegetables',
+        level: 'B1',
         pronunciation: '/tʃɒp ˈvedʒ.tə.bəlz/',
         meaning: 'thái rau củ',
         pos: 'verb',
@@ -87,67 +75,82 @@ const COMMUNITY_TOPICS = [
         example: 'He chops vegetables for the soup.',
       },
       {
-        id: 704,
-        word: 'cut up',
-        word1: 'cut',
-        word2: 'up',
-        pronunciation: '/kʌt ʌp/',
-        meaning: 'cắt nhỏ',
+        id: 703,
+        word: 'simmer gently',
+        word1: 'simmer',
+        word2: 'gently',
+        level: 'B2',
+        pronunciation: '/ˈsɪm.ər ˈdʒent.li/',
+        meaning: 'đun nhỏ lửa, ninh liu riu',
         pos: 'verb',
+        category: 'Collocation',
+        example: 'Cover the pan and let the sauce simmer gently for 15 minutes.',
+      },
+      {
+        id: 704,
+        word: 'whip up',
+        word1: 'whip',
+        word2: 'up',
+        level: 'B2',
+        pronunciation: '/wɪp ʌp/',
+        meaning: 'nấu nhanh một bữa ăn đơn giản',
+        pos: 'Phrasal verb',
         category: 'Phrasal Verb',
-        example: 'Cut up the carrots into small pieces.',
+        example: 'I can whip up a quick pasta dish in ten minutes.',
       },
       {
         id: 705,
-        word: 'chop up',
-        word1: 'chop',
-        word2: 'up',
-        pronunciation: '/tʃɒp ʌp/',
-        meaning: 'băm, thái nhỏ',
+        word: 'season to taste',
+        word1: 'season',
+        word2: 'to taste',
+        level: 'B2',
+        pronunciation: '/ˈsiː.zən tə teɪst/',
+        meaning: 'nêm nếm gia vị cho vừa ăn',
         pos: 'verb',
-        category: 'Phrasal Verb',
-        example: 'Chop up the garlic before cooking.',
+        category: 'Collocation',
+        example: 'Add salt and black pepper, then season to taste.',
       },
       {
         id: 706,
-        word: 'heat up',
-        word1: 'heat',
-        word2: 'up',
-        pronunciation: '/hiːt ʌp/',
-        meaning: 'hâm nóng',
+        word: 'bring to the boil',
+        word1: 'bring',
+        word2: 'to the boil',
+        level: 'C1',
+        pronunciation: '/brɪŋ tə ðə bɔɪl/',
+        meaning: 'đun sôi bùng lên',
         pos: 'verb',
-        category: 'Phrasal Verb',
-        example: 'Can you heat up the soup?',
+        category: 'Collocation',
+        example: 'Bring the stock to the boil before adding the noodles.',
       },
       {
         id: 707,
-        word: 'warm up',
-        word1: 'warm',
+        word: 'heat up',
+        word1: 'heat',
         word2: 'up',
-        pronunciation: '/wɔːm ʌp/',
-        meaning: 'làm ấm, hâm nóng',
-        pos: 'verb',
+        level: 'B1',
+        pronunciation: '/hiːt ʌp/',
+        meaning: 'hâm nóng',
+        pos: 'Phrasal verb',
         category: 'Phrasal Verb',
-        example: 'I warmed up the leftover food.',
+        example: 'Can you heat up the soup?',
       },
     ],
   },
   {
-    id: 'dict-travel',
+    id: 'admin-travel',
     title: 'Travel',
     icon: '✈️',
     iconBg: 'bg-sky-50 text-sky-600',
-    sourceType: 'official',
-    author: '4sTheCase Official',
-    dictionarySource: 'Oxford Standard Dictionary',
+    sourceType: 'admin',
+    author: 'Admin',
     downloads: 154,
-    subtitle: '12 word lists • Recommended by level',
     words: [
       {
         id: 801,
         word: 'book a flight',
         word1: 'book',
         word2: 'a flight',
+        level: 'A2',
         pronunciation: '/bʊk ə flaɪt/',
         meaning: 'đặt vé máy bay',
         pos: 'verb',
@@ -156,75 +159,10 @@ const COMMUNITY_TOPICS = [
       },
       {
         id: 802,
-        word: 'book accommodation',
-        word1: 'book',
-        word2: 'accommodation',
-        pronunciation: '/bʊk əˌkɒməˈdeɪʃən/',
-        meaning: 'đặt chỗ ở',
-        pos: 'verb',
-        category: 'Collocation',
-        example: 'We booked accommodation near the city centre.',
-      },
-      {
-        id: 803,
-        word: 'buy a ticket',
-        word1: 'buy',
-        word2: 'a ticket',
-        pronunciation: '/baɪ ə ˈtɪkɪt/',
-        meaning: 'mua vé',
-        pos: 'verb',
-        category: 'Collocation',
-        example: 'You should buy a ticket before boarding the train.',
-      },
-      {
-        id: 804,
-        word: 'catch a bus',
-        word1: 'catch',
-        word2: 'a bus',
-        pronunciation: '/kætʃ ə bʌs/',
-        meaning: 'đón/bắt xe buýt',
-        pos: 'verb',
-        category: 'Collocation',
-        example: 'We caught a bus to the beach.',
-      },
-      {
-        id: 805,
-        word: 'miss a flight',
-        word1: 'miss',
-        word2: 'a flight',
-        pronunciation: '/mɪs ə flaɪt/',
-        meaning: 'lỡ chuyến bay',
-        pos: 'verb',
-        category: 'Collocation',
-        example: 'He missed his flight because he arrived late.',
-      },
-      {
-        id: 806,
-        word: 'pack your luggage',
-        word1: 'pack',
-        word2: 'your luggage',
-        pronunciation: '/pæk jɔː ˈlʌɡɪdʒ/',
-        meaning: 'đóng gói hành lý',
-        pos: 'verb',
-        category: 'Collocation',
-        example: 'I packed my luggage the night before the trip.',
-      },
-      {
-        id: 807,
-        word: 'travel abroad',
-        word1: 'travel',
-        word2: 'abroad',
-        pronunciation: '/ˈtrævəl əˈbrɔːd/',
-        meaning: 'đi du lịch nước ngoài',
-        pos: 'verb',
-        category: 'Collocation',
-        example: 'My family hopes to travel abroad next year.',
-      },
-      {
-        id: 808,
         word: 'go sightseeing',
         word1: 'go',
         word2: 'sightseeing',
+        level: 'B1',
         pronunciation: '/ɡəʊ ˈsaɪtˌsiːɪŋ/',
         meaning: 'đi tham quan',
         pos: 'verb',
@@ -232,43 +170,59 @@ const COMMUNITY_TOPICS = [
         example: 'We went sightseeing around the old town.',
       },
       {
-        id: 809,
-        word: 'take a trip',
-        word1: 'take',
-        word2: 'a trip',
-        pronunciation: '/teɪk ə trɪp/',
-        meaning: 'đi một chuyến',
+        id: 803,
+        word: 'embark on a journey',
+        word1: 'embark on',
+        word2: 'a journey',
+        level: 'B2',
+        pronunciation: '/ɪmˈbɑːk ɒn ə ˈdʒɜː.ni/',
+        meaning: 'bắt đầu một chuyến hành trình',
         pos: 'verb',
         category: 'Collocation',
-        example: 'They are taking a trip to Da Lat this weekend.',
+        example: 'They embarked on a six-month journey across Southeast Asia.',
       },
       {
-        id: 810,
-        word: 'make a reservation',
-        word1: 'make',
-        word2: 'a reservation',
-        pronunciation: '/meɪk ə ˌrezəˈveɪʃən/',
-        meaning: 'đặt chỗ trước',
+        id: 804,
+        word: 'off the beaten track',
+        word1: 'off',
+        word2: 'the beaten track',
+        level: 'B2',
+        pronunciation: '/ɒf ðə ˈbiː.tən træk/',
+        meaning: 'nơi hẻo lánh, ít khách du lịch biết đến',
+        pos: 'Phrase / Idiom',
+        category: 'Collocation',
+        example: 'We prefer staying in small villages off the beaten track.',
+      },
+      {
+        id: 805,
+        word: 'stop over',
+        word1: 'stop',
+        word2: 'over',
+        level: 'B2',
+        pronunciation: '/stɒp ˈəʊ.vər/',
+        meaning: 'quá cảnh, dừng chân ngắn giữa chuyến bay',
+        pos: 'Phrasal verb',
+        category: 'Phrasal Verb',
+        example: 'We stopped over in Singapore for two nights on our way to Sydney.',
+      },
+      {
+        id: 806,
+        word: 'soak up the atmosphere',
+        word1: 'soak up',
+        word2: 'the atmosphere',
+        level: 'C1',
+        pronunciation: '/səʊk ʌp ði ˈæt.mə.sfɪər/',
+        meaning: 'tận hưởng trọn vẹn bầu không khí địa phương',
         pos: 'verb',
         category: 'Collocation',
-        example: 'I made a reservation at a hotel near the station.',
+        example: 'Tourists love sitting at street cafés to soak up the atmosphere.',
       },
       {
-        id: 811,
-        word: 'rent a car',
-        word1: 'rent',
-        word2: 'a car',
-        pronunciation: '/rent ə kɑːr/',
-        meaning: 'thuê xe ô tô',
-        pos: 'verb',
-        category: 'Collocation',
-        example: 'We rented a car to explore the countryside.',
-      },
-      {
-        id: 812,
+        id: 807,
         word: 'exchange currency',
         word1: 'exchange',
         word2: 'currency',
+        level: 'B1',
         pronunciation: '/ɪksˈtʃeɪndʒ ˈkʌrənsi/',
         meaning: 'đổi ngoại tệ',
         pos: 'verb',
@@ -285,7 +239,6 @@ const COMMUNITY_TOPICS = [
     sourceType: 'user',
     author: 'Huyền',
     downloads: 18,
-    subtitle: '5 word lists • Everyday spoken phrases',
     words: [
       {
         id: 101,
@@ -329,7 +282,6 @@ const COMMUNITY_TOPICS = [
     sourceType: 'user',
     author: 'Đạt Phúc',
     downloads: 14,
-    subtitle: '20 word lists • Workplace & meetings',
     words: [
       {
         id: 201,
@@ -373,7 +325,6 @@ const COMMUNITY_TOPICS = [
     sourceType: 'user',
     author: 'Ashley',
     downloads: 22,
-    subtitle: '8 word lists • Airport & hotel phrases',
     words: [
       {
         id: 301,
@@ -417,7 +368,6 @@ const COMMUNITY_TOPICS = [
     sourceType: 'user',
     author: 'Thanh Hà',
     downloads: 11,
-    subtitle: '32 word lists • Daily Communication',
     words: [
       {
         id: 401,
@@ -461,7 +411,6 @@ const COMMUNITY_TOPICS = [
     sourceType: 'user',
     author: 'Minh Anh',
     downloads: 9,
-    subtitle: '4 word lists • Daily Communication',
     words: [
       {
         id: 501,
@@ -505,7 +454,6 @@ const COMMUNITY_TOPICS = [
     sourceType: 'user',
     author: 'Anna',
     downloads: 16,
-    subtitle: '2 word lists • Business English',
     words: [
       {
         id: 601,
@@ -1190,6 +1138,8 @@ export default function App() {
   // Vocabulary sub-views & modals
   const [vocabView, setVocabView] = useState('main');
   const [selectedCourseId, setSelectedCourseId] = useState(null);
+  const [selectedCommunityTopic, setSelectedCommunityTopic] = useState(null);
+  const [communityToast, setCommunityToast] = useState(null);
   const [addModalStep, setAddModalStep] = useState(null);
   const [communityConfirmTopic, setCommunityConfirmTopic] = useState(null);
   const [communityError, setCommunityError] = useState('');
@@ -1746,6 +1696,68 @@ export default function App() {
     reader.readAsArrayBuffer(file);
   };
 
+  // Lấy danh sách từ phù hợp của topic Community (Tính năng ẩn: file Admin tự động lọc một số từ thuộc band mục tiêu của user)
+  const getCommunityTopicWordsForUser = (topic) => {
+    if (!topic) return [];
+    if (topic.sourceType === 'admin') {
+      const targetBand = (userTargetLevel || userLevel || 'B2').toUpperCase();
+      const matchedBandWords = topic.words.filter(
+        (w) => (w.level || '').toUpperCase() === targetBand
+      );
+      if (matchedBandWords.length > 0) {
+        return matchedBandWords;
+      }
+      return topic.words.slice(0, 3);
+    }
+    return topic.words;
+  };
+
+  const showCommunityToastMessage = (text, type = 'success') => {
+    setCommunityToast({ text, type });
+    setTimeout(() => {
+      setCommunityToast((prev) => (prev && prev.text === text ? null : prev));
+    }, 3200);
+  };
+
+  // Tải trực tiếp bộ từ mẫu từ Community vào Voca (không hiện hộp thoại confirm)
+  const handleDirectDownloadCommunityTopic = (topic) => {
+    if (!topic) return;
+    const exists = courses.some(
+      (c) => c.title.trim().toLowerCase() === topic.title.trim().toLowerCase()
+    );
+    if (exists) {
+      showCommunityToastMessage(
+        isVI
+          ? `Chủ đề "${topic.title}" đã có sẵn trong mục Voca của bạn!`
+          : `Topic "${topic.title}" already exists in your Voca library!`,
+        'warning'
+      );
+      return;
+    }
+
+    const selectedWords = getCommunityTopicWordsForUser(topic);
+    const copiedWords = selectedWords.map((w) => ({
+      ...w,
+      id: Date.now() + Math.random(),
+      owned: false,
+    }));
+    saveCoursesToStorage([
+      ...courses,
+      {
+        id: Date.now(),
+        title: topic.title,
+        fileName: `${topic.title.toLowerCase()}.csv`,
+        words: copiedWords,
+      },
+    ]);
+    showCommunityToastMessage(
+      isVI
+        ? `✓ Đã lưu "${topic.title}" (${copiedWords.length} từ) vào mục Voca!`
+        : `✓ Saved "${topic.title}" (${copiedWords.length} words) to Voca!`,
+      'success'
+    );
+  };
+
   // Thêm bộ từ mẫu từ Community
   const handleConfirmAddCommunityTopic = () => {
     if (!communityConfirmTopic) return;
@@ -1761,7 +1773,8 @@ export default function App() {
       return;
     }
 
-    const copiedWords = communityConfirmTopic.words.map((w) => ({
+    const selectedWords = getCommunityTopicWordsForUser(communityConfirmTopic);
+    const copiedWords = selectedWords.map((w) => ({
       ...w,
       id: Date.now() + Math.random(),
       owned: false,
@@ -3666,19 +3679,10 @@ export default function App() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <button
                         onClick={() => setVocabView('main')}
-                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer hover:bg-teal-50/60 transition"
                       >
                         <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;{' '}
                         {activeCourse.title}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setGameSelectCourseModal(activeCourse)}
-                        style={{ backgroundColor: themeColor }}
-                        className="px-4 py-1.5 rounded-full text-white text-xs font-bold cursor-pointer hover:opacity-90"
-                      >
-                        🎮 {isVI ? 'Luyện tập 4 Games với bộ này' : 'Practice 4 Games with this list'}
                       </button>
                     </div>
 
@@ -3760,7 +3764,7 @@ export default function App() {
 
                 {/* Community */}
                 {vocabView === 'community' && (
-                  <div className="space-y-6">
+                  <div className="space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <button
                         onClick={() => setVocabView('main')}
@@ -3770,90 +3774,36 @@ export default function App() {
                         Community
                       </button>
 
-                      <button
-                        onClick={handleDownloadTemplateCSV}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold hover:bg-teal-100 cursor-pointer transition"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        {isVI ? 'Tải File mẫu gốc (7 cột chuẩn)' : 'Download 7-Col CSV Template'}
-                      </button>
+                      {communityToast && (
+                        <div
+                          className={`px-4 py-2 rounded-full text-xs font-bold shadow-sm transition ${
+                            communityToast.type === 'warning'
+                              ? 'bg-amber-50 border border-amber-200 text-amber-800'
+                              : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                          }`}
+                        >
+                          {communityToast.text}
+                        </div>
+                      )}
                     </div>
 
-                    {/* PHẦN 1: ĐỀ XUẤT TỪ BỘ TỪ ĐIỂN CHUẨN OXFORD (DEMO 2 CHỦ ĐỀ: COOKING & TRAVEL) */}
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-extrabold uppercase tracking-wider">
-                          Oxford Dictionary • Level {userLevel || 'B1'}
-                        </span>
-                      </div>
-
-                      <div
-                        className={`grid gap-4 ${
-                          isMobileUI ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                        }`}
-                      >
-                        {COMMUNITY_TOPICS.filter((t) => t.sourceType === 'official').map((topic) => (
+                    <div
+                      className={`grid gap-4 ${
+                        isMobileUI ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                      }`}
+                    >
+                      {COMMUNITY_TOPICS.map((topic) => {
+                        const visibleWords = getCommunityTopicWordsForUser(topic);
+                        const isAdmin = topic.sourceType === 'admin';
+                        const isAlreadySaved = courses.some(
+                          (c) => c.title.trim().toLowerCase() === topic.title.trim().toLowerCase()
+                        );
+                        return (
                           <div
                             key={topic.id}
                             onClick={() => {
-                              setCommunityError('');
-                              setCommunityConfirmTopic(topic);
-                            }}
-                            className={`bg-white p-5 ${cardRadiusClass} border border-teal-200/80 hover:border-teal-600 shadow-xs hover:shadow-md cursor-pointer transition flex flex-col justify-between min-h-[168px]`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <div
-                                className={`w-10 h-10 rounded-xl ${
-                                  topic.iconBg || 'bg-teal-50 text-teal-700'
-                                } flex items-center justify-center text-lg`}
-                              >
-                                {topic.icon}
-                              </div>
-                              <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-bold">
-                                Oxford Dict
-                              </span>
-                            </div>
-
-                            <h4 className="font-extrabold text-base sm:text-lg text-slate-900 text-center my-4">
-                              {topic.title}
-                            </h4>
-
-                            <div className="flex items-center justify-between text-xs pt-1">
-                              <span className="text-slate-400 font-medium">
-                                {topic.words.length} word lists
-                              </span>
-                              <span className="inline-flex items-center gap-1.5 text-teal-700 font-extrabold">
-                                <Download className="w-3.5 h-3.5 text-teal-600" />
-                                <span className="text-[11px] text-slate-700 font-bold">
-                                  {topic.downloads}
-                                </span>
-                                <span>{topic.author}</span>
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* PHẦN 2: BỘ TỪ VỰNG DO NGƯỜI DÙNG TẢI LÊN CHIA SẺ CỘNG ĐỒNG */}
-                    <div className="space-y-3 pt-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold uppercase tracking-wider">
-                          Community Shared
-                        </span>
-                      </div>
-
-                      <div
-                        className={`grid gap-4 ${
-                          isMobileUI ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                        }`}
-                      >
-                        {COMMUNITY_TOPICS.filter((t) => t.sourceType !== 'official').map((topic) => (
-                          <div
-                            key={topic.id}
-                            onClick={() => {
-                              setCommunityError('');
-                              setCommunityConfirmTopic(topic);
+                              setSelectedCommunityTopic(topic);
+                              setVocabView('community-detail');
                             }}
                             className={`bg-white p-5 ${cardRadiusClass} border border-slate-100 hover:border-purple-400 shadow-xs hover:shadow-md cursor-pointer transition flex flex-col justify-between min-h-[168px]`}
                           >
@@ -3865,8 +3815,14 @@ export default function App() {
                               >
                                 {topic.icon}
                               </div>
-                              <span className="px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold">
-                                Public
+                              <span
+                                className={`px-3 py-1 rounded-full text-[11px] font-bold ${
+                                  isAdmin
+                                    ? 'bg-teal-50 text-teal-700'
+                                    : 'bg-purple-50 text-purple-700'
+                                }`}
+                              >
+                                {isAdmin ? 'Admin' : 'Public'}
                               </span>
                             </div>
 
@@ -3876,19 +3832,119 @@ export default function App() {
 
                             <div className="flex items-center justify-between text-xs pt-1">
                               <span className="text-slate-400 font-medium">
-                                {topic.words.length} word lists
+                                {visibleWords.length} word lists
                               </span>
-                              <span className="inline-flex items-center gap-1.5 text-slate-500 font-semibold">
-                                <Download className="w-3.5 h-3.5 text-slate-600" />
-                                <span className="text-[11px] text-slate-700 font-bold">
-                                  {topic.downloads}
-                                </span>
+                              <div className="inline-flex items-center gap-1.5 text-slate-500 font-semibold">
+                                <button
+                                  type="button"
+                                  title={
+                                    isAlreadySaved
+                                      ? isVI
+                                        ? 'Đã lưu vào Voca'
+                                        : 'Already in Voca'
+                                      : isVI
+                                      ? 'Tải trực tiếp vào Voca'
+                                      : 'Download directly to Voca'
+                                  }
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDirectDownloadCommunityTopic(topic);
+                                  }}
+                                  className={`p-1.5 rounded-lg transition cursor-pointer inline-flex items-center gap-1 ${
+                                    isAlreadySaved
+                                      ? 'bg-emerald-50 text-emerald-600'
+                                      : 'hover:bg-teal-50 text-slate-600 hover:text-teal-700'
+                                  }`}
+                                >
+                                  {isAlreadySaved ? (
+                                    <Check className="w-3.5 h-3.5" />
+                                  ) : (
+                                    <Download className="w-3.5 h-3.5" />
+                                  )}
+                                  <span className="text-[11px] font-bold">{topic.downloads}</span>
+                                </button>
                                 <span>{topic.author}</span>
-                              </span>
+                              </div>
                             </div>
                           </div>
-                        ))}
-                      </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Màn hình xem chi tiết danh sách từ vựng khi bấm vào thẻ Community */}
+                {vocabView === 'community-detail' && selectedCommunityTopic && (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        onClick={() => setVocabView('community')}
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer hover:bg-teal-50/60 transition"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;{' '}
+                        {selectedCommunityTopic.title}
+                      </button>
+
+                      {communityToast && (
+                        <div
+                          className={`px-4 py-2 rounded-full text-xs font-bold shadow-sm transition ${
+                            communityToast.type === 'warning'
+                              ? 'bg-amber-50 border border-amber-200 text-amber-800'
+                              : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                          }`}
+                        >
+                          {communityToast.text}
+                        </div>
+                      )}
+                    </div>
+
+                    <div
+                      className={`bg-white ${cardRadiusClass} border border-slate-100 shadow-xs overflow-x-auto`}
+                    >
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-slate-100 text-xs font-bold text-slate-600 bg-slate-50/60">
+                            <th className="p-4">Word</th>
+                            <th className="p-4">Meaning</th>
+                            <th className="p-4">Part of speech</th>
+                            <th className="p-4">Example</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 text-sm">
+                          {getCommunityTopicWordsForUser(selectedCommunityTopic).map((item) => (
+                            <tr key={item.id} className="hover:bg-slate-50/70">
+                              <td className="p-4 font-bold text-slate-800">
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => speakWord(item.word)}
+                                    className="p-1.5 rounded-lg hover:bg-teal-50 text-slate-600 hover:text-teal-700 cursor-pointer shrink-0"
+                                  >
+                                    <Volume2 className="w-4 h-4" />
+                                  </button>
+                                  <div>
+                                    <div>{item.word}</div>
+                                    {item.pronunciation && (
+                                      <div className="text-[11px] font-normal text-slate-400">
+                                        {item.pronunciation}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="p-4 text-slate-600 text-xs sm:text-sm max-w-[210px]">
+                                {item.meaning}
+                              </td>
+                              <td className="p-4 text-xs font-semibold text-slate-600">
+                                {item.pos}
+                              </td>
+                              <td className="p-4 text-xs text-slate-600 max-w-xs leading-relaxed">
+                                {item.example}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
@@ -6291,9 +6347,13 @@ export default function App() {
                   Add "{communityConfirmTopic.title}" to your vocabulary?
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {communityConfirmTopic.sourceType === 'official'
-                    ? `Bộ từ vựng đề xuất từ từ điển chuẩn Oxford • ${communityConfirmTopic.words.length} cụm từ (${communityConfirmTopic.author})`
-                    : `Chia sẻ bởi ${communityConfirmTopic.author} • ${communityConfirmTopic.words.length} cụm từ`}
+                  {isVI
+                    ? `Chia sẻ bởi ${communityConfirmTopic.author} • ${
+                        getCommunityTopicWordsForUser(communityConfirmTopic).length
+                      } cụm từ`
+                    : `Shared by ${communityConfirmTopic.author} • ${
+                        getCommunityTopicWordsForUser(communityConfirmTopic).length
+                      } phrases`}
                 </p>
 
                 {communityError && (
@@ -6533,799 +6593,3 @@ export default function App() {
                           />
                         </div>
                       )}
-                    </div>
-
-                    <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                      <button
-                        type="button"
-                        onClick={() => setAddModalStep(null)}
-                        className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer shadow-xs"
-                      >
-                        Save Word
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {addModalStep === 'import' && (
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-extrabold">
-                      {isVI ? 'Tải lên file CSV / Excel' : 'Import CSV / Excel File'}
-                    </h3>
-
-                    <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
-                      <p className="text-xs font-extrabold text-amber-900">
-                        📋{' '}
-                        {isVI
-                          ? 'Hướng dẫn sử dụng File mẫu (7 cột A–G):'
-                          : 'How to use the 7-Column Template:'}
-                      </p>
-                      <ol className="list-decimal list-inside text-[11px] text-amber-900/90 space-y-1">
-                        <li>
-                          {isVI
-                            ? 'Bấm nút bên dưới để tải File mẫu (Word 1, Word 2, Pronunciation, Meaning, Part of Speech, Category, Example Sentence).'
-                            : 'Click below to download the 7-column template.'}
-                        </li>
-                        <li>
-                          {isVI
-                            ? 'Mở file bằng Excel/Google Sheets, điền từ vựng vào và lưu lại.'
-                            : 'Fill in your vocabulary in Excel/Google Sheets and save.'}
-                        </li>
-                        <li>
-                          {isVI
-                            ? 'Tải file lên tại đây (không cho phép trùng tên file hoặc chủ đề).'
-                            : 'Upload the file here (duplicate file/topic names are blocked).'}
-                        </li>
-                      </ol>
-                      <button
-                        type="button"
-                        onClick={handleDownloadTemplateCSV}
-                        className="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
-                      >
-                        <Download className="w-4 h-4" />
-                        {isVI ? 'Tải File mẫu (.CSV chuẩn Excel)' : 'Download Template (.CSV)'}
-                      </button>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        {isVI
-                          ? 'Tên chủ đề (Không được trùng tên cũ)'
-                          : 'Topic Name (Must be unique)'}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder={
-                          isVI
-                            ? 'Ví dụ: IELTS Speaking (để trống sẽ lấy tên file)'
-                            : 'e.g. IELTS Speaking (defaults to file name)'
-                        }
-                        value={importCourseName}
-                        onChange={(e) => {
-                          setImportCourseName(e.target.value);
-                          setImportError('');
-                        }}
-                        className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-500"
-                      />
-                    </div>
-
-                    <div className="border-2 border-dashed border-blue-300 rounded-2xl p-5 bg-blue-50/40 text-center">
-                      <Upload className="w-8 h-8 text-blue-500 mx-auto mb-2" />
-                      <p className="text-xs font-bold mb-1">
-                        {isVI
-                          ? 'Chọn file đã thêm từ vựng (.csv, .xlsx, .xls)'
-                          : 'Select your updated file (.csv, .xlsx, .xls)'}
-                      </p>
-                      <input
-                        type="file"
-                        accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-                        onChange={handleFileUpload}
-                        className="text-xs max-w-full cursor-pointer"
-                      />
-                    </div>
-
-                    {importError && (
-                      <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">
-                        ⚠️ {importError}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Modal User Profile + ĐỒNG BỘ TÀI KHOẢN GIỮA MÁY TÍNH VÀ ĐIỆN THOẠI */}
-          {showProfileModal && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-md w-full relative space-y-4 max-h-[90vh] overflow-y-auto">
-                <button
-                  onClick={() => setShowProfileModal(false)}
-                  className="absolute top-5 right-5 text-slate-400"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-                <div className="flex items-center gap-3.5">
-                  <div className="w-14 h-14 rounded-full bg-sky-500 text-white text-xl font-bold flex items-center justify-center uppercase shrink-0">
-                    {userDisplayName.charAt(0) || 'U'}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-extrabold truncate">{userDisplayName}</h3>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold">
-                        👑 {userLevel || 'B1'}
-                      </span>
-                      {userTargetLevel && (
-                        <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold">
-                          Goal: {userTargetLevel}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-500 truncate">{currentUserEmail}</p>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-slate-600">
-                    {isVI ? 'Họ và tên hiển thị' : 'Full Name'}
-                  </label>
-                  <input
-                    type="text"
-                    value={editNameInput}
-                    onChange={(e) => setEditNameInput(e.target.value)}
-                    className="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="text-xs font-bold text-slate-600">
-                      {isVI ? 'Trình độ hiện tại' : 'Current Level'}
-                    </label>
-                    <select
-                      value={userLevel || 'B1'}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setUserLevel(val);
-                        localStorage.setItem(`4s_level_${currentUserEmail}`, val);
-                      }}
-                      className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white"
-                    >
-                      {CEFR_LEVEL_OPTIONS.map((opt) => (
-                        <option key={opt.code} value={opt.code}>
-                          {opt.code}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-slate-600">
-                      {isVI ? 'Mục tiêu đầu ra' : 'Target Goal'}
-                    </label>
-                    <select
-                      value={userTargetLevel || 'B2'}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setUserTargetLevel(val);
-                        localStorage.setItem(`4s_target_${currentUserEmail}`, val);
-                      }}
-                      className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white"
-                    >
-                      {CEFR_LEVEL_OPTIONS.map((opt) => (
-                        <option key={opt.code} value={opt.code}>
-                          {opt.code}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => {
-                    const clean = editNameInput.trim();
-                    if (clean) {
-                      setCurrentUserFullName(clean);
-                      localStorage.setItem('4s_current_user_name', clean);
-                      const updatedUsers = registeredUsers.map((u) =>
-                        u.email === currentUserEmail ? { ...u, fullName: clean } : u
-                      );
-                      setRegisteredUsers(updatedUsers);
-                      localStorage.setItem('4s_registered_users_v2', JSON.stringify(updatedUsers));
-                    }
-                    setShowProfileModal(false);
-                  }}
-                  style={{ backgroundColor: themeColor }}
-                  className="w-full py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
-                >
-                  {isVI ? 'Lưu thay đổi' : 'Save Changes'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Modal System Settings (Sửa lỗi đọc 2 lần + Thêm điều chỉnh tốc độ phát dưới Volume) */}
-          {showSettingsModal && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full relative space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-                <button
-                  onClick={() => setShowSettingsModal(false)}
-                  className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-                <h3 className="text-xl font-extrabold flex items-center gap-2 text-slate-900">
-                  ⚙️ {isVI ? 'Cài đặt hệ thống' : 'System Settings'}
-                </h3>
-
-                {/* Giọng đọc Nam / Nữ Anh - Anh & Anh - Mỹ */}
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-bold text-slate-800">
-                      {isVI ? 'Giọng đọc & Giới tính' : 'Voice Accent & Gender'}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        speakWord(
-                          voiceOption.startsWith('en-GB')
-                            ? 'Hello! This is British English pronunciation.'
-                            : 'Hello! This is American English pronunciation.'
-                        )
-                      }
-                      className="px-3 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold cursor-pointer"
-                    >
-                      ▶️ {isVI ? 'Nghe thử' : 'Test Voice'}
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
-                      <p className="text-xs font-extrabold text-slate-700 text-center">
-                        🇬🇧 English (UK)
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setVoiceOption('en-GB-female');
-                          speakWord('British English female voice');
-                        }}
-                        style={
-                          voiceOption === 'en-GB-female' ? { backgroundColor: themeColor } : {}
-                        }
-                        className={`w-full py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
-                          voiceOption === 'en-GB-female'
-                            ? 'text-white shadow-xs'
-                            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        👩 Female
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setVoiceOption('en-GB-male');
-                          speakWord('British English male voice');
-                        }}
-                        style={voiceOption === 'en-GB-male' ? { backgroundColor: themeColor } : {}}
-                        className={`w-full py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
-                          voiceOption === 'en-GB-male'
-                            ? 'text-white shadow-xs'
-                            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        👨 Male
-                      </button>
-                    </div>
-
-                    <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
-                      <p className="text-xs font-extrabold text-slate-700 text-center">
-                        🇺🇸 English (US)
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setVoiceOption('en-US-female');
-                          speakWord('American English female voice');
-                        }}
-                        style={
-                          voiceOption === 'en-US-female' ? { backgroundColor: themeColor } : {}
-                        }
-                        className={`w-full py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
-                          voiceOption === 'en-US-female'
-                            ? 'text-white shadow-xs'
-                            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        👩 Female
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setVoiceOption('en-US-male');
-                          speakWord('American English male voice');
-                        }}
-                        style={voiceOption === 'en-US-male' ? { backgroundColor: themeColor } : {}}
-                        className={`w-full py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
-                          voiceOption === 'en-US-male'
-                            ? 'text-white shadow-xs'
-                            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        👨 Male
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Display Language */}
-                <div className="flex justify-between items-center">
-                  <div>
-                    <p className="text-sm font-bold text-slate-800">
-                      {isVI ? 'Ngôn ngữ hiển thị' : 'Display Language'}
-                    </p>
-                  </div>
-                  <select
-                    value={displayLang}
-                    onChange={(e) => setDisplayLang(e.target.value)}
-                    className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white cursor-pointer"
-                  >
-                    <option value="en">🇺🇸 English</option>
-                    <option value="vi">🇻🇳 Tiếng Việt</option>
-                  </select>
-                </div>
-
-                {/* Volume */}
-                <div className="flex justify-between items-center gap-4">
-                  <div>
-                    <p className="text-sm font-bold text-slate-800">
-                      {isVI ? 'Âm thanh & Phát âm' : 'Background Audio'}
-                    </p>
-                    <p className="text-xs font-bold text-teal-700">Volume: {volume}%</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={volume}
-                      onChange={(e) => setVolume(Number(e.target.value))}
-                      className="w-28 accent-teal-600 cursor-pointer"
-                    />
-                    <input
-                      type="checkbox"
-                      checked={bgMusicOn}
-                      onChange={(e) => setBgMusicOn(e.target.checked)}
-                      className="w-4 h-4 accent-teal-600 cursor-pointer"
-                    />
-                  </div>
-                </div>
-
-                {/* Playback Speed (Đặt ngay dưới Volume: 0.5x, 0.75x, 1x, 1.25x, 1.5x) */}
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                      <Gauge className="w-4 h-4 text-teal-700" />
-                      {isVI ? 'Tốc độ phát âm' : 'Playback Speed'}
-                    </p>
-                    <span className="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold">
-                      {speechRate}x
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {PLAYBACK_SPEED_OPTIONS.map((rate) => {
-                      const isSelected = speechRate === rate;
-                      return (
-                        <button
-                          key={rate}
-                          type="button"
-                          onClick={() => {
-                            setSpeechRate(rate);
-                            speakWord('Practice makes perfect', rate);
-                          }}
-                          style={isSelected ? { backgroundColor: themeColor } : {}}
-                          className={`py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
-                            isSelected
-                              ? 'text-white shadow-xs'
-                              : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                          }`}
-                        >
-                          {rate}x
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Delete Account */}
-                <div className="p-4 rounded-2xl bg-red-50 border border-red-200 flex justify-between items-center">
-                  <div>
-                    <p className="text-sm font-bold text-red-700">
-                      {isVI ? 'Xóa tài khoản' : 'Delete Account'}
-                    </p>
-                    <p className="text-[11px] text-red-500">
-                      {isVI
-                        ? 'Xóa vĩnh viễn toàn bộ từ vựng & chuỗi ngày học'
-                        : 'Permanently erase phrases & streak'}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setShowDeleteConfirm(true)}
-                    className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold cursor-pointer"
-                  >
-                    {isVI ? 'Xóa' : 'Delete'}
-                  </button>
-                </div>
-
-                {showDeleteConfirm && (
-                  <div className="p-4 rounded-2xl bg-red-100 text-center space-y-2">
-                    <p className="text-xs font-bold text-red-900">
-                      {isVI ? 'Bạn chắc chắn muốn xóa toàn bộ tài khoản?' : 'Are you sure?'}
-                    </p>
-                    <div className="flex justify-center gap-2">
-                      <button
-                        onClick={() => {
-                          const remainingUsers = registeredUsers.filter(
-                            (u) => u.email !== currentUserEmail
-                          );
-                          setRegisteredUsers(remainingUsers);
-                          localStorage.setItem(
-                            '4s_registered_users_v2',
-                            JSON.stringify(remainingUsers)
-                          );
-                          localStorage.removeItem(`4s_courses_${currentUserEmail}`);
-                          localStorage.removeItem(`4s_folders_${currentUserEmail}`);
-                          localStorage.removeItem('4s_current_user');
-                          localStorage.removeItem('4s_current_user_name');
-                          setShowDeleteConfirm(false);
-                          setShowSettingsModal(false);
-                          setIsLoggedIn(false);
-                        }}
-                        className="px-3 py-1 bg-red-600 text-white rounded-lg text-xs font-bold"
-                      >
-                        Yes, Delete
-                      </button>
-                      <button
-                        onClick={() => setShowDeleteConfirm(false)}
-                        className="px-3 py-1 bg-white rounded-lg text-xs font-bold"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Modal Add Folder (Gom từ 2 file Voca trở lên thành 1 Folder) */}
-          {showAddFolderModal && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-sm w-full relative shadow-2xl space-y-4">
-                <button
-                  onClick={() => setShowAddFolderModal(false)}
-                  className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                    <FolderPlus className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-extrabold text-slate-900">
-                      {isVI ? 'Tạo Folder mới' : 'Create New Folder'}
-                    </h3>
-                    <p className="text-[11px] text-slate-500">
-                      {isVI
-                        ? `Đang gom ${selectedVocaIds.length} thẻ Voca đã chọn`
-                        : `Grouping ${selectedVocaIds.length} selected Voca files`}
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    {isVI ? 'Tên Folder' : 'Folder Name'}
-                  </label>
-                  <input
-                    type="text"
-                    autoFocus
-                    placeholder="e.g. Travel, IEM, IELTS Unit 1-3..."
-                    value={newFolderName}
-                    onChange={(e) => setNewFolderName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-teal-600"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowAddFolderModal(false)}
-                    className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer"
-                  >
-                    {isVI ? 'Hủy' : 'Cancel'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const cleanName = newFolderName.trim();
-                      if (!cleanName) return;
-                      const newFolder = { id: Date.now(), name: cleanName };
-                      saveFoldersToStorage([...folders, newFolder]);
-                      const updatedCourses = courses.map((c) =>
-                        selectedVocaIds.includes(c.id) ? { ...c, folderId: newFolder.id } : c
-                      );
-                      saveCoursesToStorage(updatedCourses);
-                      setSelectedVocaIds([]);
-                      setVocabFilterTab('all-folders');
-                      setSelectedFolderId(null);
-                      setShowAddFolderModal(false);
-                    }}
-                    style={{ backgroundColor: themeColor }}
-                    className="px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
-                  >
-                    {isVI ? 'Tạo Folder' : 'Create Folder'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Modal Đổi tên file Voca */}
-          {renameCourseTarget && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-sm w-full relative shadow-2xl space-y-4">
-                <h3 className="text-base font-extrabold text-slate-900">
-                  {isVI ? 'Đổi tên tệp từ vựng' : 'Rename Voca File'}
-                </h3>
-                <input
-                  type="text"
-                  autoFocus
-                  value={renameCourseInput}
-                  onChange={(e) => setRenameCourseInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-teal-600"
-                />
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setRenameCourseTarget(null)}
-                    className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer"
-                  >
-                    {isVI ? 'Hủy' : 'Cancel'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const clean = renameCourseInput.trim();
-                      if (!clean) return;
-                      const updated = courses.map((c) =>
-                        c.id === renameCourseTarget.id ? { ...c, title: clean } : c
-                      );
-                      saveCoursesToStorage(updated);
-                      setRenameCourseTarget(null);
-                    }}
-                    style={{ backgroundColor: themeColor }}
-                    className="px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
-                  >
-                    {isVI ? 'Lưu' : 'Save'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Modal Chuyển file Voca vào Folder */}
-          {moveFolderTargetCourse && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-sm w-full relative shadow-2xl space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-extrabold text-slate-900">
-                    {isVI
-                      ? `Chuyển "${moveFolderTargetCourse.title}" vào:`
-                      : `Move "${moveFolderTargetCourse.title}" to:`}
-                  </h3>
-                  <button
-                    onClick={() => setMoveFolderTargetCourse(null)}
-                    className="text-slate-400 hover:text-slate-700"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="space-y-2 max-h-60 overflow-y-auto">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const updated = courses.map((c) =>
-                        c.id === moveFolderTargetCourse.id ? { ...c, folderId: null } : c
-                      );
-                      saveCoursesToStorage(updated);
-                      setMoveFolderTargetCourse(null);
-                    }}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  >
-                    📂 {isVI ? 'Ngoài thư mục chính (Không thuộc Folder)' : 'Root Library (No Folder)'}
-                  </button>
-                  {folders.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => {
-                        const updated = courses.map((c) =>
-                          c.id === moveFolderTargetCourse.id ? { ...c, folderId: f.id } : c
-                        );
-                        saveCoursesToStorage(updated);
-                        setMoveFolderTargetCourse(null);
-                      }}
-                      className="w-full p-2.5 rounded-xl border border-slate-200 text-left text-xs font-bold text-teal-800 hover:bg-teal-50 cursor-pointer"
-                    >
-                      📁 {f.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Modal chọn Game khi bấm nút Learn trên thẻ Voca (Chơi riêng 1 Voca đó) */}
-          {gameSelectCourseModal && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">
-                      LEARN VOCA ({gameSelectCourseModal.words.length} WORDS)
-                    </span>
-                    <h3 className="text-lg font-extrabold text-slate-900">
-                      {gameSelectCourseModal.title}
-                    </h3>
-                  </div>
-                  <button
-                    onClick={() => setGameSelectCourseModal(null)}
-                    className="text-slate-400 hover:text-slate-700"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    {
-                      mode: 'flashcards',
-                      title: 'Flashcards',
-                      desc: 'Flip & memorize',
-                      bg: 'bg-amber-50 border-amber-200 text-amber-900',
-                    },
-                    {
-                      mode: 'matching',
-                      title: 'Word Matching',
-                      desc: 'Pair verb & meaning',
-                      bg: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-                    },
-                    {
-                      mode: 'dictation',
-                      title: 'Dictation',
-                      desc: 'Listen & type',
-                      bg: 'bg-blue-50 border-blue-200 text-blue-900',
-                    },
-                    {
-                      mode: 'spelling',
-                      title: 'Spelling',
-                      desc: 'Write from context',
-                      bg: 'bg-purple-50 border-purple-200 text-purple-900',
-                    },
-                  ].map((g) => (
-                    <button
-                      key={g.mode}
-                      type="button"
-                      onClick={() => {
-                        const target = gameSelectCourseModal;
-                        setGameSelectCourseModal(null);
-                        setActiveTab('games');
-                        beginGameSession(
-                          { type: 'course', id: target.id, title: target.title },
-                          g.mode
-                        );
-                      }}
-                      className={`p-4 rounded-2xl border text-left hover:scale-[1.02] transition cursor-pointer ${g.bg}`}
-                    >
-                      <p className="font-extrabold text-sm">{g.title}</p>
-                      <p className="text-[11px] opacity-80 mt-0.5">{g.desc}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Modal Khảo sát Trình độ tiếng Anh hiện tại & Mục tiêu (Sau khi đăng nhập lần đầu) */}
-          {showOnboardingModal && (
-            <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full relative shadow-2xl space-y-5">
-                <div className="flex items-center gap-3">
-                  <div
-                    style={{ backgroundColor: themeColor }}
-                    className="w-11 h-11 rounded-2xl text-white flex items-center justify-center shrink-0"
-                  >
-                    <GraduationCap className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-extrabold text-slate-900">
-                      {isVI
-                        ? `Chào ${userDisplayName}! Thiết lập lộ trình học`
-                        : `Welcome ${userDisplayName}! Set Your English Goal`}
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      {isVI
-                        ? 'Chọn trình độ hiện tại và mục tiêu để hệ thống đặt tên bài học chuẩn CEFR.'
-                        : 'Select your current level and target goal to personalize your Voca units.'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
-                      1. {isVI ? 'Trình độ tiếng Anh hiện tại của bạn:' : 'Current English Level:'}
-                    </label>
-                    <select
-                      value={onboardingCurrentInput}
-                      onChange={(e) => setOnboardingCurrentInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-800 focus:outline-none focus:border-teal-600"
-                    >
-                      {CEFR_LEVEL_OPTIONS.map((opt) => (
-                        <option key={opt.code} value={opt.code}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
-                      2. {isVI ? 'Mục tiêu bạn muốn đạt được:' : 'Target Output Goal:'}
-                    </label>
-                    <select
-                      value={onboardingTargetInput}
-                      onChange={(e) => setOnboardingTargetInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-800 focus:outline-none focus:border-teal-600"
-                    >
-                      {CEFR_LEVEL_OPTIONS.map((opt) => (
-                        <option key={opt.code} value={opt.code}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUserLevel(onboardingCurrentInput);
-                    setUserTargetLevel(onboardingTargetInput);
-                    if (currentUserEmail) {
-                      localStorage.setItem(`4s_level_${currentUserEmail}`, onboardingCurrentInput);
-                      localStorage.setItem(`4s_target_${currentUserEmail}`, onboardingTargetInput);
-                      }
-                    setShowOnboardingModal(false);
-                  }}
-                  style={{ backgroundColor: themeColor }}
-                  className="w-full py-3 rounded-xl text-white font-bold text-xs cursor-pointer hover:opacity-90 shadow-sm"
-                >
-                  {isVI ? 'Bắt đầu học ngay →' : 'Start Learning Now →'}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
