@@ -6593,3 +6593,609 @@ export default function App() {
                           />
                         </div>
                       )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setAddModalStep('choose')}
+                        className="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      >
+                        {isVI ? 'Quay lại' : 'Back'}
+                      </button>
+                      <button
+                        type="submit"
+                        style={{ backgroundColor: themeColor }}
+                        className="py-2.5 rounded-xl text-white text-xs font-bold hover:opacity-90 cursor-pointer"
+                      >
+                        {isVI ? 'Lưu từ vựng' : 'Save Word'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {addModalStep === 'import' && (
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="text-lg font-extrabold text-slate-900">
+                        {isVI ? 'Tải lên file CSV / Excel' : 'Import CSV / Excel'}
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {isVI
+                          ? 'Hỗ trợ định dạng .csv và .xlsx (7 cột chuẩn)'
+                          : 'Supports .csv and .xlsx formats (7 standard columns)'}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleDownloadTemplateCSV}
+                      className="w-full py-2.5 px-4 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold flex items-center justify-center gap-2 hover:bg-teal-100 cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" />
+                      {isVI ? 'Tải về File mẫu gốc (.csv)' : 'Download Sample Template (.csv)'}
+                    </button>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        {isVI ? 'Tên bộ từ vựng (tùy chọn)' : 'Topic Name (optional)'}
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={`VD: Voca_U${courses.length + 1}_${(
+                          userLevel || 'B1'
+                        ).toUpperCase()}`}
+                        value={importCourseName}
+                        onChange={(e) => {
+                          setImportCourseName(e.target.value);
+                          setImportError('');
+                        }}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                      />
+                    </div>
+
+                    <label className="block border-2 border-dashed border-blue-300 bg-blue-50/40 hover:bg-blue-50 rounded-2xl p-6 text-center cursor-pointer transition">
+                      <Upload className="w-7 h-7 text-blue-600 mx-auto mb-2" />
+                      <p className="text-xs font-extrabold text-slate-800">
+                        {isVI ? 'Chọn file .xlsx hoặc .csv từ máy' : 'Choose .xlsx or .csv file'}
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-1">
+                        Word 1 | Word 2 | IPA | Meaning | POS | Category | Example
+                      </p>
+                      <input
+                        type="file"
+                        accept=".csv,.xlsx,.xls"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                      />
+                    </label>
+
+                    {importError && (
+                      <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">
+                        ⚠️ {importError}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImportError('');
+                        setAddModalStep('choose');
+                      }}
+                      className="w-full py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    >
+                      {isVI ? 'Quay lại' : 'Back'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Modal Tạo Folder (gom từ 2 bộ từ đã tick chọn) */}
+          {showAddFolderModal && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const cleanName = newFolderName.trim();
+                  if (!cleanName) return;
+                  const newFolder = { id: Date.now(), name: cleanName };
+                  saveFoldersToStorage([...folders, newFolder]);
+                  const updatedCourses = courses.map((c) =>
+                    selectedVocaIds.includes(c.id) ? { ...c, folderId: newFolder.id } : c
+                  );
+                  saveCoursesToStorage(updatedCourses);
+                  setSelectedVocaIds([]);
+                  setNewFolderName('');
+                  setShowAddFolderModal(false);
+                  setVocabFilterTab('all-folders');
+                }}
+                className="bg-white rounded-3xl p-6 max-w-sm w-full relative shadow-2xl space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    📁 {isVI ? 'Tạo thư mục mới' : 'Create New Folder'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddFolderModal(false)}
+                    className="text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <p className="text-xs text-slate-500">
+                  {isVI
+                    ? `Gom ${selectedVocaIds.length} bộ từ đã chọn vào chung 1 Folder.`
+                    : `Group ${selectedVocaIds.length} selected Voca lists into one folder.`}
+                </p>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  placeholder={isVI ? 'Nhập tên Folder (VD: IELTS Unit 1-3)' : 'Enter folder name'}
+                  value={newFolderName}
+                  onChange={(e) => setNewFolderName(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-teal-600"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddFolderModal(false)}
+                    className="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer"
+                  >
+                    {isVI ? 'Hủy' : 'Cancel'}
+                  </button>
+                  <button
+                    type="submit"
+                    style={{ backgroundColor: themeColor }}
+                    className="py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
+                  >
+                    {isVI ? 'Tạo Folder' : 'Create'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Modal Đổi tên file Voca */}
+          {renameCourseTarget && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const clean = renameCourseInput.trim();
+                  if (!clean) return;
+                  const updated = courses.map((c) =>
+                    c.id === renameCourseTarget.id ? { ...c, title: clean } : c
+                  );
+                  saveCoursesToStorage(updated);
+                  setRenameCourseTarget(null);
+                }}
+                className="bg-white rounded-3xl p-6 max-w-sm w-full relative shadow-2xl space-y-4"
+              >
+                <h3 className="text-base font-extrabold text-slate-900">
+                  {isVI ? 'Đổi tên bộ từ vựng' : 'Rename Voca File'}
+                </h3>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  value={renameCourseInput}
+                  onChange={(e) => setRenameCourseInput(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-teal-600"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setRenameCourseTarget(null)}
+                    className="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer"
+                  >
+                    {isVI ? 'Hủy' : 'Cancel'}
+                  </button>
+                  <button
+                    type="submit"
+                    style={{ backgroundColor: themeColor }}
+                    className="py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
+                  >
+                    {isVI ? 'Lưu tên mới' : 'Save'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Modal Chuyển file Voca vào Folder */}
+          {moveFolderTargetCourse && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded-3xl p-6 max-w-sm w-full relative shadow-2xl space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    {isVI ? 'Chuyển vào Folder' : 'Move to Folder'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setMoveFolderTargetCourse(null)}
+                    className="text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const updated = courses.map((c) =>
+                        c.id === moveFolderTargetCourse.id ? { ...c, folderId: null } : c
+                      );
+                      saveCoursesToStorage(updated);
+                      setMoveFolderTargetCourse(null);
+                    }}
+                    className="w-full p-3 rounded-xl border border-slate-200 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    📂 {isVI ? 'Bỏ khỏi Folder (Ngoài danh sách chung)' : 'No Folder (Root)'}
+                  </button>
+                  {folders.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => {
+                        const updated = courses.map((c) =>
+                          c.id === moveFolderTargetCourse.id ? { ...c, folderId: f.id } : c
+                        );
+                        saveCoursesToStorage(updated);
+                        setMoveFolderTargetCourse(null);
+                      }}
+                      className="w-full p-3 rounded-xl border border-teal-200 bg-teal-50/40 text-left text-xs font-bold text-teal-900 hover:bg-teal-100 cursor-pointer"
+                    >
+                      📁 {f.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Modal chọn chế độ Game khi bấm nút "Learn" trên từng thẻ Voca */}
+          {gameSelectCourseModal && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">
+                      {gameSelectCourseModal.title}
+                    </span>
+                    <h3 className="text-base font-extrabold text-slate-900">
+                      {isVI ? 'Chọn chế độ luyện tập' : 'Choose Practice Mode'}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setGameSelectCourseModal(null)}
+                    className="text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { id: 'flashcards', title: 'Flashcards', desc: 'Lật thẻ ghi nhớ' },
+                    { id: 'matching', title: 'Word Matching', desc: 'Ghép từ & nghĩa' },
+                    { id: 'dictation', title: 'Dictation', desc: 'Nghe & chép chính tả' },
+                    { id: 'spelling', title: 'Spelling', desc: 'Luyện viết cụm từ' },
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => {
+                        const target = gameSelectCourseModal;
+                        setGameSelectCourseModal(null);
+                        setActiveTab('games');
+                        beginGameSession(
+                          { type: 'course', id: target.id, title: target.title },
+                          m.id
+                        );
+                      }}
+                      className="p-4 rounded-2xl border border-slate-200 hover:border-teal-600 hover:bg-teal-50/40 text-left transition cursor-pointer"
+                    >
+                      <p className="font-extrabold text-sm text-slate-900">{m.title}</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">{m.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Modal Hồ sơ cá nhân & Trình độ */}
+          {showProfileModal && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    {isVI ? 'Hồ sơ học tập' : 'Learner Profile'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowProfileModal(false)}
+                    className="text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    {isVI ? 'Họ và tên' : 'Full Name'}
+                  </label>
+                  <input
+                    type="text"
+                    value={editNameInput}
+                    onChange={(e) => setEditNameInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      {isVI ? 'Trình độ hiện tại' : 'Current Level'}
+                    </label>
+                    <select
+                      value={userLevel || 'B1'}
+                      onChange={(e) => {
+                        setUserLevel(e.target.value);
+                        localStorage.setItem(`4s_level_${currentUserEmail}`, e.target.value);
+                      }}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white"
+                    >
+                      {CEFR_LEVEL_OPTIONS.map((lvl) => (
+                        <option key={lvl.code} value={lvl.code}>
+                          {lvl.code}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      {isVI ? 'Mục tiêu' : 'Target Level'}
+                    </label>
+                    <select
+                      value={userTargetLevel || 'B2'}
+                      onChange={(e) => {
+                        setUserTargetLevel(e.target.value);
+                        localStorage.setItem(`4s_target_${currentUserEmail}`, e.target.value);
+                      }}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white"
+                    >
+                      {CEFR_LEVEL_OPTIONS.map((lvl) => (
+                        <option key={lvl.code} value={lvl.code}>
+                          {lvl.code}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex justify-between items-center pt-2">
+                  {!showDeleteConfirm ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowDeleteConfirm(true)}
+                      className="text-xs font-bold text-red-600 hover:underline cursor-pointer"
+                    >
+                      {isVI ? 'Xóa dữ liệu học tập' : 'Reset study data'}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        saveCoursesToStorage([]);
+                        saveFoldersToStorage([]);
+                        setShowDeleteConfirm(false);
+                        setShowProfileModal(false);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer"
+                    >
+                      {isVI ? 'Xác nhận xóa hết' : 'Confirm Reset'}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cleanName = editNameInput.trim();
+                      if (cleanName) {
+                        setCurrentUserFullName(cleanName);
+                        localStorage.setItem('4s_current_user_name', cleanName);
+                      }
+                      setShowProfileModal(false);
+                    }}
+                    style={{ backgroundColor: themeColor }}
+                    className="px-5 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
+                  >
+                    {isVI ? 'Lưu thay đổi' : 'Save Changes'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Modal Settings (Giọng đọc UK/US, Tốc độ phát, Âm lượng) */}
+          {showSettingsModal && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    ⚙️ {isVI ? 'Cài đặt âm thanh & Hệ thống' : 'Audio & System Settings'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowSettingsModal(false)}
+                    className="text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isVI ? 'Giọng đọc tiếng Anh (TTS)' : 'English Accent & Voice'}
+                  </label>
+                  <select
+                    value={voiceOption}
+                    onChange={(e) => setVoiceOption(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white"
+                  >
+                    <option value="en-GB-female">🇬🇧 UK English — Female (Sonia)</option>
+                    <option value="en-GB-male">🇬🇧 UK English — Male (Ryan)</option>
+                    <option value="en-US-female">🇺🇸 US English — Female (Aria)</option>
+                    <option value="en-US-male">🇺🇸 US English — Male (Guy)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isVI ? 'Tốc độ phát âm' : 'Speech Speed'}
+                  </label>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {PLAYBACK_SPEED_OPTIONS.map((rate) => (
+                      <button
+                        key={rate}
+                        type="button"
+                        onClick={() => setSpeechRate(rate)}
+                        style={speechRate === rate ? { backgroundColor: themeColor } : {}}
+                        className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                          speechRate === rate
+                            ? 'text-white border-transparent'
+                            : 'bg-white text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {rate}x
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                    <span>{isVI ? 'Âm lượng phát âm' : 'Voice Volume'}</span>
+                    <span>{volume}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={volume}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setVolume(v);
+                      setBgMusicOn(v > 0);
+                    }}
+                    className="w-full accent-teal-600 cursor-pointer"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <button
+                    type="button"
+                    onClick={() => speakWord('Welcome to 4sTheCase vocabulary platform')}
+                    className="px-4 py-2 rounded-xl bg-teal-50 text-teal-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Volume2 className="w-4 h-4" />
+                    {isVI ? 'Nghe thử giọng' : 'Test Voice'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowSettingsModal(false)}
+                    style={{ backgroundColor: themeColor }}
+                    className="px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
+                  >
+                    {isVI ? 'Xong' : 'Done'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Modal Onboarding chọn trình độ lần đầu đăng nhập */}
+          {showOnboardingModal && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full relative shadow-2xl space-y-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                    <GraduationCap className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-extrabold text-slate-900">
+                      {isVI ? 'Thiết lập trình độ mục tiêu' : 'Set Your English Level'}
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      {isVI
+                        ? 'Hệ thống tự động lọc bộ từ chuẩn từ từ điển phù hợp band của bạn'
+                        : 'Personalize dictionary word sets to match your CEFR band'}
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    {isVI ? 'Trình độ hiện tại (CEFR)' : 'Current Level (CEFR)'}
+                  </label>
+                  <select
+                    value={onboardingCurrentInput}
+                    onChange={(e) => setOnboardingCurrentInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white"
+                  >
+                    {CEFR_LEVEL_OPTIONS.map((opt) => (
+                      <option key={opt.code} value={opt.code}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    {isVI ? 'Mục tiêu đạt được (CEFR)' : 'Target Level (CEFR)'}
+                  </label>
+                  <select
+                    value={onboardingTargetInput}
+                    onChange={(e) => setOnboardingTargetInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white"
+                  >
+                    {CEFR_LEVEL_OPTIONS.map((opt) => (
+                      <option key={opt.code} value={opt.code}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserLevel(onboardingCurrentInput);
+                    setUserTargetLevel(onboardingTargetInput);
+                    if (currentUserEmail) {
+                      localStorage.setItem(`4s_level_${currentUserEmail}`, onboardingCurrentInput);
+                      localStorage.setItem(`4s_target_${currentUserEmail}`, onboardingTargetInput);
+                    }
+                    setShowOnboardingModal(false);
+                  }}
+                  style={{ backgroundColor: themeColor }}
+                  className="w-full py-3 rounded-xl text-white text-xs font-bold cursor-pointer hover:opacity-90"
+                >
+                  {isVI ? 'Lưu & Bắt đầu học' : 'Save & Start Learning'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
