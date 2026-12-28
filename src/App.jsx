@@ -630,7 +630,7 @@ function shuffleArray(list) {
 }
 
 function escapeRegExp(str) {
-  return String(str).replace(/[.*+?^${}()|[\]\]/g, '\$&');
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 // Bộ giải nén & đọc file Excel (.xlsx) thuần JavaScript (Không cần thư viện ngoài)
