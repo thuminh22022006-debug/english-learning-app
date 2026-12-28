@@ -48,7 +48,7 @@ const COMMUNITY_TOPICS = [
     icon: '🍳',
     iconBg: 'bg-amber-50 text-amber-600',
     sourceType: 'official',
-    author: '4sTheCase Official',
+    author: 'Admin',
     dictionarySource: 'Oxford Standard Dictionary',
     downloads: 128,
     subtitle: '7 word lists • Recommended by level',
@@ -138,7 +138,7 @@ const COMMUNITY_TOPICS = [
     icon: '✈️',
     iconBg: 'bg-sky-50 text-sky-600',
     sourceType: 'official',
-    author: '4sTheCase Official',
+    author: 'Admin',
     dictionarySource: 'Oxford Standard Dictionary',
     downloads: 154,
     subtitle: '12 word lists • Recommended by level',
@@ -538,6 +538,96 @@ const COMMUNITY_TOPICS = [
         meaning: 'giao hàng đến địa điểm nhận',
         pos: 'Phrasal verb',
         example: 'The driver dropped off the containers at the port.',
+      },
+    ],
+  },
+  {
+    id: 'comm-7',
+    title: 'TOEIC At Home',
+    icon: '📖',
+    iconBg: 'bg-rose-50 text-rose-600',
+    sourceType: 'user',
+    visibility: 'Private',
+    author: 'Ashley',
+    downloads: 23,
+    subtitle: '12 word lists • Private Study',
+    words: [
+      {
+        id: 901,
+        word: 'meet a deadline',
+        pronunciation: '/miːt ə ˈdedlaɪn/',
+        meaning: 'hoàn thành công việc đúng hạn',
+        pos: 'Collocation',
+        example: 'We worked overtime to meet the project deadline.',
+      },
+      {
+        id: 902,
+        word: 'submit a report',
+        pronunciation: '/səbˈmɪt ə rɪˈpɔːt/',
+        meaning: 'nộp báo cáo',
+        pos: 'Collocation',
+        example: 'Please submit your monthly report by Friday.',
+      },
+      {
+        id: 903,
+        word: 'arrange a meeting',
+        pronunciation: '/əˈreɪndʒ ə ˈmiːtɪŋ/',
+        meaning: 'sắp xếp một cuộc họp',
+        pos: 'Collocation',
+        example: 'The secretary arranged a meeting with the client.',
+      },
+      {
+        id: 904,
+        word: 'approve a budget',
+        pronunciation: '/əˈpruːv ə ˈbʌdʒɪt/',
+        meaning: 'phê duyệt ngân sách',
+        pos: 'Collocation',
+        example: 'The board approved the budget for next quarter.',
+      },
+    ],
+  },
+  {
+    id: 'comm-8',
+    title: 'Reading Vol 8',
+    icon: '📗',
+    iconBg: 'bg-emerald-50 text-emerald-700',
+    sourceType: 'user',
+    visibility: 'Private',
+    author: 'Đạt Phúc',
+    downloads: 14,
+    subtitle: '10 word lists • Private Study',
+    words: [
+      {
+        id: 911,
+        word: 'figure out',
+        pronunciation: '/ˈfɪɡjər aʊt/',
+        meaning: 'tìm ra lời giải, hiểu ra vấn đề',
+        pos: 'Phrasal verb',
+        example: 'Scientists are trying to figure out the cause of the change.',
+      },
+      {
+        id: 912,
+        word: 'account for',
+        pronunciation: '/əˈkaʊnt fɔːr/',
+        meaning: 'chiếm tỷ lệ hoặc giải thích cho điều gì',
+        pos: 'Phrasal verb',
+        example: 'Renewable energy accounts for 30% of total power.',
+      },
+      {
+        id: 913,
+        word: 'result in',
+        pronunciation: '/rɪˈzʌlt ɪn/',
+        meaning: 'dẫn đến, gây ra kết quả',
+        pos: 'Phrasal verb',
+        example: 'Heavy rainfall resulted in severe flooding.',
+      },
+      {
+        id: 914,
+        word: 'carry out',
+        pronunciation: '/ˈkæri aʊt/',
+        meaning: 'tiến hành thực hiện (nghiên cứu, thí nghiệm)',
+        pos: 'Phrasal verb',
+        example: 'Researchers carried out an extensive survey.',
       },
     ],
   },
@@ -1191,8 +1281,14 @@ export default function App() {
   const [vocabView, setVocabView] = useState('main');
   const [selectedCourseId, setSelectedCourseId] = useState(null);
   const [addModalStep, setAddModalStep] = useState(null);
-  const [communityConfirmTopic, setCommunityConfirmTopic] = useState(null);
-  const [communityError, setCommunityError] = useState('');
+  const [selectedCommunityTopic, setSelectedCommunityTopic] = useState(null);
+  const [selectedCommunityWordIds, setSelectedCommunityWordIds] = useState([]);
+  const [communitySearchQuery, setCommunitySearchQuery] = useState('');
+  const [communityToast, setCommunityToast] = useState('');
+  const [communityTransferMode, setCommunityTransferMode] = useState('existing');
+  const [targetExistingCourseId, setTargetExistingCourseId] = useState('');
+  const [targetNewCourseName, setTargetNewCourseName] = useState('');
+  const [communityTransferError, setCommunityTransferError] = useState('');
 
   // Modal xác nhận XÓA CHỦ ĐỀ
   const [courseToDelete, setCourseToDelete] = useState(null);
@@ -1746,40 +1842,146 @@ export default function App() {
     reader.readAsArrayBuffer(file);
   };
 
-  // Thêm bộ từ mẫu từ Community
-  const handleConfirmAddCommunityTopic = () => {
-    if (!communityConfirmTopic) return;
-    const exists = courses.some(
-      (c) => c.title.trim().toLowerCase() === communityConfirmTopic.title.trim().toLowerCase()
-    );
-    if (exists) {
-      setCommunityError(
-        isVI
-          ? `Chủ đề "${communityConfirmTopic.title}" đã có trong kho từ vựng của bạn! Không thể thêm trùng tên.`
-          : `Topic "${communityConfirmTopic.title}" already exists in your library! Duplicate names are not allowed.`
-      );
-      return;
-    }
+  const showCommunityNotice = (msg) => {
+    setCommunityToast(msg);
+    setTimeout(() => setCommunityToast(''), 3200);
+  };
 
-    const copiedWords = communityConfirmTopic.words.map((w) => ({
+  // Nút download ngoài thẻ: lưu thẳng bộ từ vào Voca (không hiện hộp thoại xác nhận)
+  const handleDirectDownloadCommunityTopic = (e, topic) => {
+    e.stopPropagation();
+    const copiedWords = topic.words.map((w) => ({
       ...w,
       id: Date.now() + Math.random(),
       owned: false,
     }));
-    saveCoursesToStorage([
-      ...courses,
-      {
+
+    const existingCourse = courses.find(
+      (c) => c.title.trim().toLowerCase() === topic.title.trim().toLowerCase()
+    );
+
+    if (existingCourse) {
+      const existingWordSet = new Set(
+        existingCourse.words.map((w) => w.word.trim().toLowerCase())
+      );
+      const uniqueNewWords = copiedWords.filter(
+        (w) => !existingWordSet.has(w.word.trim().toLowerCase())
+      );
+      const updated = courses.map((c) =>
+        c.id === existingCourse.id
+          ? { ...c, words: [...c.words, ...uniqueNewWords] }
+          : c
+      );
+      saveCoursesToStorage(updated);
+      showCommunityNotice(
+        isVI
+          ? `Đã cập nhật "${topic.title}" vào Voca của bạn (+${uniqueNewWords.length} từ mới)!`
+          : `Updated "${topic.title}" in your Voca (+${uniqueNewWords.length} new words)!`
+      );
+    } else {
+      saveCoursesToStorage([
+        ...courses,
+        {
+          id: Date.now(),
+          title: topic.title,
+          fileName: `${topic.title.toLowerCase()}.csv`,
+          words: copiedWords,
+        },
+      ]);
+      showCommunityNotice(
+        isVI
+          ? `Đã lưu "${topic.title}" (${copiedWords.length} từ) thẳng vào Voca!`
+          : `Saved "${topic.title}" (${copiedWords.length} words) directly to Voca!`
+      );
+    }
+  };
+
+  // Mở thẳng danh sách từ khi nhấn vào thẻ Community Hub
+  const handleOpenCommunityTopicDetail = (topic) => {
+    setSelectedCommunityTopic(topic);
+    setSelectedCommunityWordIds(topic.words.map((w) => w.id));
+    setCommunityTransferError('');
+    setTargetNewCourseName(topic.title);
+    setCommunityTransferMode(courses.length > 0 ? 'existing' : 'new');
+    setTargetExistingCourseId(courses.length > 0 ? String(courses[0].id) : '');
+    setVocabView('community-detail');
+  };
+
+  // Chuyển các từ đã tick sang Voca theo 2 cách (thêm vào Voca hiện có hoặc tạo tên Voca mới)
+  const handleTransferSelectedCommunityWords = () => {
+    if (!selectedCommunityTopic) return;
+    const pickedWords = selectedCommunityTopic.words.filter((w) =>
+      selectedCommunityWordIds.includes(w.id)
+    );
+    if (pickedWords.length === 0) {
+      setCommunityTransferError(
+        isVI ? 'Vui lòng tick chọn ít nhất 1 từ vựng.' : 'Please select at least 1 word.'
+      );
+      return;
+    }
+
+    const copiedWords = pickedWords.map((w) => ({
+      ...w,
+      id: Date.now() + Math.random(),
+      owned: false,
+    }));
+
+    if (communityTransferMode === 'existing') {
+      if (!targetExistingCourseId) {
+        setCommunityTransferError(
+          isVI ? 'Vui lòng chọn bộ Voca hiện có.' : 'Please select an existing Voca list.'
+        );
+        return;
+      }
+      const targetCourse = courses.find((c) => String(c.id) === String(targetExistingCourseId));
+      if (!targetCourse) return;
+
+      const updated = courses.map((c) =>
+        String(c.id) === String(targetExistingCourseId)
+          ? { ...c, words: [...c.words, ...copiedWords] }
+          : c
+      );
+      saveCoursesToStorage(updated);
+      setCommunityTransferError('');
+      showCommunityNotice(
+        isVI
+          ? `Đã thêm ${copiedWords.length} từ vào "${targetCourse.title}"!`
+          : `Added ${copiedWords.length} words to "${targetCourse.title}"!`
+      );
+    } else {
+      const cleanName = targetNewCourseName.trim();
+      if (!cleanName) {
+        setCommunityTransferError(
+          isVI ? 'Vui lòng nhập tên Voca mới.' : 'Please enter a new Voca name.'
+        );
+        return;
+      }
+      const duplicate = courses.some(
+        (c) => c.title.trim().toLowerCase() === cleanName.toLowerCase()
+      );
+      if (duplicate) {
+        setCommunityTransferError(
+          isVI
+            ? `Tên Voca "${cleanName}" đã tồn tại! Hãy chọn tên khác hoặc chọn "Thêm vào Voca hiện có".`
+            : `Voca name "${cleanName}" already exists! Choose another name or add to existing Voca.`
+        );
+        return;
+      }
+      const newCourse = {
         id: Date.now(),
-        title: communityConfirmTopic.title,
-        fileName: `${communityConfirmTopic.title.toLowerCase()}.csv`,
+        title: cleanName,
+        fileName: `${cleanName.toLowerCase().replace(/\s+/g, '_')}.csv`,
         words: copiedWords,
-      },
-    ]);
-    setCommunityError('');
-    setCommunityConfirmTopic(null);
-    setSelectedFolderId(null);
-    setVocabFilterTab('all-courses');
-    setVocabView('main');
+      };
+      saveCoursesToStorage([...courses, newCourse]);
+      setTargetExistingCourseId(String(newCourse.id));
+      setCommunityTransferError('');
+      showCommunityNotice(
+        isVI
+          ? `Đã tạo Voca mới "${cleanName}" với ${copiedWords.length} từ!`
+          : `Created new Voca "${cleanName}" with ${copiedWords.length} words!`
+      );
+    }
   };
 
   // Xóa chủ đề đã chọn
@@ -3079,7 +3281,7 @@ export default function App() {
                           onClick={() => setVocabView('community')}
                           className="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200/80 text-purple-800 font-bold text-xs cursor-pointer transition"
                         >
-                          Community
+                          Community Hub
                         </button>
                         <button
                           type="button"
@@ -3341,7 +3543,7 @@ export default function App() {
                                   onClick={() => setVocabView('community')}
                                   className="px-4 py-2 rounded-xl bg-purple-100 text-purple-800 text-xs font-bold cursor-pointer"
                                 >
-                                  Community
+                                  Community Hub
                                 </button>
                               </div>
                             </div>
@@ -3671,15 +3873,6 @@ export default function App() {
                         <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;{' '}
                         {activeCourse.title}
                       </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setGameSelectCourseModal(activeCourse)}
-                        style={{ backgroundColor: themeColor }}
-                        className="px-4 py-1.5 rounded-full text-white text-xs font-bold cursor-pointer hover:opacity-90"
-                      >
-                        🎮 {isVI ? 'Luyện tập 4 Games với bộ này' : 'Practice 4 Games with this list'}
-                      </button>
                     </div>
 
                     <div
@@ -3758,48 +3951,69 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Community */}
+                {/* Community Hub (Gộp chung Admin + Public + Private) */}
                 {vocabView === 'community' && (
-                  <div className="space-y-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <button
                         onClick={() => setVocabView('main')}
                         className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer hover:bg-teal-50/60 transition"
                       >
                         <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;
-                        Community
+                        Community Hub
                       </button>
 
-                      <button
-                        onClick={handleDownloadTemplateCSV}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold hover:bg-teal-100 cursor-pointer transition"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        {isVI ? 'Tải File mẫu gốc (7 cột chuẩn)' : 'Download 7-Col CSV Template'}
-                      </button>
+                      <div className="relative w-full sm:w-64">
+                        <input
+                          type="text"
+                          value={communitySearchQuery}
+                          onChange={(e) => setCommunitySearchQuery(e.target.value)}
+                          placeholder={isVI ? 'Tìm kiếm chủ đề, tác giả...' : 'Hinted search text'}
+                          className="w-full pl-3.5 pr-9 py-1.5 rounded-full bg-slate-100/90 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-teal-600"
+                        />
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+                      </div>
                     </div>
 
-                    {/* PHẦN 1: ĐỀ XUẤT TỪ BỘ TỪ ĐIỂN CHUẨN OXFORD (DEMO 2 CHỦ ĐỀ: COOKING & TRAVEL) */}
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-extrabold uppercase tracking-wider">
-                          Oxford Dictionary • Level {userLevel || 'B1'}
-                        </span>
+                    {communityToast && (
+                      <div className="px-4 py-2.5 rounded-2xl bg-teal-50 border border-teal-300 text-teal-800 text-xs font-bold flex items-center justify-between">
+                        <span>✅ {communityToast}</span>
+                        <button
+                          type="button"
+                          onClick={() => setVocabView('main')}
+                          className="underline text-teal-700 ml-3 cursor-pointer"
+                        >
+                          {isVI ? 'Xem Voca' : 'Open Voca'}
+                        </button>
                       </div>
+                    )}
 
-                      <div
-                        className={`grid gap-4 ${
-                          isMobileUI ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                        }`}
-                      >
-                        {COMMUNITY_TOPICS.filter((t) => t.sourceType === 'official').map((topic) => (
+                    <div
+                      className={`grid gap-4 ${
+                        isMobileUI ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                      }`}
+                    >
+                      {COMMUNITY_TOPICS.filter((topic) => {
+                        const q = communitySearchQuery.trim().toLowerCase();
+                        if (!q) return true;
+                        return (
+                          topic.title.toLowerCase().includes(q) ||
+                          topic.author.toLowerCase().includes(q) ||
+                          (topic.visibility || '').toLowerCase().includes(q)
+                        );
+                      }).map((topic) => {
+                        const isAdmin = topic.sourceType === 'official';
+                        const isPrivate = topic.visibility === 'Private';
+
+                        return (
                           <div
                             key={topic.id}
-                            onClick={() => {
-                              setCommunityError('');
-                              setCommunityConfirmTopic(topic);
-                            }}
-                            className={`bg-white p-5 ${cardRadiusClass} border border-teal-200/80 hover:border-teal-600 shadow-xs hover:shadow-md cursor-pointer transition flex flex-col justify-between min-h-[168px]`}
+                            onClick={() => handleOpenCommunityTopicDetail(topic)}
+                            className={`p-5 ${cardRadiusClass} cursor-pointer transition flex flex-col justify-between min-h-[168px] ${
+                              isAdmin
+                                ? 'bg-teal-50/30 border-2 border-teal-600 hover:border-teal-700 shadow-sm hover:shadow-md'
+                                : 'bg-white border border-slate-200/80 hover:border-purple-400 shadow-xs hover:shadow-md'
+                            }`}
                           >
                             <div className="flex items-center justify-between">
                               <div
@@ -3809,9 +4023,20 @@ export default function App() {
                               >
                                 {topic.icon}
                               </div>
-                              <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-bold">
-                                Oxford Dict
-                              </span>
+
+                              {isAdmin ? (
+                                <span className="px-3 py-1 rounded-full bg-teal-600 text-white text-[11px] font-bold">
+                                  Oxford Dict
+                                </span>
+                              ) : isPrivate ? (
+                                <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
+                                  Private
+                                </span>
+                              ) : (
+                                <span className="px-3 py-1 rounded-full bg-lime-100/80 text-lime-700 text-[11px] font-bold">
+                                  Public
+                                </span>
+                              )}
                             </div>
 
                             <h4 className="font-extrabold text-base sm:text-lg text-slate-900 text-center my-4">
@@ -3822,73 +4047,312 @@ export default function App() {
                               <span className="text-slate-400 font-medium">
                                 {topic.words.length} word lists
                               </span>
-                              <span className="inline-flex items-center gap-1.5 text-teal-700 font-extrabold">
-                                <Download className="w-3.5 h-3.5 text-teal-600" />
+
+                              <button
+                                type="button"
+                                onClick={(e) => handleDirectDownloadCommunityTopic(e, topic)}
+                                title={
+                                  isVI
+                                    ? 'Lưu thẳng toàn bộ vào Voca của bạn'
+                                    : 'Save directly to your Voca'
+                                }
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                                  isAdmin
+                                    ? 'text-teal-800 hover:bg-teal-100 font-extrabold'
+                                    : 'text-slate-600 hover:bg-slate-100 font-semibold'
+                                }`}
+                              >
+                                <Download
+                                  className={`w-3.5 h-3.5 ${
+                                    isAdmin ? 'text-teal-700' : 'text-slate-600'
+                                  }`}
+                                />
                                 <span className="text-[11px] text-slate-700 font-bold">
                                   {topic.downloads}
                                 </span>
                                 <span>{topic.author}</span>
-                              </span>
+                              </button>
                             </div>
                           </div>
-                        ))}
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Chi tiết danh sách từ trong thẻ Community Hub: tick chọn từ & chuyển sang Voca theo 2 cách */}
+                {vocabView === 'community-detail' && selectedCommunityTopic && (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        onClick={() => setVocabView('community')}
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-teal-600 text-teal-700 text-xs font-bold cursor-pointer hover:bg-teal-50/60 transition"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" /> {isVI ? 'Quay lại' : 'Back'} &gt;{' '}
+                        {selectedCommunityTopic.title}
+                      </button>
+
+                      <span className="text-xs font-bold text-slate-500">
+                        {selectedCommunityTopic.author} •{' '}
+                        {selectedCommunityTopic.sourceType === 'official'
+                          ? 'Oxford Dict'
+                          : selectedCommunityTopic.visibility || 'Public'}
+                      </span>
+                    </div>
+
+                    {communityToast && (
+                      <div className="px-4 py-2.5 rounded-2xl bg-teal-50 border border-teal-300 text-teal-800 text-xs font-bold flex items-center justify-between">
+                        <span>✅ {communityToast}</span>
+                        <button
+                          type="button"
+                          onClick={() => setVocabView('main')}
+                          className="underline text-teal-700 ml-3 cursor-pointer"
+                        >
+                          {isVI ? 'Mở kho Voca' : 'Go to Voca'}
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Thanh công cụ chuyển từ đã tick sang Voca theo 2 cách */}
+                    <div
+                      className={`bg-white ${cardRadiusClass} p-4 border border-teal-200/80 shadow-xs space-y-3`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-slate-800">
+                          {isVI
+                            ? `Đã chọn ${selectedCommunityWordIds.length}/${selectedCommunityTopic.words.length} từ để chuyển sang Voca:`
+                            : `Selected ${selectedCommunityWordIds.length}/${selectedCommunityTopic.words.length} words to transfer to Voca:`}
+                        </span>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedCommunityWordIds(
+                                selectedCommunityTopic.words.map((w) => w.id)
+                              )
+                            }
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer"
+                          >
+                            {isVI ? 'Chọn tất cả' : 'Select all'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedCommunityWordIds([])}
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer"
+                          >
+                            {isVI ? 'Bỏ chọn' : 'Clear'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        {/* Cách 1: Thêm vào Voca hiện có */}
+                        <label
+                          onClick={() => {
+                            setCommunityTransferMode('existing');
+                            setCommunityTransferError('');
+                          }}
+                          className={`p-3 rounded-xl border text-xs cursor-pointer transition flex flex-col gap-2 ${
+                            communityTransferMode === 'existing'
+                              ? 'border-teal-600 bg-teal-50/40'
+                              : 'border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 font-bold text-slate-800">
+                            <input
+                              type="radio"
+                              name="transferMode"
+                              checked={communityTransferMode === 'existing'}
+                              onChange={() => setCommunityTransferMode('existing')}
+                              className="accent-teal-600"
+                            />
+                            <span>
+                              {isVI ? 'Cách 1: Thêm vào Voca hiện có' : 'Option 1: Add to existing Voca'}
+                            </span>
+                          </div>
+                          <select
+                            value={targetExistingCourseId}
+                            disabled={courses.length === 0}
+                            onChange={(e) => {
+                              setCommunityTransferMode('existing');
+                              setTargetExistingCourseId(e.target.value);
+                            }}
+                            className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700"
+                          >
+                            {courses.length === 0 ? (
+                              <option value="">
+                                {isVI ? '(Chưa có bộ Voca nào)' : '(No existing Voca yet)'}
+                              </option>
+                            ) : (
+                              courses.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.title} ({c.words.length} từ)
+                                </option>
+                              ))
+                            )}
+                          </select>
+                        </label>
+
+                        {/* Cách 2: Tạo tên Voca mới */}
+                        <label
+                          onClick={() => {
+                            setCommunityTransferMode('new');
+                            setCommunityTransferError('');
+                          }}
+                          className={`p-3 rounded-xl border text-xs cursor-pointer transition flex flex-col gap-2 ${
+                            communityTransferMode === 'new'
+                              ? 'border-teal-600 bg-teal-50/40'
+                              : 'border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 font-bold text-slate-800">
+                            <input
+                              type="radio"
+                              name="transferMode"
+                              checked={communityTransferMode === 'new'}
+                              onChange={() => setCommunityTransferMode('new')}
+                              className="accent-teal-600"
+                            />
+                            <span>
+                              {isVI ? 'Cách 2: Tạo tên Voca mới' : 'Option 2: Create new Voca name'}
+                            </span>
+                          </div>
+                          <input
+                            type="text"
+                            value={targetNewCourseName}
+                            onFocus={() => setCommunityTransferMode('new')}
+                            onChange={(e) => {
+                              setCommunityTransferMode('new');
+                              setTargetNewCourseName(e.target.value);
+                            }}
+                            placeholder={isVI ? 'Nhập tên bộ Voca mới...' : 'Enter new Voca name...'}
+                            className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700"
+                          />
+                        </label>
+                      </div>
+
+                      {communityTransferError && (
+                        <p className="text-xs font-bold text-red-600">⚠️ {communityTransferError}</p>
+                      )}
+
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={handleTransferSelectedCommunityWords}
+                          style={{ backgroundColor: themeColor }}
+                          className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer hover:opacity-90 transition"
+                        >
+                          {isVI
+                            ? `Chuyển ${selectedCommunityWordIds.length} từ đã chọn vào Voca`
+                            : `Transfer ${selectedCommunityWordIds.length} selected words to Voca`}
+                        </button>
                       </div>
                     </div>
 
-                    {/* PHẦN 2: BỘ TỪ VỰNG DO NGƯỜI DÙNG TẢI LÊN CHIA SẺ CỘNG ĐỒNG */}
-                    <div className="space-y-3 pt-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold uppercase tracking-wider">
-                          Community Shared
-                        </span>
-                      </div>
-
-                      <div
-                        className={`grid gap-4 ${
-                          isMobileUI ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                        }`}
-                      >
-                        {COMMUNITY_TOPICS.filter((t) => t.sourceType !== 'official').map((topic) => (
-                          <div
-                            key={topic.id}
-                            onClick={() => {
-                              setCommunityError('');
-                              setCommunityConfirmTopic(topic);
-                            }}
-                            className={`bg-white p-5 ${cardRadiusClass} border border-slate-100 hover:border-purple-400 shadow-xs hover:shadow-md cursor-pointer transition flex flex-col justify-between min-h-[168px]`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <div
-                                className={`w-10 h-10 rounded-xl ${
-                                  topic.iconBg || 'bg-emerald-50 text-emerald-700'
-                                } flex items-center justify-center text-lg`}
+                    {/* Bảng danh sách từ có checkbox tick chọn */}
+                    <div
+                      className={`bg-white ${cardRadiusClass} border border-slate-100 shadow-xs overflow-x-auto`}
+                    >
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-slate-100 text-xs font-bold text-slate-600 bg-slate-50/60">
+                            <th className="p-4 w-10 text-center">
+                              <input
+                                type="checkbox"
+                                checked={
+                                  selectedCommunityTopic.words.length > 0 &&
+                                  selectedCommunityWordIds.length ===
+                                    selectedCommunityTopic.words.length
+                                }
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedCommunityWordIds(
+                                      selectedCommunityTopic.words.map((w) => w.id)
+                                    );
+                                  } else {
+                                    setSelectedCommunityWordIds([]);
+                                  }
+                                }}
+                                className="w-4 h-4 accent-teal-600 cursor-pointer"
+                              />
+                            </th>
+                            <th className="p-4">Word</th>
+                            <th className="p-4">Meaning</th>
+                            <th className="p-4">Part of speech</th>
+                            <th className="p-4">Example</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 text-sm">
+                          {selectedCommunityTopic.words.map((item) => {
+                            const isChecked = selectedCommunityWordIds.includes(item.id);
+                            return (
+                              <tr
+                                key={item.id}
+                                onClick={() => {
+                                  setSelectedCommunityWordIds((prev) =>
+                                    prev.includes(item.id)
+                                      ? prev.filter((id) => id !== item.id)
+                                      : [...prev, item.id]
+                                  );
+                                }}
+                                className={`cursor-pointer transition ${
+                                  isChecked ? 'bg-teal-50/35' : 'hover:bg-slate-50/70'
+                                }`}
                               >
-                                {topic.icon}
-                              </div>
-                              <span className="px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold">
-                                Public
-                              </span>
-                            </div>
-
-                            <h4 className="font-extrabold text-base sm:text-lg text-slate-900 text-center my-4">
-                              {topic.title}
-                            </h4>
-
-                            <div className="flex items-center justify-between text-xs pt-1">
-                              <span className="text-slate-400 font-medium">
-                                {topic.words.length} word lists
-                              </span>
-                              <span className="inline-flex items-center gap-1.5 text-slate-500 font-semibold">
-                                <Download className="w-3.5 h-3.5 text-slate-600" />
-                                <span className="text-[11px] text-slate-700 font-bold">
-                                  {topic.downloads}
-                                </span>
-                                <span>{topic.author}</span>
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                                <td
+                                  className="p-4 text-center"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={isChecked}
+                                    onChange={() => {
+                                      setSelectedCommunityWordIds((prev) =>
+                                        prev.includes(item.id)
+                                          ? prev.filter((id) => id !== item.id)
+                                          : [...prev, item.id]
+                                      );
+                                    }}
+                                    className="w-4 h-4 accent-teal-600 cursor-pointer"
+                                  />
+                                </td>
+                                <td className="p-4 font-bold text-slate-800">
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        speakWord(item.word);
+                                      }}
+                                      className="p-1.5 rounded-lg hover:bg-teal-50 text-slate-600 hover:text-teal-700 cursor-pointer shrink-0"
+                                    >
+                                      <Volume2 className="w-4 h-4" />
+                                    </button>
+                                    <div>
+                                      <div>{item.word}</div>
+                                      {item.pronunciation && (
+                                        <div className="text-[11px] font-normal text-slate-400">
+                                          {item.pronunciation}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="p-4 text-slate-600 text-xs sm:text-sm max-w-[210px]">
+                                  {item.meaning}
+                                </td>
+                                <td className="p-4 text-xs font-semibold text-slate-600">
+                                  {item.pos}
+                                </td>
+                                <td className="p-4 text-xs text-slate-600 max-w-xs leading-relaxed">
+                                  {item.example}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
@@ -6277,48 +6741,6 @@ export default function App() {
                   >
                     {isVI ? 'Gửi Email' : 'Send Email'}
                   </a>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Modal xác nhận thêm bộ từ mẫu từ Community */}
-          {communityConfirmTopic && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-md w-full relative shadow-2xl space-y-4 text-center">
-                <span className="text-4xl block">{communityConfirmTopic.icon}</span>
-                <h3 className="text-lg font-extrabold text-slate-900">
-                  Add "{communityConfirmTopic.title}" to your vocabulary?
-                </h3>
-                <p className="text-xs text-slate-500">
-                  {communityConfirmTopic.sourceType === 'official'
-                    ? `Bộ từ vựng đề xuất từ từ điển chuẩn Oxford • ${communityConfirmTopic.words.length} cụm từ (${communityConfirmTopic.author})`
-                    : `Chia sẻ bởi ${communityConfirmTopic.author} • ${communityConfirmTopic.words.length} cụm từ`}
-                </p>
-
-                {communityError && (
-                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">
-                    ⚠️ {communityError}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <button
-                    onClick={() => {
-                      setCommunityError('');
-                      setCommunityConfirmTopic(null);
-                    }}
-                    className="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer"
-                  >
-                    {isVI ? 'Hủy' : 'Cancel'}
-                  </button>
-                  <button
-                    onClick={handleConfirmAddCommunityTopic}
-                    style={{ backgroundColor: themeColor }}
-                    className="py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
-                  >
-                    {isVI ? 'Có, thêm chủ đề này' : 'Yes, Add Topic'}
-                  </button>
                 </div>
               </div>
             </div>
